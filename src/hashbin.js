@@ -1,4 +1,4 @@
-import {HashBinStore as Store,createDocuments} from '../vendor/fragment-kit-v0.5.0/src/index.js';
+import {HashBinStore as Store,createDocuments} from '../vendor/fragment-kit-v0.7.0/src/index.js';
 import{config,type,toDocument,normalizationMaxBytes,HashBinDocuments,serializeLegacy,fromDocument,publishTransactions}from'./fragment-config.js';
 export{HashBinDocuments};
 // HashBin matches callbacks exactly: the hosted app registered its root,

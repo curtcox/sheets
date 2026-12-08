@@ -1,4 +1,4 @@
-import {HashBinPanel as Panel} from '../vendor/fragment-kit-v0.5.0/src/index.js';
+import {HashBinPanel as Panel} from '../vendor/fragment-kit-v0.7.0/src/index.js';
 import{HashBinDocuments,readOverrides}from'./fragment-config.js';
 export class HashBinPanel extends Panel{
  constructor(options){

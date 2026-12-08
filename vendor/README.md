@@ -50,7 +50,7 @@ shipped. See `design/exports.md` for measured sizes and selection rationale.
 
 ## Fragment Kit
 
-`fragment-kit-v0.5.0/` is the published Fragment Kit 0.5.0 (MIT) from
+`fragment-kit-v0.7.0/` is the published Fragment Kit 0.7.0 (MIT) from
 [curtcox/Tools-for-pages-with-state-in-URL-fragments](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments),
 synced with its `tools/vendor-sync.mjs` and verified against `manifest.json` file
 hashes by `npm run check`. Its `docs/`, `testing/`, `tools/`, `package.json` and
