@@ -22,7 +22,7 @@ import { setupViews } from "./view-modes.js";
 import { HashBinDocuments, HashBinStore, publishRedirectUri } from "./hashbin.js";
 import { HashBinPanel } from "./hashbin-panel.js";
 import {config,urlState,type,toDocument} from './fragment-config.js';
-import {LocalDrafts,createStorage,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog,openLibrary,createLibraryPanel} from '../vendor/fragment-kit-v0.7.0/src/index.js';
+import {LocalDrafts,createStorage,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog,openLibrary,createLibraryPanel} from '../vendor/fragment-kit-v0.8.1/src/index.js';
 import { loadExample, starter } from "./examples.js";
 import { setupPreviewNavigation } from "./preview-navigation.js";
 import { setupOffline } from "./offline.js";

@@ -26,9 +26,9 @@ const sizes = spawnSync(process.execPath, ["scripts/check-file-sizes.mjs"], { st
 if (sizes.status) process.exitCode = 1;
 
 if(!process.exitCode){
- const{verifyManifest}=await import('../vendor/fragment-kit-v0.7.0/tools/vendor-sync.mjs');
+ const{verifyManifest}=await import('../vendor/fragment-kit-v0.8.1/tools/vendor-sync.mjs');
  const{offlineManifest}=await import('./offline-assets.mjs');
- const{renderGallery}=await import('../vendor/fragment-kit-v0.7.0/tools/render-gallery.mjs');
- await verifyManifest('vendor/fragment-kit-v0.7.0');await offlineManifest('.',true);await renderGallery('gallery.config.mjs',true);
+ const{renderGallery}=await import('../vendor/fragment-kit-v0.8.1/tools/render-gallery.mjs');
+ await verifyManifest('vendor/fragment-kit-v0.8.1');await offlineManifest('.',true);await renderGallery('gallery.config.mjs',true);
  const catalog=spawnSync(process.execPath,['scripts/gallery-catalog.mjs','--check'],{stdio:'inherit'});if(catalog.status)process.exitCode=1;
 }

@@ -57,7 +57,7 @@ export async function mockHashBin(page) {
     saves.push({ cid, payload: text });
     return cid;
   });
-  await page.route(/\/vendor\/hashbin-sdk-v0\.(?:4|6)\.0\.mjs$/, (route) =>
+  await page.route(/\/vendor\/hashbin-sdk-v0\.(?:4|6|7)\.0\.mjs$/, (route) =>
     route.fulfill({ body: sdk, contentType: "text/javascript" }),
   );
   await page.route("https://256t.us/**", (route) => {

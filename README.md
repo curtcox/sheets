@@ -288,8 +288,8 @@ deadlines.
 
 Shared editor controls, compact layout, Share/QR, explicit draft recovery, the URL
 codec, HashBin transport, the atomic offline cache, the gallery shell and optional
-AI come from Fragment Kit **v0.7.0** in `vendor/fragment-kit-v0.7.0/`. Its
-contracts are in `vendor/fragment-kit-v0.7.0/docs/contracts.md`; with the dev
+AI come from Fragment Kit **v0.7.0** in `vendor/fragment-kit-v0.8.1/`. Its
+contracts are in `vendor/fragment-kit-v0.8.1/docs/contracts.md`; with the dev
 server running, check them with `node scripts/test-contracts.mjs`.
 
 Sheets keeps its own v1–v4 document schemas, compressed/source/project writers,
