@@ -52,12 +52,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§5.4 (fleet decision pending)** Opening a link runs the document's code in the sandbox unless the
-  link has `run=0`. This follows Fragment Kit's `run` default (`run: params.get('run') !== '0'` in
-  `core/url-state.js`), which conflicts with §5.4 as written. Plan: the owner decides once for the
-  whole fleet, either to make incoming links wait for an explicit Run or to amend §5.4 to allow
-  sandboxed auto-run.
-  For Quarto documents, this runs the embedded Python and R cells.
 - **§8.3.2, §12.1.1** `src/sandbox.js` imports `https://hashbin.org/sdk/v0.4.0/hashbin.js` at runtime,
   without SRI, although kit 0.8.1 vendors that SDK. Plan: import the kit's vendored,
   integrity-tracked copy.
