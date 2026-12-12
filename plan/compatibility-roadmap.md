@@ -1,7 +1,7 @@
 # Compatibility roadmap
 
-Part of the [Sheets development plan](../PLAN.md). This page decides what to do
-next. What is already supported is described in the [format guides](../docs/index.md)
+Part of the [Sheets development plan](../PLAN.md). This page says how to decide
+what to do next; the queue itself is in [TASKS.md](../TASKS.md). What is already supported is described in the [format guides](../docs/index.md)
 and the [limitation ledger](../docs/limitations.md); designs are in `design/`.
 
 ## Current ledger
@@ -53,28 +53,11 @@ supported documents, with reference-backed comparisons.
 
 ## Open queue
 
-Take rows in order. A delivered slice does not close its whole format.
-
-| Order / slice | Tier | Ledger IDs | Work | Completion evidence |
-| --- | --- | --- | --- | --- |
-| 1 / LEDGER-1 (M, one commit per format) | P0 classification | all 31 `audit` entries | Split each compound entry into retained policy/upstream statements with evidence and atomic open gaps with a reproducer, expected behavior, priority and slice. Order by risk of hiding a result difference: ORG-01/03/04 (mathjs vs Calc on empty cells, integers, ranges), CALCA-01/05 (floating point and displayed digits), BEAN-01/02/03/05 (link existing native fixtures), then NUM-02/04, HUR-01/03, CF-01/03/04, QT-03–08, GFM-03 and SHARED-01–04. | Zero `audit` entries; regenerated pages pass drift tests; every new open item has a row here. A wrong result found here becomes a P0 slice. |
-| 2 / CALCA-V (S prep; external) | P0, needs a Calca licence | CALCA-03, CALCA-04 | Native-app behavior for equation selection, child redefinition, deferred binding, conflict presentation and Setext headings. | `design/calca-verification.md` with minimal documents, Sheets' output and space for licensed-app results. Matches become fixtures; mismatches become a new profile. Does not block later rows. |
-| 3 / SHARE-URL (M) | P2 field report | SHARED-07 | A `?url=` raw-source loader: bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot. | Existing single-document links unchanged; failures and bounds tested. |
-| 4 / ORG-MONEY-1 (S–M) | P2 field report | ORG-02 formatting | Opt-in thousands grouping, including grouped currency display, without feeding decorated strings back into calculation or changing `;%.2f` values. | Recalculation, source copy and export tests. |
-| 5 / What-if slices (M each) | P3 field report | ORG-04 | ORG-DATE-1 → CTRL-1D → CTRL-2 → CTRL-3 → WHATIF-1 → WHATIF-2 → WHATIF-3, as specified in `design/what-if-controls.md` (CTRL-1 is delivered). | Each slice's "Done when" in that design. |
-| 6 / CALCA-3A (M) | P1 | CALCA-07, CALCA-01 | Indented multiline definitions, named arguments, multiple statements per line, calls to later functions, local bindings, safe indexing/ranges. | Public reference cases (plus CALCA-V results) in a new profile; existing profiles unchanged. |
-| 7 / QT-2B (M) | P1 | QT-02, QT-05, QT-06 | Rich R data-frame tables; inline `` `{python} expr` `` / `` `{r} expr` ``; sanitized `output: asis`; separate message control. | Pinned Quarto 1.10.19/knitr/Jupyter reference documents plus sanitization, export, cancellation and skipped-cell fixtures. |
-| 8 / NUM-2 + HUR-1 (M) | P1 | NUM-02, NUM-04, HUR-01, HUR-03 | Output the adapters drop, found by auditing the pinned APIs, ASTs and upstream examples. | Parity fixtures against the pinned interpreters; worker, sanitizer and cancellation boundaries unchanged. |
-| 9 / QT-1B (M) | P1 | QT-01 | Table, equation and section cross-references; subfigures; grouped and prefix-suppressed references; callout titles, collapse and appearance. | Pinned Quarto reference outputs with precise diagnostics; current figure numbering unchanged. |
-| 10 / FORMAT-1 (M) | P1 | AM-01, GFM-03, CF-01 | Temml's missing `>->>` arrow and other audited notation gaps via a pinned upgrade or focused macro; measure GFM math coverage against a recorded TeX command list; expand CalcFile only against a named newer upstream commit. | Differential fixtures, vendor rebuild records and licences; old profiles reproducible. |
-| 11 / BEAN-2B (M slices) | P2 | BEAN-03, BEAN-02, BEAN-09, BEAN-06 | Price-date selection and an explicit valuation report; multi-posting inference where native accepts it; combined costs, merge markers, lot interpolation; remaining rounding options. | bean-check/bean-query fixtures for accepted and rejected cases; decimal bounds kept. |
-| 12 / ORG-1D (M slices) | P2 | ORG-02 | Target ranges; relative targets in Emacs order; A1 remote notation; dynamic remote indirection; bounded iteration with convergence/cycle diagnostics; global format parameters; Unicode display width. | One Emacs fixture set per item. |
-| 13 / CALCA-3B (M–L slices) | P2 | CALCA-02 | Symbolic answers, linear systems, unit-aware equations, function inversion, each separately bounded. | Requires CALCA-3A; reference cases for underdetermined, conflicting and no-solution inputs. No universal-solver claim. |
-| 14 / FILE-1 → OFFLINE-1 → RUN-1 → UI-1 → OJS-1 (L, separate designs) | P2/P3 | BEAN-01 (includes), ORG-02 (cross-file), SHARED-02/03, QT-03/04/05/07/08, NUM-02, HUR-01, ORG-04 | See [Runtime and architecture work](#runtime-and-architecture-work). | A published feasibility and data/permission contract before each implementation. |
-| 15 / NATIVE-1 (L, decision first) | P3 | ORG-01 (Lisp), BEAN-01 (plugins), QT-01 (Pandoc), QT-03 (Julia), QT-04/05 (native packages) | Behavior that requires desktop upstream tools. | An installation, platform, licence and trust decision before any code. |
-
-ORG-16 (3D plots, gnuplot scripts and custom time formats) stays open at P3;
-optional chart overrides (CHART-6 in `design/charts.md`) are deferred.
+The queue is in [TASKS.md](../TASKS.md), section "Compatibility queue", one task per
+slice named by its slice ID (`^LEDGER-1`, `^CALCA-3A`…), with its tier as a tag, its
+ledger IDs, its work and its completion evidence. Take tasks in order. A delivered
+slice does not close its whole format. ORG-16 and CHART-6 are tracked there too, not
+queued.
 
 The 12 retained entries are GFM-02/04/05/06, AM-04/05, NUM-03/05, HUR-02,
 TEXT-01/02 and CF-05. They are explained, not elimination targets. Bounded

@@ -38,6 +38,7 @@
     "mermaid": "12.2.0",
     "orga": "5.0.0",
     "temml": "0.14.0",
+    "todo": "github:curtcox/todo#v0.1.0",
     "turndown": "7.2.5",
     "turndown-plugin-gfm": "1.0.2",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"

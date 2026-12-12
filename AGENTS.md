@@ -1,7 +1,7 @@
 # Project map
 
-Sheets is a buildless static ES-module app. Read PLAN.md and plan/ for scope
-and open work, and README.md for commands. Keep served code browser-native and engines free of
+Sheets is a buildless static ES-module app. Read PLAN.md and plan/ for scope,
+TASKS.md for open work, and README.md for commands. Keep served code browser-native and engines free of
 DOM APIs.
 
 - `src/app.js` wires ACE, URL state, scheduler, view modes, sharing and HashBin.
@@ -38,6 +38,35 @@ Shared URL, Publish, QR, drafts, mobile and offline contracts are documented in
 vendor/fragment-kit-v0.8.1/docs/contracts.md. Run node scripts/test-contracts.mjs
 with the app server running; the opt-in offline contract uses its own process.
 Application calculation engines, sanitization, project schema and execution isolation remain app-owned.
+
+## Work tracking
+
+Work is tracked in [TASKS.md](TASKS.md), a
+[Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md) list:
+the only record of what is being done and what is left. Take the compatibility queue in
+order. The limitation ledger (`docs/compatibility.json`) stays the record of what Sheets
+supports; a task closes only as the roadmap's release checklist says. Run the command line
+as `npx tasklines` (below as `tl`). Use it instead of editing the list by hand when it can
+make the change: its edits are read back and refused if anything else would change.
+
+1. At the start, `tl next --who claude` lists what you can do (a hook prints it).
+   `tl show REF` explains a task.
+2. Before working on a listed task, claim it: `tl start REF --who claude`. Commit the claim
+   on its own.
+3. Add a note for the next session only when there is something it needs:
+   `tl note REF "…"`, one line.
+4. Finish with evidence, in the commit with the work: `tl done REF --note "…"`. Or give it
+   back with a reason: `tl release REF --who claude --note "…"`. Name the task's `^id` in the
+   commit message.
+5. New work found along the way: `tl add "Title" [fields]`, with `after:` or `needs:` if it
+   waits on something, and a tier tag (`#P0`–`#P3`). Don't start it unless asked.
+
+- Never tick a task assigned to someone else, or tagged `#external`; add a note instead.
+- Never use `--force` to get past a refusal without saying why in a note.
+- Steps within one session stay in the session's own todo list, not here.
+- Never put secrets in the list. Name what is needed: `needs:"npm token"`.
+- `npm run check` runs `tl check --strict`, and so does CI, so the list must stay free of
+  warnings.
 
 ## Ecosystem principles
 

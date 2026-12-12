@@ -1,0 +1,111 @@
+# Sheets: work
+
+The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md):
+the only record of what is being done and what is left. Agents: see "Work tracking" in
+[AGENTS.md](AGENTS.md).
+
+What Sheets supports, and each limitation's status, is the limitation ledger
+(`docs/compatibility.json`, published as [Limitations](docs/limitations.md)); tasks cite its
+IDs (`ORG-02`). How work is classified and prioritized, the runtime designs and the release
+checklist are in the [compatibility roadmap](plan/compatibility-roadmap.md); designs are in
+`design/`. A task closes only as the roadmap's release checklist says: an independent
+reference or a specified behavioral test passes, old links and exports still work, and the
+ledger, guides and examples agree.
+
+Tags give each task's tier (`#P0` highest to `#P3`) and kind (`#field-report`).
+
+- @curt Owner can:decide,review,release,secrets,ops
+- @claude Coding agent can:js,tests,docs
+
+## Compatibility queue
+
+Take tasks in order. A delivered slice does not close its whole format.
+
+- [ ] LEDGER-1: classify every audit entry in the ledger ^LEDGER-1 #P0
+  Ledger: all 31 audit entries. Size M, one commit per format.
+  Split each compound entry into retained policy/upstream statements with evidence and atomic open gaps with a reproducer, expected behavior, priority and slice.
+  Order by risk of hiding a result difference: ORG-01/03/04 (mathjs vs Calc on empty cells, integers, ranges), CALCA-01/05 (floating point and displayed digits), BEAN-01/02/03/05 (link existing native fixtures), then NUM-02/04, HUR-01/03, CF-01/03/04, QT-03–08, GFM-03 and SHARED-01–04.
+  Done when: zero audit entries; regenerated pages pass drift tests; every new open item has a task here. A wrong result found here becomes a P0 task.
+- [ ] CALCA-V: verify Calca behavior against the native app ^CALCA-V #P0
+  Ledger: CALCA-03, CALCA-04. Equation selection, child redefinition, deferred binding, conflict presentation and Setext headings.
+  Done when: matches become fixtures; mismatches become a new profile. Does not block later tasks.
+  - [ ] Write design/calca-verification.md with minimal documents and Sheets' output ^CALCA-V-prep
+  - [ ] Get a Calca licence ^calca-licence who:curt #external
+  - [ ] Record the licensed app's results in design/calca-verification.md ^CALCA-V-run after:calca-licence,CALCA-V-prep who:curt
+- [ ] SHARE-URL: load raw source from a ?url= link ^SHARE-URL #P2 #field-report
+  Ledger: SHARED-07. Size M. Bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot.
+  Done when: existing single-document links are unchanged; failures and bounds are tested.
+- [ ] ORG-MONEY-1: opt-in thousands grouping in Org tables ^ORG-MONEY-1 #P2 #field-report
+  Ledger: ORG-02 formatting. Size S–M. Including grouped currency display, without feeding decorated strings back into calculation or changing ;%.2f values.
+  Done when: recalculation, source copy and export tests pass.
+- [ ] What-if slices ^what-if #P3 #field-report
+  Ledger: ORG-04. Size M each, as specified in design/what-if-controls.md (CTRL-1 is delivered).
+  Done when: each slice's "Done when" in that design holds.
+  - [ ] ORG-DATE-1 ^ORG-DATE-1
+  - [ ] CTRL-1D ^CTRL-1D after:ORG-DATE-1
+  - [ ] CTRL-2 ^CTRL-2 after:CTRL-1D
+  - [ ] CTRL-3 ^CTRL-3 after:CTRL-2
+  - [ ] WHATIF-1 ^WHATIF-1 after:CTRL-3
+  - [ ] WHATIF-2 ^WHATIF-2 after:WHATIF-1
+  - [ ] WHATIF-3 ^WHATIF-3 after:WHATIF-2
+- [ ] CALCA-3A: multiline definitions, named arguments and local bindings ^CALCA-3A #P1
+  Ledger: CALCA-07, CALCA-01. Size M. Indented multiline definitions, named arguments, multiple statements per line, calls to later functions, local bindings, safe indexing and ranges.
+  Done when: public reference cases (plus CALCA-V results) pass in a new profile; existing profiles unchanged.
+- [ ] QT-2B: rich R tables, inline expressions and asis output in Quarto ^QT-2B #P1
+  Ledger: QT-02, QT-05, QT-06. Size M. Rich R data-frame tables; inline {python} and {r} expressions; sanitized output: asis; separate message control.
+  Done when: pinned Quarto 1.10.19/knitr/Jupyter reference documents pass, plus sanitization, export, cancellation and skipped-cell fixtures.
+- [ ] NUM-2 and HUR-1: output the Numbat and Hurmet adapters drop ^NUM-2-HUR-1 #P1
+  Ledger: NUM-02, NUM-04, HUR-01, HUR-03. Size M. Found by auditing the pinned APIs, ASTs and upstream examples.
+  Done when: parity fixtures pass against the pinned interpreters; worker, sanitizer and cancellation boundaries unchanged.
+- [ ] QT-1B: cross-references, subfigures and callouts in Quarto ^QT-1B #P1
+  Ledger: QT-01. Size M. Table, equation and section cross-references; subfigures; grouped and prefix-suppressed references; callout titles, collapse and appearance.
+  Done when: pinned Quarto reference outputs pass with precise diagnostics; current figure numbering unchanged.
+- [ ] FORMAT-1: notation gaps in AsciiMath, GFM math and CalcFile ^FORMAT-1 #P1
+  Ledger: AM-01, GFM-03, CF-01. Size M. Temml's missing >->> arrow and other audited gaps via a pinned upgrade or focused macro; measure GFM math coverage against a recorded TeX command list; expand CalcFile only against a named newer upstream commit.
+  Done when: differential fixtures, vendor rebuild records and licences are in place; old profiles reproducible.
+- [ ] BEAN-2B: price dates, multi-posting inference and lots in Beancount ^BEAN-2B #P2
+  Ledger: BEAN-03, BEAN-02, BEAN-09, BEAN-06. Size M, in slices. Price-date selection and an explicit valuation report; multi-posting inference where native accepts it; combined costs, merge markers, lot interpolation; remaining rounding options.
+  Done when: bean-check/bean-query fixtures pass for accepted and rejected cases; decimal bounds kept.
+- [ ] ORG-1D: target ranges, remote references and iteration in Org ^ORG-1D #P2
+  Ledger: ORG-02. Size M, in slices. Target ranges; relative targets in Emacs order; A1 remote notation; dynamic remote indirection; bounded iteration with convergence/cycle diagnostics; global format parameters; Unicode display width.
+  Done when: one Emacs fixture set per item passes.
+- [ ] CALCA-3B: symbolic answers and equation solving in Calca ^CALCA-3B after:CALCA-3A #P2
+  Ledger: CALCA-02. Size M–L, in slices. Symbolic answers, linear systems, unit-aware equations, function inversion, each separately bounded.
+  Done when: reference cases for underdetermined, conflicting and no-solution inputs pass. No universal-solver claim.
+- [ ] Runtime and architecture work ^runtime #P2
+  Ledger: BEAN-01 (includes), ORG-02 (cross-file), SHARED-02/03, QT-03/04/05/07/08, NUM-02, HUR-01, ORG-04. Size L, separate designs.
+  Each part first publishes a feasibility and data/permission contract before implementation. Designs: plan/compatibility-roadmap.md#runtime-and-architecture-work.
+  - [ ] FILE-1: a manifest of user-selected files for includes and cross-file tables ^FILE-1
+  - [ ] OFFLINE-1: optional self-hosted Python and R runtimes ^OFFLINE-1 after:FILE-1
+  - [ ] RUN-1: run and session controls ^RUN-1 after:OFFLINE-1
+  - [ ] UI-1: source-backed editing tools ^UI-1 after:RUN-1
+  - [ ] OJS-1: a time-boxed Observable runtime experiment ^OJS-1 after:UI-1 #P3
+- [ ] NATIVE-1: a local companion for desktop-only upstream tools ^NATIVE-1 needs:decide who:curt #P3
+  Ledger: ORG-01 (Lisp), BEAN-01 (plugins), QT-01 (Pandoc), QT-03 (Julia), QT-04/05 (native packages). Size L, decision first.
+  Done when: an installation, platform, licence and trust decision is made before any code.
+- [ ] Upgrade DOMPurify past 3.4.18, which npm audit reports as high severity ^dompurify #P0
+  Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
+
+## Not queued
+
+- [ ] ORG-16: 3D plots, gnuplot scripts and custom time formats in Org ^ORG-16 #P3
+- [ ] CHART-6: optional chart overrides ^CHART-6
+  Deferred; see design/charts.md.
+
+## Exports
+
+From [plan/exports.md](plan/exports.md), whose rules apply to every export change.
+
+- [ ] Workbook formulas for Hurmet spreadsheet tables ^export-hurmet
+  Other engines stay values-only unless an inventory shows a safe translatable subset.
+  Done when: independent change-input/recalculate checks pass in LibreOffice; unsupported formulas still block working-formula export or require the explicit values-only choice.
+- [ ] Measure Word and workbook export memory and time on physical phones ^export-mobile who:curt
+  Done when: results are recorded in design/exports.md, and limits are adjusted only on measured evidence. Viewport or mocked tests do not count.
+- [ ] Inspect Word and Google Docs output for math, media and complex tables in the real applications ^export-layout who:curt
+  Done when: findings and any losses are documented in the export guide.
+- [ ] Publish the Google Cloud project for Drive conversion ^export-google needs:ops who:curt #external
+  It is in Testing with the owner as the only test user. Complete branding and publication review before advertising Drive conversion to everyone.
+  Done when: any Google account can complete consent and conversion from the canonical origin.
+- [ ] ODT or CSV/TSV writers ^export-writers
+  Reusing the document tree or workbook model. CSV/TSV need formula-injection protection.
+  Done when: a new writer needs only an adapter entry, options and fixtures.

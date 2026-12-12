@@ -14,8 +14,8 @@ CI. Shared shell, sharing, storage and offline code now comes from Fragment Kit
 ## Plan documents
 
 - [Compatibility roadmap](plan/compatibility-roadmap.md): how limitations are
-  classified and prioritized, and the open work queue.
-- [Exports](plan/exports.md): remaining export follow-ups.
+  classified and prioritized; the queue itself is in [TASKS.md](TASKS.md).
+- [Exports](plan/exports.md): export rules; follow-ups are in [TASKS.md](TASKS.md).
 - `design/`: one design record per delivered or proposed feature.
 - `docs/compatibility.json`: the limitation ledger that drives
   [Limitations](docs/limitations.md) and the guides' status tables.
@@ -27,8 +27,8 @@ with supported subsets and gaps disclosed in the format guides. Also delivered:
 compatibility profiles, long-link fragments, the file-to-link CLI, portable Org
 projects with CID-pinned numeric inputs, outside tables and pictures, Org/Beancount
 charts, Org preview controls, multi-format exports, optional offline access,
-HashBin Publish saves and optional AI. Open work is ordered in the
-[compatibility roadmap](plan/compatibility-roadmap.md).
+HashBin Publish saves and optional AI. Open work is in [TASKS.md](TASKS.md), in
+the order the [compatibility roadmap](plan/compatibility-roadmap.md) sets.
 
 ## Decisions
 
