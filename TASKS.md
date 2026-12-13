@@ -109,3 +109,21 @@ From [plan/exports.md](plan/exports.md), whose rules apply to every export chang
 - [ ] ODT or CSV/TSV writers ^export-writers
   Reusing the document tree or workbook model. CSV/TSV need formula-injection protection.
   Done when: a new writer needs only an adapter entry, options and fixtures.
+
+## Ecosystem principles
+
+One task per declared deviation's plan (AGENTS.md, "Deviations"). When a task is done, remove
+its deviation from AGENTS.md in the same commit.
+
+- [ ] Import the kit's vendored HashBin SDK in the sandbox ^vendored-sdk
+  §8.3.2, §12.1.1. src/sandbox.js imports https://hashbin.org/sdk/v0.4.0/hashbin.js at runtime, without SRI, although kit 0.8.1 vendors that SDK and tracks its integrity.
+- [ ] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer
+  §5.1, §5.2. legacyWriter puts the document in the query (?compressed= or ?doc=), with format and profile, and moves source to #src= only above 7,000 characters. The fleet's 0.8.1 readers accept #v1. (kit docs/contracts.md "legacyWriter").
+- [ ] Take the 256t provider from config ^provider-config
+  §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
+- [ ] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin
+  §3.2.1, §7.9.2. src/exports/pages.js hard-codes https://pages.hashbin.page/.
+- [ ] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:decide who:curt
+  §3.2.1, §12.1.1. domain-migration.js hard-codes a fleet-wide origin map (curtcox.github.io/* to *.hashbin.page), and the same copy is kept in several apps. Retiring it waits for the end of the migration window.
+- [ ] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:decide who:curt
+  §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
