@@ -454,17 +454,24 @@
     {
       "id": "ORG-01",
       "format": "org",
-      "title": "This is a JavaScript spreadsheet subset, not Emacs Org, Babel, or the complete Emacs Calc language",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P2",
-      "milestone": "ORG-1",
+      "title": "Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser",
+      "kind": "environment",
+      "status": "open",
+      "priority": "P3",
+      "milestone": "NATIVE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Emacs numeric fixture oracle; documented Calc subset; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "This is a JavaScript spreadsheet subset, not Emacs Org, Babel, or the complete Emacs Calc language. Emacs Lisp formulas are explicitly unsupported, except the in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17).",
+      "expected": "Keep arbitrary Emacs Lisp formulas (outside ORG-17 drawing functions) and Org Babel blocks diagnosed and non-executing in the static browser; evaluate an optional local Emacs companion under NATIVE-1 only after a trust/architecture decision.",
+      "disclosure": "Sheets runs a JavaScript Org spreadsheet subset rather than Emacs. Arbitrary Emacs Lisp formulas produce explicit diagnostics instead of executing, except the three in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17). Org Babel source blocks display as literal code without executing. Remaining Calc numeric/target/iteration gaps are tracked separately in ORG-02; desktop Emacs execution is scoped to NATIVE-1.",
       "baselineDisclosure": "This is a JavaScript spreadsheet subset, not Emacs Org, Babel, or the complete Emacs Calc language. Emacs Lisp formulas are explicitly unsupported.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "examples/org/error.org"
+      },
+      "evidence": [
+        "examples/org/error.org",
+        "src/formats/org/draw.js",
+        "tests/unit/org-draw.test.js",
+        "tests/unit/formats.test.js"
+      ]
     },
     {
       "id": "ORG-02",
@@ -493,32 +500,46 @@
     {
       "id": "ORG-03",
       "format": "org",
-      "title": "Surrounding prose supports basic headings, lists, emphasis, and links, rather than the full Org\u2026",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Surrounding Org prose renders a documented basic subset, not the full Org exporter",
+      "kind": "policy",
+      "status": "retained",
       "priority": "P2",
       "milestone": "ORG-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Emacs numeric fixture oracle; documented Calc subset; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Surrounding prose supports basic headings, lists, emphasis, and links, rather than the full Org application/export environment. Numeric table calculations use a project-owned Emacs Calc subset (ORG-09), not the complete Calc language or a dimension-checked physical modeling language. Cell text is read as Calc input: empty fields become zero and are dropped from ranges unless E keeps them as nan; nonnumeric text is symbolic in Calc and produces a diagnostic unless N converts it with Emacs number parsing.",
+      "expected": "Render headlines, lists, emphasis, links, TITLE and literal blocks through orga while omitting COMMENT blocks, planning lines and PROPERTIES/LOGBOOK drawers; keep full Org document export and Babel outside the browser table engine.",
+      "disclosure": "Surrounding prose renders basic headings (with TODO/tags), paragraphs, lists, emphasis, links, TITLE keywords and escaped SRC/EXAMPLE/EXPORT blocks via orga, while omitting COMMENT blocks, planning lines and PROPERTIES/LOGBOOK drawers. Full Org application and export features (such as Babel, agendas, footnotes, LaTeX fragments and custom exporters) are outside this browser subset; rich table-cell markup and native table export settings remain open in ORG-02, and Calc cell-reading rules are tracked in ORG-18.",
       "baselineDisclosure": "Surrounding prose supports basic headings, lists, emphasis, and links, rather than the full Org application/export environment. Numeric table calculations use the constrained mathjs evaluator; this is not a general dimension-checked physical modeling language. Ranges skip nonnumeric cells unless numeric coercion is requested.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/org/literal.org"
+      },
+      "evidence": [
+        "src/formats/org/index.js",
+        "tests/fixtures/org/literal.org",
+        "tests/unit/org-bindings.test.js",
+        "tests/unit/org-table-html.test.js"
+      ]
     },
     {
       "id": "ORG-04",
       "format": "org",
-      "title": "Recalculation updates the preview",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P2",
-      "milestone": "ORG-1",
+      "title": "Direct preview cell editing, date controls, scenarios, sweeps and goal seek remain open",
+      "kind": "gap",
+      "status": "open",
+      "priority": "P3",
+      "milestone": "UI-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Emacs numeric fixture oracle; documented Calc subset; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Recalculation updates the preview. The editor retains the original source until you copy recalculated source and paste it. Out-of-range references report diagnostics instead of creating cells. Independent Emacs comparisons cover supported numeric fixtures and exclude the intentional Lisp-error example. SHEETS_CONTROL checkbox, slider and text controls edit file constants in source from the preview (CTRL-1, a Sheets extension). Preview table cells cannot be edited directly, marked as inputs, or given per-cell notes. Org has no goal seek; Calca\u2019s scalar solver is a separate format and does not solve Org table cells. These are UI-1 feature requests, not native recalculation fixes.",
+      "expected": "Deliver source-backed what-if controls (ORG-DATE-1, CTRL-1D, CTRL-2, CTRL-3, WHATIF-1/2/3) and UI-1 cell editing/notes per design/what-if-controls.md while preserving exact source ownership and Emacs-compatible calculation.",
+      "disclosure": "SHEETS_CONTROL checkbox, slider and text controls edit file constants in source from the preview (CTRL-1, a Sheets extension). Date controls, direct preview table-cell editing, input marking/per-cell notes, scenarios, parameter sweeps and goal seek remain unimplemented; Calca’s scalar solver is a separate format and does not solve Org table cells. Source-preservation and out-of-range diagnostic policies are tracked separately in ORG-19.",
       "baselineDisclosure": "Recalculation updates the preview. The editor retains the original source until you copy recalculated source and paste it. Out-of-range references report diagnostics instead of creating cells. Independent Emacs comparisons cover supported numeric fixtures and exclude the intentional Lisp-error example.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "design/what-if-controls.md"
+      },
+      "evidence": [
+        "design/what-if-controls.md",
+        "src/formats/org/controls.js",
+        "tests/unit/org-controls.test.js",
+        "tests/browser/org-controls.spec.js"
+      ]
     },
     {
       "id": "ORG-05",
@@ -1684,6 +1705,53 @@
         "tests/fixtures/org/draw-errors.org",
         "tests/fixtures/org/reference.json",
         "tests/unit/org-draw.test.js"
+      ]
+    },
+    {
+      "id": "ORG-18",
+      "format": "org",
+      "title": "Cell text reading follows Emacs Calc empty-field, range and ;N/;E semantics",
+      "kind": "upstream",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "ORG-1C",
+      "dependsOn": [
+        "ORG-09"
+      ],
+      "expected": "Match Emacs 31.1 / Org 9.8.7 Calc input reading: empty fields read as 0 and drop from ranges unless ;E keeps them as nan, nonnumeric text is symbolic and diagnosed unless ;N applies Emacs number parsing, and default Calc mode is dimensionless.",
+      "disclosure": "Table calculations use the project-owned Emacs Calc subset (ORG-09) rather than mathjs or a dimension-checked physical modeling language. Cell text is read as Calc input: empty fields become zero and are dropped from ranges unless E keeps them as nan (with EN converting empty fields to zero); nonnumeric text is symbolic in Calc and produces a diagnostic unless N converts it with Emacs number parsing. Verified against Emacs 31.1 / Org 9.8.7 reference fixtures.",
+      "baselineDisclosure": "Split from ORG-03 after ORG-09 replaced mathjs with the Emacs Calc subset.",
+      "reproducer": {
+        "path": "tests/fixtures/org/calc-modes.org"
+      },
+      "evidence": [
+        "src/formats/org/calc.js",
+        "tests/fixtures/org/calc-modes.org",
+        "tests/fixtures/org/reference.json",
+        "tests/unit/org-calc.test.js"
+      ]
+    },
+    {
+      "id": "ORG-19",
+      "format": "org",
+      "title": "Recalculation preserves editor source and diagnoses out-of-range references",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "ORG-1",
+      "dependsOn": [],
+      "expected": "Update only the preview on recalculation while keeping editor source intact until explicit copy/paste or a SHEETS_CONTROL edit, and report out-of-range references as diagnostics instead of growing tables.",
+      "disclosure": "Recalculation updates the preview while retaining the original editor source until you copy recalculated source and paste it (or adjust a SHEETS_CONTROL constant). Out-of-range cell and range references produce source-line diagnostics instead of silently creating cells. Independent Emacs oracle checks verify all supported numeric fixtures and in-cell bar fixtures while excluding the intentional Lisp-error example.",
+      "baselineDisclosure": "Split from ORG-04 to separate deliberate source-ownership and bounds policies from open UI-1 / what-if editing features.",
+      "reproducer": {
+        "path": "tests/unit/org-calc.test.js"
+      },
+      "evidence": [
+        "src/formats/org/engine.js",
+        "src/formats/org/references.js",
+        "scripts/org-expected.sh",
+        "tests/unit/org-calc.test.js",
+        "tests/unit/org-order.test.js"
       ]
     }
   ]

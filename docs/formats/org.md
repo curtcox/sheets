@@ -733,10 +733,10 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 
 | ID | Status | Area |
 | --- | --- | --- |
-| ORG-01 | Needs detailed audit | This is a JavaScript spreadsheet subset, not Emacs Org, Babel, or the complete Emacs Calc language |
+| ORG-01 | Known gap | Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser |
 | ORG-02 | Known gap | Remaining Org target syntax, numeric modes, iteration and native layout are incomplete |
-| ORG-03 | Needs detailed audit | Surrounding prose supports basic headings, lists, emphasis, and links, rather than the full Org… |
-| ORG-04 | Needs detailed audit | Recalculation updates the preview |
+| ORG-03 | Intentional | Surrounding Org prose renders a documented basic subset, not the full Org exporter |
+| ORG-04 | Known gap | Direct preview cell editing, date controls, scenarios, sweeps and goal seek remain open |
 | ORG-05 | Resolved | Numeric named bindings and marked-row selection match Emacs fixtures |
 | ORG-06 | Resolved | Literal Org blocks do not run formulas or install constants |
 | ORG-07 | Resolved | Explicit Emacs order matches supported native scheduling and duplicate-target rejection |
@@ -750,6 +750,8 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 | ORG-15 | Resolved | #+PLOT: tables draw sanitized SVG charts that follow recalculation |
 | ORG-16 | Known gap | 3D plots, gnuplot scripts and custom time formats are not drawn |
 | ORG-17 | Resolved | In-cell bars from orgtbl-ascii-draw and its Unicode variants |
+| ORG-18 | Intentional | Cell text reading follows Emacs Calc empty-field, range and ;N/;E semantics |
+| ORG-19 | Intentional | Recalculation preserves editor source and diagnoses out-of-range references |
 <!-- compatibility:end -->
 
 ## Outside tables and pictures
