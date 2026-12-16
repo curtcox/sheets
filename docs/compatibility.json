@@ -810,17 +810,24 @@
     {
       "id": "HUR-01",
       "format": "hurmet",
-      "title": "Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Hurmet adapter limits diagnostic line mapping and omits interactive rich-text/drawing controls",
+      "kind": "gap",
+      "status": "open",
       "priority": "P2",
       "milestone": "HUR-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Hurmet 24abefdaecbc; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application. Interactive drawing tools and live spreadsheet editing are outside this shell; tables and calculations are edited as source.",
+      "expected": "Audit scripts/vendor/build-hurmet.mjs and the Hurmet adapter in HUR-1 (NUM-2-HUR-1) for dropped upstream output and duplicate-entry line mapping; track optional source-backed table/drawing tools separately in UI-1.",
+      "disclosure": "Sheets embeds the pinned Hurmet 24abefdaecbc calculation/rendering engine through a build wrapper rather than Hurmet's rich-text editing application. Error diagnostics map to the first source.indexOf(entry) match, and any upstream AST output not surfaced by the wrapper needs HUR-1 audit. Interactive drawing tools and live spreadsheet editing are scoped to UI-1. Source-editor presentation and static exports are tracked in HUR-05.",
       "baselineDisclosure": "Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application. Interactive drawing tools and live spreadsheet editing are outside this shell; tables and calculations are edited as source.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "scripts/vendor/build-hurmet.mjs"
+      },
+      "evidence": [
+        "src/formats/hurmet/engine.js",
+        "src/formats/hurmet/source.js",
+        "scripts/vendor/build-hurmet.mjs",
+        "tests/unit/formats.test.js"
+      ]
     },
     {
       "id": "HUR-02",
@@ -840,17 +847,26 @@
     {
       "id": "HUR-03",
       "format": "hurmet",
-      "title": "Remote-data fetches follow upstream behavior and browser CORS rules",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P2",
+      "title": "ECB currency rate loading only triggers for five currency codes instead of all supported Hurmet currencies",
+      "kind": "gap",
+      "status": "open",
+      "priority": "P1",
       "milestone": "HUR-1",
-      "dependsOn": [],
-      "expected": "Verify each behavior against Hurmet 24abefdaecbc; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Remote-data fetches follow upstream behavior and browser CORS rules. Fresh ECB currency rates and uncached remote data need a connection; ordinary calculations can use downloaded offline assets. HTML exports contain finished static output, rather than a live Hurmet interpreter.",
+      "dependsOn": [
+        "HUR-04"
+      ],
+      "expected": "Detect or demand-load ECB exchange rates for all Hurmet ECB currencies (such as CAD and AUD) in HUR-1 (NUM-2-HUR-1) rather than matching only USD/EUR/GBP/JPY/CHF.",
+      "disclosure": "The Hurmet adapter currently populates globalThis.currencyRates only when source text matches USD, EUR, GBP, JPY, CHF or $, €, £, ¥. Other ECB currencies supported by Hurmet (such as ¢`100 'CAD' = ?? AUD`) do not trigger rate loading and report missing currency exchange rates unless a matched symbol also appears. Browser CORS/offline and static-export policies are tracked separately in HUR-05.",
       "baselineDisclosure": "Remote-data fetches follow upstream behavior and browser CORS rules. Fresh ECB currency rates and uncached remote data need a connection; ordinary calculations can use downloaded offline assets. HTML exports contain finished static output, rather than a live Hurmet interpreter.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/hurmet/index.js"
+      },
+      "evidence": [
+        "src/formats/hurmet/index.js",
+        "src/workers/hurmet.worker.js",
+        "tests/fixtures/exchange-rates/ecb-2026-10-16.xml",
+        "tests/browser/calcfile-rates.spec.js"
+      ]
     },
     {
       "id": "BEAN-01",
@@ -2040,6 +2056,28 @@
         "tests/fixtures/exchange-rates/ecb-2026-10-16.xml",
         "tests/fixtures/exchange-rates/ecb-api-2026-10-16.csv",
         "tests/unit/exchange-rates.test.js"
+      ]
+    },
+    {
+      "id": "HUR-05",
+      "format": "hurmet",
+      "title": "Hurmet uses source editing, browser CORS/network rules and static HTML exports",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "HUR-1",
+      "dependsOn": [],
+      "expected": "Keep Hurmet documents source-edited in Sheets, obey browser CORS/offline boundaries for remote data and fresh ECB rates, and emit static HTML without a live interpreter on export.",
+      "disclosure": "Tables and calculations are edited as source in Sheets. Remote-data fetches follow upstream Hurmet behavior and browser CORS rules; fresh ECB rates and uncached remote data require a connection while ordinary calculations run offline once app assets are downloaded. HTML exports contain finished static output rather than a live Hurmet interpreter.",
+      "baselineDisclosure": "Split from HUR-01 and HUR-03 to separate deliberate editor, network and static-export policies from adapter gaps.",
+      "reproducer": {
+        "path": "examples/hurmet/typical.hurmet"
+      },
+      "evidence": [
+        "src/formats/hurmet/index.js",
+        "src/workers/hurmet.worker.js",
+        "tests/browser/offline.spec.js",
+        "tests/browser/exports.spec.js"
       ]
     }
   ]

@@ -90,8 +90,9 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 
 | ID | Status | Area |
 | --- | --- | --- |
-| HUR-01 | Needs detailed audit | Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application |
+| HUR-01 | Known gap | Hurmet adapter limits diagnostic line mapping and omits interactive rich-text/drawing controls |
 | HUR-02 | Intentional | Every render gets a fresh worker with a 20-second deadline |
-| HUR-03 | Needs detailed audit | Remote-data fetches follow upstream behavior and browser CORS rules |
+| HUR-03 | Known gap | ECB currency rate loading only triggers for five currency codes instead of all supported Hurmet currencies |
 | HUR-04 | Resolved | Decimal-string ECB rates reach the rational parser |
+| HUR-05 | Intentional | Hurmet uses source editing, browser CORS/network rules and static HTML exports |
 <!-- compatibility:end -->

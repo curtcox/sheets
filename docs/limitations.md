@@ -164,11 +164,13 @@ See the [Calca guide](formats/calca.md). Compatibility target: public Calca refe
 
 See the [Hurmet guide](formats/hurmet.md). Compatibility target: Hurmet 24abefdaecbc.
 
-- **HUR-01 — Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application** (Needs detailed audit). Sheets embeds a pinned upstream calculation/rendering engine, not Hurmet's rich-text editing application. Interactive drawing tools and live spreadsheet editing are outside this shell; tables and calculations are edited as source.
+- **HUR-01 — Hurmet adapter limits diagnostic line mapping and omits interactive rich-text/drawing controls** (Known gap). Sheets embeds the pinned Hurmet 24abefdaecbc calculation/rendering engine through a build wrapper rather than Hurmet's rich-text editing application. Error diagnostics map to the first source.indexOf(entry) match, and any upstream AST output not surfaced by the wrapper needs HUR-1 audit. Interactive drawing tools and live spreadsheet editing are scoped to UI-1. Source-editor presentation and static exports are tracked in HUR-05.
 
 - **HUR-02 — Every render gets a fresh worker with a 20-second deadline** (Intentional). Every render gets a fresh worker with a **20-second deadline**. There is no persistent calculation session across edits.
 
-- **HUR-03 — Remote-data fetches follow upstream behavior and browser CORS rules** (Needs detailed audit). Remote-data fetches follow upstream behavior and browser CORS rules. Fresh ECB currency rates and uncached remote data need a connection; ordinary calculations can use downloaded offline assets. HTML exports contain finished static output, rather than a live Hurmet interpreter.
+- **HUR-03 — ECB currency rate loading only triggers for five currency codes instead of all supported Hurmet currencies** (Known gap). The Hurmet adapter currently populates globalThis.currencyRates only when source text matches USD, EUR, GBP, JPY, CHF or $, €, £, ¥. Other ECB currencies supported by Hurmet (such as ¢`100 'CAD' = ?? AUD`) do not trigger rate loading and report missing currency exchange rates unless a matched symbol also appears. Browser CORS/offline and static-export policies are tracked separately in HUR-05.
+
+- **HUR-05 — Hurmet uses source editing, browser CORS/network rules and static HTML exports** (Intentional). Tables and calculations are edited as source in Sheets. Remote-data fetches follow upstream Hurmet behavior and browser CORS rules; fresh ECB rates and uncached remote data require a connection while ordinary calculations run offline once app assets are downloaded. HTML exports contain finished static output rather than a live Hurmet interpreter.
 
 ### Resolved compatibility gaps
 
