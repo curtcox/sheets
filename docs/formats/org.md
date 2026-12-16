@@ -729,7 +729,7 @@ Compare the available libraries and definition syntax in
 <!-- compatibility:start -->
 ## Tracked compatibility status
 
-These entries share the [central limitations ledger](../limitations.md). “Needs detailed audit” means the disclosure is recorded, while its complete upstream case coverage is still being developed.
+These entries share the [central limitations ledger](../limitations.md). Each item is classified as Intentional, Known gap, or Resolved.
 
 | ID | Status | Area |
 | --- | --- | --- |

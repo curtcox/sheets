@@ -6,27 +6,28 @@ and the [limitation ledger](../docs/limitations.md); designs are in `design/`.
 
 ## Current ledger
 
-`docs/compatibility.json` has 81 entries. Regenerate the limitations page and the
+`docs/compatibility.json` has 99 entries. Regenerate the limitations page and the
 guides' status tables with `node scripts/compatibility-docs.mjs`; unit tests
 reject drift.
 
 | Format | Resolved | Retained | Open | Audit |
 | --- | ---: | ---: | ---: | ---: |
-| GFM | 1 | 4 | 0 | 1 |
+| GFM | 1 | 5 | 1 | 0 |
 | AsciiMath | 2 | 2 | 1 | 0 |
-| Numbat | 1 | 2 | 0 | 2 |
-| CalcFile | 1 | 1 | 0 | 3 |
-| Org | 12 | 0 | 2 | 3 |
-| Calca | 2 | 0 | 0 | 6 |
-| Hurmet | 1 | 1 | 0 | 2 |
-| Beancount | 4 | 0 | 2 | 4 |
-| Quarto | 4 | 0 | 2 | 6 |
+| Numbat | 1 | 5 | 2 | 0 |
+| CalcFile | 1 | 3 | 1 | 0 |
+| Org | 12 | 3 | 4 | 0 |
+| Calca | 2 | 4 | 6 | 0 |
+| Hurmet | 1 | 2 | 2 | 0 |
+| Beancount | 4 | 3 | 5 | 0 |
+| Quarto | 4 | 4 | 8 | 0 |
 | Plain text | 0 | 2 | 0 | 0 |
-| Shared | 2 | 0 | 1 | 4 |
-| **Total** | **30** | **12** | **8** | **31** |
+| Shared | 2 | 4 | 2 | 0 |
+| **Total** | **30** | **37** | **32** | **0** |
 
-`audit` entries are compound disclosures imported before the ledger existed. None
-has an atomic reproducer yet, so any of them may hide a wrong result.
+All 31 original `audit` entries have been classified (`LEDGER-1`): every open gap
+has a reproducer, evidence, priority and roadmap slice, and every intentional
+policy or upstream behavior is retained with evidence.
 
 ## Goal and prioritization
 

@@ -44,9 +44,12 @@ function heading(item) {
   return `**${item.id} — ${item.title}** (${status[item.status]}).`;
 }
 export function centralPage(ledger) {
+  const hasAudit = ledger.items.some((item) => item.status === "audit");
   const parts = [
     "# Limitations and compatibility",
-    "This page is generated from the shared [compatibility ledger](compatibility.json). It preserves the known disclosures from the format guides and tracks resolved work separately. The baseline inventory is imported; items marked for detailed audit still need atomic reproducers and upstream verification. No full-compatibility claim is implied.",
+    hasAudit
+      ? "This page is generated from the shared [compatibility ledger](compatibility.json). It preserves the known disclosures from the format guides and tracks resolved work separately. The baseline inventory is imported; items marked for detailed audit still need atomic reproducers and upstream verification. No full-compatibility claim is implied."
+      : "This page is generated from the shared [compatibility ledger](compatibility.json). Every entry is classified as an intentional policy/upstream behavior, an open gap with a reproducer, or a resolved gap with evidence. No full-compatibility claim is implied.",
     "See the [feature comparison and glossary](format-comparison.md) for capability definitions. The same ledger supplies the status summaries in each format guide.",
   ];
   for (const [format, target] of Object.entries(ledger.targets)) {
@@ -74,7 +77,10 @@ export function centralPage(ledger) {
 }
 export function guideStatus(ledger, format) {
   const items = ledger.items.filter((item) => item.format === format);
-  return `<!-- compatibility:start -->\n## Tracked compatibility status\n\nThese entries share the [central limitations ledger](../limitations.md). “Needs detailed audit” means the disclosure is recorded, while its complete upstream case coverage is still being developed.\n\n| ID | Status | Area |\n| --- | --- | --- |\n${items.map((item) => `| ${item.id} | ${status[item.status]} | ${item.title.replaceAll("|", "\\|")} |`).join("\n")}\n<!-- compatibility:end -->`;
+  const intro = items.some((item) => item.status === "audit")
+    ? "These entries share the [central limitations ledger](../limitations.md). “Needs detailed audit” means the disclosure is recorded, while its complete upstream case coverage is still being developed."
+    : "These entries share the [central limitations ledger](../limitations.md). Each item is classified as Intentional, Known gap, or Resolved.";
+  return `<!-- compatibility:start -->\n## Tracked compatibility status\n\n${intro}\n\n| ID | Status | Area |\n| --- | --- | --- |\n${items.map((item) => `| ${item.id} | ${status[item.status]} | ${item.title.replaceAll("|", "\\|")} |`).join("\n")}\n<!-- compatibility:end -->`;
 }
 export async function syncCompatibility(check = false) {
   const ledger = JSON.parse(await read(ledgerPath));

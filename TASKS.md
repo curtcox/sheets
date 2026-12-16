@@ -21,11 +21,12 @@ Tags give each task's tier (`#P0` highest to `#P3`) and kind (`#field-report`).
 
 Take tasks in order. A delivered slice does not close its whole format.
 
-- [/] LEDGER-1: classify every audit entry in the ledger ^LEDGER-1 #P0 who:claude
+- [x] LEDGER-1: classify every audit entry in the ledger ^LEDGER-1 #P0 who:claude done:2026-12-16
   Ledger: all 31 audit entries. Size M, one commit per format.
   Split each compound entry into retained policy/upstream statements with evidence and atomic open gaps with a reproducer, expected behavior, priority and slice.
   Order by risk of hiding a result difference: ORG-01/03/04 (mathjs vs Calc on empty cells, integers, ranges), CALCA-01/05 (floating point and displayed digits), BEAN-01/02/03/05 (link existing native fixtures), then NUM-02/04, HUR-01/03, CF-01/03/04, QT-03–08, GFM-03 and SHARED-01–04.
   Done when: zero audit entries; regenerated pages pass drift tests; every new open item has a task here. A wrong result found here becomes a P0 task.
+  Classified all 31 audit entries across 9 formats (99 entries: 30 resolved, 37 retained, 32 open, 0 audit); drift, check, unit and conformance tests pass.
 - [ ] CALCA-V: verify Calca behavior against the native app ^CALCA-V #P0
   Ledger: CALCA-03, CALCA-04. Equation selection, child redefinition, deferred binding, conflict presentation and Setext headings.
   Done when: matches become fixtures; mismatches become a new profile. Does not block later tasks.
@@ -58,6 +59,7 @@ Take tasks in order. A delivered slice does not close its whole format.
 - [ ] NUM-2 and HUR-1: output the Numbat and Hurmet adapters drop ^NUM-2-HUR-1 #P1
   Ledger: NUM-02, NUM-04, HUR-01, HUR-03. Size M. Found by auditing the pinned APIs, ASTs and upstream examples.
   Done when: parity fixtures pass against the pinned interpreters; worker, sanitizer and cancellation boundaries unchanged.
+  Audit found NUM-04/HUR-03 narrow currency-trigger regex drops non-G5 ECB currencies (e.g. CAD->AUD) and NUM-02 omits Numbat try_run_command.
 - [ ] QT-1B: cross-references, subfigures and callouts in Quarto ^QT-1B #P1
   Ledger: QT-01. Size M. Table, equation and section cross-references; subfigures; grouped and prefix-suppressed references; callout titles, collapse and appearance.
   Done when: pinned Quarto reference outputs pass with precise diagnostics; current figure numbering unchanged.
@@ -77,7 +79,9 @@ Take tasks in order. A delivered slice does not close its whole format.
   Ledger: BEAN-01 (includes), ORG-02 (cross-file), SHARED-02/03, QT-03/04/05/07/08, NUM-02, HUR-01, ORG-04. Size L, separate designs.
   Each part first publishes a feasibility and data/permission contract before implementation. Designs: plan/compatibility-roadmap.md#runtime-and-architecture-work.
   - [ ] FILE-1: a manifest of user-selected files for includes and cross-file tables ^FILE-1
+    Also covers SHARED-08 (general multi-file manifests across formats).
   - [ ] OFFLINE-1: optional self-hosted Python and R runtimes ^OFFLINE-1 after:FILE-1
+    Also covers QT-14 (webR runtime/package bundle).
   - [ ] RUN-1: run and session controls ^RUN-1 after:OFFLINE-1
   - [ ] UI-1: source-backed editing tools ^UI-1 after:RUN-1
   - [ ] OJS-1: a time-boxed Observable runtime experiment ^OJS-1 after:UI-1 #P3

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseline": "d99cb582eb327fb5d908eb9e4dc9bd7705ff0119",
-  "auditStatus": "in-progress",
+  "auditStatus": "complete",
   "targets": {
     "gfm": {
       "label": "GitHub Markdown",
@@ -1312,33 +1312,45 @@
     {
       "id": "SHARED-01",
       "format": "shared",
-      "title": "Highlighting is a lexical aid, not validation",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P2",
-      "milestone": "FILE-1",
+      "title": "Syntax highlighting is a lexical aid; all rendered HTML, MathML and SVG pass through the sanitizer",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P1",
+      "milestone": "SHARE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Sheets browser deployment; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Highlighting is a lexical aid, not validation. Diagnostics and partial output must be read together. All rendered HTML, MathML, and SVG pass through the same sanitizer, including engine-generated and asynchronously generated output.",
+      "expected": "Keep ACE syntax highlighting advisory rather than a validator, display diagnostics alongside partial output, and pass all rendered HTML, MathML and SVG (including async diagram passes) through src/sanitize.js.",
+      "disclosure": "Highlighting is a lexical aid, not validation. Diagnostics and partial output must be read together. All rendered HTML, MathML, and SVG pass through the same sanitizer (src/sanitize.js), including engine-generated and asynchronously generated output.",
       "baselineDisclosure": "Highlighting is a lexical aid, not validation. Diagnostics and partial output must be read together. All rendered HTML, MathML, and SVG pass through the same sanitizer, including engine-generated and asynchronously generated output.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/sanitize.js"
+      },
+      "evidence": [
+        "src/sanitize.js",
+        "src/editor-modes.js",
+        "tests/unit/formats.test.js",
+        "tests/browser/csp.spec.js"
+      ]
     },
     {
       "id": "SHARED-02",
       "format": "shared",
-      "title": "Source links retain the document, format, and view",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Shared links, portable snapshots and HashBin envelopes enforce 5 MiB decoded and 1M-character encoded bounds",
+      "kind": "policy",
+      "status": "retained",
       "priority": "P2",
-      "milestone": "FILE-1",
+      "milestone": "SHARE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Sheets browser deployment; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Source links retain the document, format, view and explicit profile. Above 7,000 characters, generated links move source to #src= so it is omitted from HTTP requests (SHARED-05). Short ?compressed= links remain readable. Browser, messaging and proxy limits on complete URLs still vary; the UI recommends a source download or HashBin for a separate copy. Existing oversized query links can still fail before the app loads. Decoded shared source and HashBin payloads are bounded at **5 MiB**; unsupported envelope versions are rejected. The file-to-link CLI embeds local file snapshots (SHARED-06); a ?url= raw-source loader remains unsupported (SHARED-07). Versioned Org input declarations travel in source, pinning dependency CIDs rather than bundling payloads. Reloads still require hashed input content to remain available (ORG-14). Portable Org project links use #project= and retain source, view, optional profile and verified input bytes; HashBin version 3 preserves these snapshots. Limits remain 5 MiB decoded JSON and 1,000,000 compressed characters, alongside input-byte caps. Missing/altered snapshot inputs fail without network fallback.",
+      "expected": "Keep complete source/format/view/profile URL round-tripping within 5 MiB decoded and 1,000,000-character compressed bounds, reject unsupported envelopes, fail closed on altered portable snapshots, and warn about third-party URL transport limits.",
+      "disclosure": "Source links retain the document, format, view and explicit profile. Above 7,000 characters, generated links move source to #src= so it is omitted from HTTP requests (SHARED-05). Short ?compressed= links remain readable. Browser, messaging and proxy limits on complete URLs still vary; the UI recommends a source download or HashBin for a separate copy. Existing oversized query links can still fail before the app loads. Decoded shared source and HashBin payloads are bounded at **5 MiB**; unsupported envelope versions are rejected. Portable Org project links (#project= and HashBin version 3) keep the 5 MiB decoded JSON and 1,000,000 compressed-character limits alongside input-byte caps; missing or altered snapshot inputs fail without network fallback. General multi-file manifests across all formats are tracked in SHARED-08 (FILE-1), and ?url= loading in SHARED-07.",
       "baselineDisclosure": "Source links retain the document, format, and view. Around 8 KB the UI suggests HashBin; browser, messaging, and proxy URL limits vary. Decoded shared source and HashBin payloads are bounded at **5 MiB**; unsupported envelope versions are rejected.",
-      "reproducer": null,
+      "reproducer": {
+        "path": "tests/unit/url-state.test.js"
+      },
       "evidence": [
+        "src/url-state.js",
+        "src/project-state.js",
         "design/portable-projects.md",
+        "tests/unit/url-state.test.js",
         "tests/unit/projects.test.js",
         "tests/browser/projects.spec.js"
       ]
@@ -1346,36 +1358,46 @@
     {
       "id": "SHARED-03",
       "format": "shared",
-      "title": "Offline files cache static app assets, not document URLs, HashBin payloads, external images, fresh\u2026",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Offline app downloads cache static app assets only, never documents or external payloads",
+      "kind": "policy",
+      "status": "retained",
       "priority": "P2",
-      "milestone": "FILE-1",
+      "milestone": "SHARE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Sheets browser deployment; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Offline files cache static app assets, not document URLs, HashBin payloads, external images, fresh currency rates, or Python/R runtimes. Browser storage may be evicted. HashBin and optional link shortening require a connection. Hashed Org shared-input payloads are not cached by offline app files; inline input CIDs decode without network (ORG-14). Explicit portable Org projects carry input bytes in their files/links; staged offline reloads can use bundled hashed inputs without caching dependency URLs.",
+      "expected": "Keep offline caches strictly limited to static app assets from scripts/public-assets.mjs, never caching document URLs, OAuth callbacks, HashBin/dependency CIDs, external images or fresh currency rates.",
+      "disclosure": "Offline files cache static app assets only—not document URLs, HashBin payloads, external images, fresh currency rates, or Python/R runtimes (QT-08). Browser storage may be evicted, and HashBin and optional link shortening require a connection. Hashed Org shared-input payloads are not cached by offline app files; inline input CIDs decode without network (ORG-14). Explicit portable Org projects carry input bytes in their files/links; staged offline reloads can use bundled hashed inputs without caching dependency URLs.",
       "baselineDisclosure": "Offline files cache static app assets, not document URLs, HashBin payloads, external images, fresh currency rates, or Python/R runtimes. Browser storage may be evicted. HashBin and optional link shortening require a connection.",
-      "reproducer": null,
+      "reproducer": {
+        "path": "src/offline.js"
+      },
       "evidence": [
+        "src/offline.js",
+        "sw.js",
         "design/portable-projects.md",
-        "tests/unit/projects.test.js",
+        "tests/browser/offline.spec.js",
         "tests/browser/projects.spec.js"
       ]
     },
     {
       "id": "SHARED-04",
       "format": "shared",
-      "title": "Rendered HTML and PDF preserve finished output, not a running interpreter or editable application controls",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Rendered HTML, PDF and document exports preserve static output, not live interpreters or scripts",
+      "kind": "policy",
+      "status": "retained",
       "priority": "P2",
-      "milestone": "FILE-1",
+      "milestone": "SHARE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Sheets browser deployment; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Rendered HTML and PDF preserve finished output, not a running interpreter or editable application controls. External image URLs still need their server.",
+      "expected": "Emit finished, sanitized static output for HTML, print/PDF and document exports without embedded scripts or live calculation runtimes.",
+      "disclosure": "Rendered HTML, PDF and document exports preserve finished static output rather than a running interpreter or editable application controls. Linked external image URLs still require their hosting server (bundled pictures embed directly).",
       "baselineDisclosure": "Rendered HTML and PDF preserve finished output, not a running interpreter or editable application controls. External image URLs still need their server.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/export-document.js"
+      },
+      "evidence": [
+        "src/export-document.js",
+        "tests/unit/export-document.test.js",
+        "tests/browser/exports.spec.js"
+      ]
     },
     {
       "id": "BEAN-06",
@@ -1384,15 +1406,20 @@
       "kind": "mixed",
       "status": "open",
       "priority": "P2",
-      "milestone": "BEAN-2",
+      "milestone": "BEAN-2B",
       "dependsOn": [
         "BEAN-04"
       ],
       "expected": "Support additional precision/rounding options only with pinned reference fixtures; keep explicit resource limits.",
       "disclosure": "Numeric literals are bounded at 256 digits, and arithmetic uses a 28-significant-digit context. Other advanced options, including automatic rounding-account postings, remain unsupported. These are separate from the resolved decimal/tolerance work.",
       "baselineDisclosure": "Advanced options and upstream rounding rules were not fully implemented.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/unit/beancount.test.js"
+      },
+      "evidence": [
+        "src/formats/beancount/decimal.js",
+        "tests/unit/beancount.test.js"
+      ]
     },
     {
       "id": "CALCA-07",
@@ -1540,10 +1567,10 @@
       "id": "BEAN-09",
       "format": "beancount",
       "title": "Remaining cost grammar, lot interpolation and booking bounds",
-      "kind": "mixed",
+      "kind": "gap",
       "status": "open",
       "priority": "P2",
-      "milestone": "BEAN-2",
+      "milestone": "BEAN-2B",
       "dependsOn": [
         "BEAN-07",
         "BEAN-08"
@@ -1551,9 +1578,12 @@
       "expected": "Expand only with native fixtures for both accepted and rejected inventory behavior.",
       "disclosure": "Combined per-unit/total costs, merge markers, cost/quantity interpolation within a lot, arbitrary arithmetic amounts, and automatic lot commodity inference across several cost commodities remain unsupported. Cost transactions with a missing posting require one known weight commodity and one missing amount. AVERAGE is diagnosed as unsupported; the pinned native version also rejects its reductions. Total costs on zero units are diagnosed instead of crashing with the native division-by-zero error. Uncosted and costed positions are distinct; additional mixed-inventory edge cases still need audit.",
       "baselineDisclosure": "Advanced booking methods, lot selectors and total-cost syntax were unsupported.",
-      "reproducer": null,
+      "reproducer": {
+        "path": "tests/unit/beancount.test.js"
+      },
       "evidence": [
-        "design/beancount-booking.md"
+        "design/beancount-booking.md",
+        "tests/unit/beancount.test.js"
       ]
     },
     {
@@ -2255,6 +2285,30 @@
         "src/formats/gfm/markdown.js",
         "tests/unit/gfm.test.js",
         "tests/unit/formats.test.js"
+      ]
+    },
+    {
+      "id": "SHARED-08",
+      "format": "shared",
+      "title": "Portable project bundles do not yet cover general multi-file manifests across all formats",
+      "kind": "gap",
+      "status": "open",
+      "priority": "P2",
+      "milestone": "FILE-1",
+      "dependsOn": [
+        "ORG-14"
+      ],
+      "expected": "Design and implement an explicit manifest of user-selected files with cycle detection and size/depth bounds in FILE-1 for Beancount includes, cross-file Org tables and notebook data without inferring local filesystem access.",
+      "disclosure": "Portable snapshots (.sheets.json, #project= and HashBin version 3) preserve verified Org numeric inputs and bundled pictures, but general multi-file manifests (such as Beancount includes, cross-file Org tables and Quarto data files) remain open under FILE-1.",
+      "baselineDisclosure": "Split from SHARED-02 to separate deliberate payload/envelope bounds from open multi-file manifest work in FILE-1.",
+      "reproducer": {
+        "path": "design/portable-projects.md"
+      },
+      "evidence": [
+        "design/portable-projects.md",
+        "src/project-state.js",
+        "tests/unit/projects.test.js",
+        "tests/browser/projects.spec.js"
       ]
     }
   ]

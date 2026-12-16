@@ -13,12 +13,16 @@ test("compatibility disclosures are generated from one ledger without drift", as
       (item) => item.status === "resolved" && item.id === "BEAN-04",
     ),
   );
-  assert.ok(
-    ledger.items.some(
-      (item) => item.status === "audit" && item.reproducer === null,
-    ),
+  assert.equal(ledger.auditStatus, "complete");
+  assert.deepEqual(
+    ledger.items.filter((item) => item.status === "audit").map((item) => item.id),
+    [],
   );
   for (const item of ledger.items) {
+    if (item.status === "open") {
+      assert.ok(item.reproducer, `Open item ${item.id} needs a reproducer.`);
+      assert.ok(item.evidence?.length, `Open item ${item.id} needs evidence.`);
+    }
     for (const file of item.evidence)
       await access(new URL("../../" + file, import.meta.url));
     if (item.reproducer?.path)
