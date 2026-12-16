@@ -292,29 +292,34 @@ input styling and cell notes remain UI-1 work.
 
 ## Preview controls
 
-`#+SHEETS_CONTROL:` puts a checkbox, slider or text field in the preview for one
-file constant. Changing the control rewrites that constant in the source and
-recalculates every table, so you can try "what if?" values directly:
+`#+SHEETS_CONTROL:` puts a checkbox, slider, date picker or text field in the
+preview for one file constant. Changing the control rewrites that constant in
+the source and recalculates every table, so you can try "what if?" values
+directly:
 
 ```org
 #+TITLE: Pricing what-if
-#+CONSTANTS: price=25 annual=1 users=120
+#+CONSTANTS: price=25 annual=1 start=<2026-11-01> users=120
 #+SHEETS_CONTROL: price slider 5..100 step 5 label "Monthly price ($)"
 #+SHEETS_CONTROL: annual checkbox label "Bill annually"
+#+SHEETS_CONTROL: start date label "Launch date"
 #+SHEETS_CONTROL: users text label "Users"
 
-| Revenue | 0 |
-#+TBLFM: @1$2=$price*$users*if($annual,12,1)
+| Revenue | 0 | Launch + 30d | 0 |
+#+TBLFM: @1$2=$price*$users*if($annual,12,1)::@1$4=$start+30
 ```
 
-The preview shows revenue **36000**. Moving the slider to 40 changes the source to
-`price=40` and revenue to **57600**. The syntax is
+The preview shows revenue **36000** and launch + 30d **[2026-12-01 Tue]**. Moving
+the slider to 40 changes the source to `price=40` and revenue to **57600**;
+picking a new launch date updates `start=<YYYY-MM-DD>` and recalculates
+dependent timestamps with consistent weekdays. The syntax is
 `#+SHEETS_CONTROL: <constant> <kind> [min..max] [step n] [label "text"]`:
 
 | Kind | Control | Writes |
 | --- | --- | --- |
 | `checkbox` | Checkbox; the constant must be `0` or `1` | `1` when checked, `0` when clear. `if($annual,…)` treats them as true and false. |
 | `slider` | Range slider; needs `min..max`, `step` defaults to `1` | The nearest step from the minimum, with as many decimals as the minimum or step (`0..0.1 step 0.005` writes `0.035`) |
+| `date` | Date picker; the constant must be a space-free Org timestamp (`<YYYY-MM-DD>` or `[YYYY-MM-DD]`) | An Org timestamp preserving active (`<…>`) or inactive (`[…]`) brackets. Dependent formulas format dates with consistent weekdays. |
 | `text` | Text field | A decimal number, such as `12.5` or `1e3`. Other text is refused with a message and nothing is written. |
 
 Without a label, a control is labelled with its constant, such as `$users`.
@@ -351,8 +356,8 @@ because Emacs has no `$finance.load`.
 
 HTML exports show controls disabled at their current values; exported files run
 no script. Printing shows the current values. This is a Sheets extension, not
-native Org behavior. Date pickers, controls for table cells, scenarios, sweeps
-and goal seek are planned; see the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
+native Org behavior. Controls for table cells, scenarios, sweeps and goal seek
+are planned; see the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
 
 ## Charts
 

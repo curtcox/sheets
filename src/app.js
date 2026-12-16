@@ -17,7 +17,7 @@ import {
 } from "./compatibility-profiles.js";
 import { RenderScheduler } from "./render-scheduler.js";
 import { setPreview, updatePreview, sanitize } from "./sanitize.js";
-import { applyControlEdit, controlText, shiftControls } from "./controls.js";
+import { setupControls } from "./control-ui.js";
 import { setupViews } from "./view-modes.js";
 import { HashBinDocuments, HashBinStore, publishRedirectUri } from "./hashbin.js";
 import { HashBinPanel } from "./hashbin-panel.js";
@@ -80,10 +80,7 @@ let editor,
   currentAttachments,
   projectOpenController,
   remoteLoadController,
-  renderController,
-  currentControls = [],
-  controlGesture = null,
-  controlEditing = false;
+  renderController;
 if (globalThis.ace) {
   ace.config.set("basePath", acePath);
   editor = ace.edit("editor");
@@ -230,16 +227,10 @@ const scheduler = new RenderScheduler({
   },
   async onResult(result) {
     currentResult = result;
-    currentControls = result.controls || [];
+    controlsUI.set(result.controls);
     // Keep a control the reader is dragging or typing in alive across renders.
     if (preview.querySelector("[data-control]"))
-      updatePreview(
-        preview,
-        result.html,
-        (input) =>
-          input.dataset.control === controlGesture ||
-          (input === document.activeElement && input.type === "text"),
-      );
+      updatePreview(preview, result.html, controlsUI.keep);
     else setPreview(preview, result.html);
     await resolveHostedPictures(preview, result.signal);
     result.signal.throwIfAborted();
@@ -279,7 +270,7 @@ const scheduler = new RenderScheduler({
               : `Ready · ${catalog.find((f) => f.id === currentType)?.label}`;
     if (status === "done") {
       // Browsers throttle history updates; a dragged slider renders many times.
-      if (controlGesture) {
+      if (controlsUI.isGesturing()) {
         clearTimeout(persistTimer);
         persistTimer = setTimeout(persist, 300);
       } else persist();
@@ -355,7 +346,7 @@ function changed() {
   panel.cancelLoad();
   libraryPanel?.cancelLoad();libraryPanel?.changed();
   renderController?.abort();
-  if(autoRun&&!aiHold)scheduler.schedule(getSource(), {}, controlEditing);else{scheduler.cancel();$('render-status').textContent='Edited — press Render.';}
+  if(autoRun&&!aiHold)scheduler.schedule(getSource(), {}, controlsUI.isEditing());else{scheduler.cancel();$('render-status').textContent='Edited — press Render.';}
   $("source-size").textContent =
     `${getSource().length.toLocaleString()} characters`;
   clearTimeout(persistTimer);
@@ -379,71 +370,13 @@ $("profile").onchange = () => {
   updateProfileControls();
   changed();
 };
-/** Write a preview control's value into the source; `live` gestures share one undo step. */
-function writeControl(input, live) {
-  const id = input.dataset.control,
-    control = currentControls.find((item) => item.id === id),
-    error = [...preview.querySelectorAll("[data-control-error]")].find(
-      (node) => node.dataset.controlError === id,
-    );
-  if (!control) return;
-  let text, next;
-  try {
-    text = controlText(
-      control,
-      input.type === "checkbox" ? input.checked : input.value,
-    );
-    if (text !== control.edit.text)
-      next = applyControlEdit(getSource(), control.edit, text);
-  } catch (problem) {
-    input.setAttribute("aria-invalid", "true");
-    if (error) error.textContent = problem.message;
-    return;
-  }
-  input.removeAttribute("aria-invalid");
-  if (error) error.textContent = "";
-  const output = [...preview.querySelectorAll("[data-control-output]")].find(
-    (node) => node.dataset.controlOutput === id,
-  );
-  if (output) output.textContent = text;
-  const continuing = controlGesture === id;
-  controlGesture = live ? id : null;
-  if (next === undefined) return;
-  controlEditing = true;
-  try {
-    if (editor) {
-      const { Range } = ace.require("ace/range"),
-        session = editor.session,
-        { line, column, length } = control.edit;
-      if (continuing) session.mergeUndoDeltas = true;
-      else session.markUndoGroup();
-      session.replace(
-        new Range(line - 1, column, line - 1, column + length),
-        text,
-      );
-      if (!live) session.markUndoGroup();
-    } else {
-      $("source-fallback").value = next;
-      changed();
-    }
-  } finally {
-    controlEditing = false;
-  }
-  currentControls = shiftControls(currentControls, control.edit, text);
-}
-preview.addEventListener("input", (event) => {
-  const input = event.target.closest?.("input[data-control]");
-  if (input && input.type !== "text") writeControl(input, true);
-});
-preview.addEventListener("change", (event) => {
-  const input = event.target.closest?.("input[data-control]");
-  if (!input) return;
-  if (input.type === "text") writeControl(input, false);
-  else if (controlGesture === input.dataset.control) {
-    controlGesture = null;
-    editor?.session.markUndoGroup();
-    persist();
-  }
+const controlsUI = setupControls({
+  preview,
+  getEditor: () => editor,
+  getFallback: () => $("source-fallback"),
+  getSource,
+  onFallbackChange: changed,
+  persist,
 });
 $("cancel-render").onclick = () => {
   updateDownloadOptions(false);
@@ -455,13 +388,6 @@ $("cancel-render").onclick = () => {
   preview.setAttribute("aria-busy", "false");
 };
 setupPreviewNavigation(preview);
-preview.addEventListener("keydown", (event) => {
-  const field = event.target.closest?.("input[data-control][type=text]");
-  if (field && event.key === "Enter") {
-    event.preventDefault();
-    writeControl(field, false);
-  }
-});
 preview.addEventListener("click", async (event) => {
   if (event.target.closest("[data-action=copy-org]"))
     try {

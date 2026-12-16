@@ -1,4 +1,5 @@
 import { CONTROL_KINDS, CONTROL_LIMITS, sliderBounds } from "../../controls.js";
+import { isOrgTimestamp, parseOrgTimestamp } from "./calc-date.js";
 
 // #+SHEETS_CONTROL: <constant> <kind> [<min>..<max>] [step <n>] [label "<text>"]
 // Emacs ignores the keyword, so annotated documents calculate identically there.
@@ -21,13 +22,12 @@ function tokens(text) {
 function parseControl(value) {
   const [target, kind, ...rest] = tokens(value.trim());
   if (!target?.word || !kind?.word)
-    throw new Error('Use SHEETS_CONTROL: <constant> <checkbox|slider|text> [min..max] [step n] [label "text"].');
+    throw new Error('Use SHEETS_CONTROL: <constant> <checkbox|slider|date|text> [min..max] [step n] [label "text"].');
   const name = target.word, type = kind.word.toLowerCase();
   if (/^[@$]/.test(name)) throw new Error("Table-field controls are not supported yet; control a #+CONSTANTS: value.");
   if (name.includes(".")) throw new Error("Shared inputs are read-only; controls edit this document's #+CONSTANTS: values.");
   if (!namePattern.test(name)) throw new Error(`Invalid constant name ${name}.`);
-  if (type === "date") throw new Error("Date controls need Org date arithmetic, which is not supported yet.");
-  if (!CONTROL_KINDS.includes(type)) throw new Error(`Unsupported control kind ${kind.word}. Use checkbox, slider or text.`);
+  if (!CONTROL_KINDS.includes(type)) throw new Error(`Unsupported control kind ${kind.word}. Use checkbox, slider, date or text.`);
   const control = { name, kind: type };
   for (let i = 0; i < rest.length; i++) {
     const token = rest[i];
@@ -72,7 +72,26 @@ export function orgControls(nodes, { constantEntries }, lines, diagnostics) {
       const control = parseControl(node.value || ""), entry = constants.get(control.name);
       if (!entry) throw new Error(`No file constant $${control.name}; controls edit #+CONSTANTS: values.`);
       if (seen.has(control.name)) throw new Error(`Duplicate control for $${control.name}; the first one is used.`);
+      if (control.kind === "date") {
+        const ts = parseOrgTimestamp(entry.value);
+        if (!ts) throw new Error(`Date control $${control.name} needs an Org timestamp such as <2026-11-01> or [2026-11-01].`);
+        const span = constantSpan(lines[entry.line - 1] || "", control.name);
+        if (!span || span.text !== entry.value) throw new Error(`Cannot locate $${control.name} on line ${entry.line}.`);
+        seen.add(control.name);
+        controls.push({
+          id: `org-constant:${control.name}`,
+          kind: "date",
+          label: control.label ?? `$${control.name}`,
+          value: `${String(ts.y).padStart(4, "0")}-${String(ts.m).padStart(2, "0")}-${String(ts.d).padStart(2, "0")}`,
+          line,
+          edit: { line: entry.line, column: span.column, length: span.text.length, text: span.text },
+          prefix: ts.active ? "<" : "[",
+          suffix: ts.active ? ">" : "]",
+        });
+        continue;
+      }
       if (!entry.valid) throw new Error(`$${control.name} is not a supported numeric constant.`);
+      if (isOrgTimestamp(entry.value)) throw new Error(`$${control.name} is a timestamp; use a date control.`);
       const span = constantSpan(lines[entry.line - 1] || "", control.name);
       if (!span || span.text !== entry.value) throw new Error(`Cannot locate $${control.name} on line ${entry.line}.`);
       if (control.kind === "checkbox" && !["0", "1"].includes(entry.value))

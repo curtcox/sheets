@@ -110,7 +110,8 @@ test("invalid controls report source-line diagnostics and render nothing", () =>
   const cases = [
     ["missing slider", "#+SHEETS_CONTROL: price slider", /need a range/],
     ["unknown kind", "#+SHEETS_CONTROL: price dial", /Unsupported control kind dial/],
-    ["date kind", "#+SHEETS_CONTROL: price date", /Date controls need Org date arithmetic/],
+    ["date on number", "#+SHEETS_CONTROL: price date", /needs an Org timestamp/],
+    ["range on date", "#+SHEETS_CONTROL: price date 1..2", /Date controls take no range/],
     ["field", "#+SHEETS_CONTROL: @2$1 text", /Table-field controls are not supported yet/],
     ["shared", "#+SHEETS_CONTROL: base.price text", /Shared inputs are read-only/],
     ["undefined", "#+SHEETS_CONTROL: missing text", /No file constant \$missing/],
@@ -141,6 +142,74 @@ test("invalid controls report source-line diagnostics and render nothing", () =>
   ]);
   const unsupported = renderOrg("#+CONSTANTS: price=a\n#+SHEETS_CONTROL: price text\n");
   assert.match(unsupported.diagnostics.at(-1).message, /not a supported numeric constant/);
+  for (const kind of ["checkbox", "slider 0..10", "text"]) {
+    const mismatch = renderOrg(`#+CONSTANTS: start=<2026-11-01>\n#+SHEETS_CONTROL: start ${kind}\n`);
+    assert.equal(mismatch.controls.length, 0, kind);
+    assert.match(mismatch.diagnostics[0].message, /is a timestamp; use a date control/, kind);
+  }
+});
+
+test("date controls match Emacs, preserve bracket style and update dependent dates", async () => {
+  const dateFixture = await readFile(new URL("../fixtures/org/controls-date.org", import.meta.url), "utf8"),
+    reference = JSON.parse(await readFile(new URL("../fixtures/org/reference.json", import.meta.url), "utf8")),
+    stripped = dateFixture.split("\n").filter((line) => !/^#\+SHEETS_CONTROL:/i.test(line)).join("\n");
+  for (const profile of [undefined, "org-emacs-v1"]) {
+    const result = recalculateOrg(dateFixture, { profile });
+    assert.deepEqual(rows(result), reference["controls-date.org"]);
+    assert.deepEqual(rows(result), rows(recalculateOrg(stripped, { profile })));
+    assert.deepEqual(result.diagnostics, []);
+  }
+
+  let src = dateFixture;
+  const first = renderOrg(src);
+  assert.deepEqual(
+    first.controls.map(({ id, kind, label, value, prefix, suffix }) => [id, kind, label, value, prefix, suffix]),
+    [
+      ["org-constant:start", "date", "Launch date", "2026-11-01", "<", ">"],
+      ["org-constant:review", "date", "Review date", "2026-11-15", "[", "]"],
+      ["org-constant:sprint", "slider", "Sprint length (days)", "14", undefined, undefined],
+    ],
+  );
+  assert.match(first.html, /<input type="date" data-control="org-constant:start" value="2026-11-01">/);
+  assert.match(first.html, /<input type="date" data-control="org-constant:review" value="2026-11-15">/);
+
+  let controls = first.controls;
+  const write = (name, value) => {
+    const item = controls.find((entry) => entry.id === `org-constant:${name}`),
+      text = controlText(item, value);
+    src = applyControlEdit(src, item.edit, text);
+    controls = shiftControls(controls, item.edit, text);
+  };
+  write("start", "2026-12-01");
+  assert.equal(src.split("\n")[1], "#+CONSTANTS: start=<2026-12-01> review=[2026-11-15] sprint=14");
+  assert.equal(controls.find((c) => c.id === "org-constant:start").value, "2026-12-01");
+  assert.deepEqual(rows(recalculateOrg(src)), [
+    ["Milestone", "Date", "Days from launch"],
+    ["Launch", "[2026-12-01 Tue]", "0"],
+    ["Sprint 1", "[2026-12-15 Tue]", "14"],
+    ["Review", "[2026-11-15 Sun]", "-16"],
+  ]);
+
+  write("review", "2026-12-20");
+  assert.equal(src.split("\n")[1], "#+CONSTANTS: start=<2026-12-01> review=[2026-12-20] sprint=14");
+  assert.deepEqual(rows(recalculateOrg(src))[3], ["Review", "[2026-12-20 Sun]", "19"]);
+
+  // Date serializer computes consistent proleptic Gregorian weekdays when requested.
+  assert.equal(controlText({ kind: "date", prefix: "<", suffix: ">", weekday: true }, "2024-02-29"), "<2024-02-29 Thu>");
+  assert.equal(controlText({ kind: "date", prefix: "[", suffix: "]", weekday: true }, "1900-02-28"), "[1900-02-28 Wed]");
+  assert.equal(controlText({ kind: "date", prefix: "[", suffix: "]", weekday: true }, "0001-01-01"), "[0001-01-01 Mon]");
+  for (const bad of ["", "2026-02-29", "2026-13-01", "2026-00-10", "0000-01-01", "2026/11/01", "abc"])
+    assert.throws(() => controlText(first.controls[0], bad), /valid date/, bad);
+
+  // BOM/CRLF, URL and HashBin round-trips preserve updated date constants.
+  const crlf = "﻿" + dateFixture.replaceAll("\n", "\r\n"),
+    crlfNext = set(crlf, control(renderOrg(crlf), "start"), "2026-12-01");
+  assert.equal(crlfNext, crlf.replace("start=<2026-11-01>", "start=<2026-12-01>"));
+  assert.equal(readURL(writeURL("https://curtcox.github.io/sheets/", { src, format: "org" })).src, src);
+  const saved = HashBinDocuments.parse(HashBinDocuments.serialize({ src, type: "org", view: "preview" }));
+  assert.equal(saved.src, src);
+  assert.equal(control(renderOrg(saved.src), "start").value, "2026-12-01");
+  assert.equal(control(renderOrg(saved.src), "review").value, "2026-12-20");
 });
 
 test("controls obey AST ownership, last-declaration precedence and the control limit", () => {

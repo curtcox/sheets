@@ -562,13 +562,16 @@ li > code {
   width: 18px;
   height: 18px;
 }
-.document .sheet-control input[type="text"] {
+.document .sheet-control input[type="text"],
+.document .sheet-control input[type="date"] {
   font: inherit;
-  width: 12em;
   max-width: 100%;
   padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+.document .sheet-control input[type="text"] {
+  width: 12em;
 }
 .document .sheet-control input[aria-invalid="true"] {
   border-color: #a74438;

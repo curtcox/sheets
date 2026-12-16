@@ -3,10 +3,27 @@ import { escapeHTML } from "./util.js";
 // Preview controls. Engines describe controls as plain data; the DOM only
 // carries each control's id. Every write is validated against the descriptor.
 export const CONTROL_LIMITS = Object.freeze({ controls: 64, label: 200, text: 1000, steps: 1000000 });
-export const CONTROL_KINDS = Object.freeze(["checkbox", "slider", "text"]);
-export const INPUT_TYPES = Object.freeze({ checkbox: "checkbox", slider: "range", text: "text" });
+export const CONTROL_KINDS = Object.freeze(["checkbox", "slider", "date", "text"]);
+export const INPUT_TYPES = Object.freeze({ checkbox: "checkbox", slider: "range", date: "date", text: "text" });
 const decimalPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+const isoDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const places = (text) => (/\.(\d*)$/.exec(text)?.[1].length ?? 0);
+
+function daysInMonth(y, m) {
+  if (m === 2) return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28;
+  return [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m];
+}
+
+function isoWeekday(y, m, d) {
+  const yp = y - (m <= 2 ? 1 : 0),
+    era = Math.floor(yp / 400),
+    yoe = yp - era * 400,
+    doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1,
+    doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy,
+    day = era * 146097 + doe - 305;
+  return WEEKDAYS[((day % 7) + 7) % 7];
+}
 
 /** Parse slider bounds; numbers are finite decimals without exponents. */
 export function sliderBounds(min, max, step = "1") {
@@ -37,6 +54,16 @@ export function controlText(control, value) {
       return value ? control.on : control.off;
     case "slider":
       return sliderText(control, value);
+    case "date": {
+      const text = String(value ?? "").trim(),
+        match = isoDatePattern.exec(text);
+      if (!match) throw new Error("Enter a valid date (YYYY-MM-DD).");
+      const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
+      if (y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m))
+        throw new Error("Enter a valid date (YYYY-MM-DD).");
+      const body = control.weekday ? `${text} ${isoWeekday(y, m, d)}` : text;
+      return `${control.prefix ?? ""}${body}${control.suffix ?? ""}`;
+    }
     case "text": {
       const text = String(value).trim();
       if (!text) throw new Error("Enter a value.");
@@ -76,8 +103,10 @@ export function shiftControls(controls, edit, text) {
   const delta = text.length - edit.length;
   return controls.map((control) => {
     const other = control.edit;
-    if (other.line === edit.line && other.column === edit.column)
-      return { ...control, value: text, edit: { ...other, length: text.length, text } };
+    if (other.line === edit.line && other.column === edit.column) {
+      const value = control.kind === "date" ? (/\d{4}-\d{2}-\d{2}/.exec(text)?.[0] ?? text) : text;
+      return { ...control, value, edit: { ...other, length: text.length, text } };
+    }
     if (other.line === edit.line && other.column > edit.column)
       return { ...control, edit: { ...other, column: other.column + delta } };
     return control;
@@ -92,5 +121,7 @@ export function controlHTML(control) {
     return `<div class="sheet-control sheet-control-checkbox"><label><input type="checkbox" data-control="${id}"${control.value === control.on ? " checked" : ""}> ${label}</label>${error}</div>`;
   if (control.kind === "slider")
     return `<div class="sheet-control sheet-control-slider"><label>${label} <input type="range" data-control="${id}" min="${escapeHTML(control.min)}" max="${escapeHTML(control.max)}" step="${escapeHTML(control.step)}" value="${escapeHTML(control.value)}"></label> <output data-control-output="${id}">${escapeHTML(control.value)}</output>${error}</div>`;
+  if (control.kind === "date")
+    return `<div class="sheet-control sheet-control-date"><label>${label} <input type="date" data-control="${id}" value="${escapeHTML(control.value)}"></label>${error}</div>`;
   return `<div class="sheet-control sheet-control-text"><label>${label} <input type="text" data-control="${id}" value="${escapeHTML(control.value)}" spellcheck="false" autocomplete="off"${control.inputMode ? ` inputmode="${escapeHTML(control.inputMode)}"` : ""}></label>${error}</div>`;
 }

@@ -48,7 +48,8 @@ Take tasks in order. A delivered slice does not close its whole format.
   Done when: each slice's "Done when" in that design holds.
   - [x] ORG-DATE-1 ^ORG-DATE-1 who:claude done:2026-12-16
     Implemented Org Calc timestamps, date arithmetic/comparisons and ;T/;t/;U duration modes (ORG-21); 33 Emacs 31.1/Org 9.8.7 reference fixtures, check, all unit tests and conformance pass.
-  - [/] CTRL-1D ^CTRL-1D after:ORG-DATE-1 who:claude
+  - [x] CTRL-1D ^CTRL-1D after:ORG-DATE-1 who:claude done:2026-12-16
+    Implemented Org constant date controls (<input type=date>) with active/inactive bracket preservation, proleptic Gregorian weekday serialization, extracted src/control-ui.js, Emacs-verified controls-date.org fixture, unit and Chromium/WebKit browser tests.
   - [ ] CTRL-2 ^CTRL-2 after:CTRL-1D
   - [ ] CTRL-3 ^CTRL-3 after:CTRL-2
   - [ ] WHATIF-1 ^WHATIF-1 after:CTRL-3

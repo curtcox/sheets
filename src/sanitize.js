@@ -62,7 +62,7 @@ DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
 });
 // Control ids are only lookup keys into engine descriptors. Keep them on
 // supported input types; anything else is left as ordinary sanitized markup.
-const controlTypes = new Set(["checkbox", "range", "text"]);
+const controlTypes = new Set(["checkbox", "range", "date", "text"]);
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   if (!node.hasAttribute?.("data-control")) return;
   if (

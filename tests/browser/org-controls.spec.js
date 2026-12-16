@@ -108,3 +108,65 @@ test("controls fit phone width and spoofed control markup cannot write source", 
   await page.waitForTimeout(500);
   expect(await source(page)).toBe(markdown);
 });
+
+test("date controls write timestamps, recalculate dependent dates, undo and export", async ({ page, context }) => {
+  const dateFixture = await readFile(new URL("../fixtures/org/controls-date.org", import.meta.url), "utf8");
+  for (const variant of ["plain", "bom-crlf"]) {
+    const src = variant === "plain" ? dateFixture : "﻿" + dateFixture.replaceAll("\n", "\r\n");
+    await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+    await ready(page);
+    await expect(page.locator("#render-status")).toHaveText(/^Ready/);
+    const start = control(page, "start"),
+      review = control(page, "review"),
+      tableCells = (row) => page.locator(`#preview .org-table-scroll tbody tr:nth-child(${row}) td`);
+    await expect(start).toHaveValue("2026-11-01");
+    await expect(review).toHaveValue("2026-11-15");
+    await expect(tableCells(1)).toHaveText(["Launch", "[2026-11-01 Sun]", "0"]);
+    await expect(tableCells(2)).toHaveText(["Sprint 1", "[2026-11-15 Sun]", "14"]);
+    await expect(tableCells(3)).toHaveText(["Review", "[2026-11-15 Sun]", "14"]);
+
+    await start.fill("2026-12-01");
+    await expect(tableCells(1)).toHaveText(["Launch", "[2026-12-01 Tue]", "0"]);
+    await expect(tableCells(2)).toHaveText(["Sprint 1", "[2026-12-15 Tue]", "14"]);
+    await expect(tableCells(3)).toHaveText(["Review", "[2026-11-15 Sun]", "-16"]);
+    expect(await constants(page)).toBe("#+CONSTANTS: start=<2026-12-01> review=[2026-11-15] sprint=14");
+
+    await review.fill("2026-12-20");
+    await expect(tableCells(3)).toHaveText(["Review", "[2026-12-20 Sun]", "19"]);
+    expect(await constants(page)).toBe("#+CONSTANTS: start=<2026-12-01> review=[2026-12-20] sprint=14");
+
+    // One undo restores the previous review date and updates the picker.
+    await page.evaluate(() => ace.edit("editor").undo());
+    await expect(review).toHaveValue("2026-11-15");
+    await expect(tableCells(3)).toHaveText(["Review", "[2026-11-15 Sun]", "-16"]);
+    expect(await constants(page)).toBe("#+CONSTANTS: start=<2026-12-01> review=[2026-11-15] sprint=14");
+
+    // Hand edits in ACE update the date picker too.
+    await page.evaluate(() => {
+      const editor = ace.edit("editor");
+      editor.setValue(editor.getValue().replace("start=<2026-12-01>", "start=<2026-12-10>"), -1);
+    });
+    await expect(start).toHaveValue("2026-12-10");
+    await expect(tableCells(1)).toHaveText(["Launch", "[2026-12-10 Thu]", "0"]);
+
+    await page.reload();
+    await ready(page);
+    await expect(start).toHaveValue("2026-12-10");
+    await expect(tableCells(1)).toHaveText(["Launch", "[2026-12-10 Thu]", "0"]);
+
+    await openMore(page);
+    await page.locator("#download-menu summary").click();
+    const pending = page.waitForEvent("download");
+    await page.locator("#download-html").click();
+    await page.locator("#export-go").click();
+    await page.getByRole("button", { name: "Close exports" }).click();
+    const html = await readFile(await (await pending).path(), "utf8"),
+      saved = await context.newPage();
+    await saved.setContent(html);
+    await expect(saved.locator('input[type="date"][data-control]')).toHaveCount(2);
+    await expect(saved.locator('input[data-control="org-constant:start"]')).toHaveValue("2026-12-10");
+    await expect(saved.locator('input[data-control="org-constant:start"]')).toBeDisabled();
+    await expect(saved.locator("script")).toHaveCount(0);
+    await saved.close();
+  }
+});

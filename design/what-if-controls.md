@@ -1,7 +1,9 @@
 # What-if controls and tools (CTRL-1 → WHATIF-3)
 
-Status: **in progress**. CTRL-1 (Org constant controls) is implemented; the
-later slices are proposed. See the Org guide's *Preview controls* section.
+Status: **in progress**. CTRL-1 (Org constant controls), ORG-DATE-1 (Org timestamp
+arithmetic and duration modes) and CTRL-1D (Org constant `date` controls) are
+implemented; the later slices are proposed. See the Org guide's *Preview controls*
+section.
 
 Interactive checkboxes, sliders, date pickers and text fields let a reader change
 a model's inputs in the preview and see every dependent result recalculate. On

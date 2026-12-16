@@ -1,0 +1,12 @@
+#+TITLE: Org date controls are inert in Emacs
+#+CONSTANTS: start=<2026-11-01> review=[2026-11-15] sprint=14
+#+SHEETS_CONTROL: start date label "Launch date"
+#+SHEETS_CONTROL: review date label "Review date"
+#+SHEETS_CONTROL: sprint slider 7..28 step 7 label "Sprint length (days)"
+
+| Milestone | Date             | Days from launch |
+|-----------+------------------+------------------|
+| Launch    | 0                |                0 |
+| Sprint 1  | 0                |                0 |
+| Review    | 0                |                0 |
+#+TBLFM: @2$2=$start::@2$3=$start-$start::@3$2=$start+$sprint::@3$3=@3$2-$start::@4$2=$review::@4$3=$review-$start
