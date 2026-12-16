@@ -13,6 +13,7 @@ The URL is the document. Typing replaces the current history entry after a 300 m
 | `?profile=calca-scopes-v1` | Calca's Scoped definitions mode: immutable definitions and heading scopes. |
 | `?compressed=…` | Source compressed with lz-string's URI-safe encoding. |
 | `#<cid>` | A HashBin content identifier. |
+| `?url=<https-url>` | Fetch one raw UTF-8 source file once, then convert it into an embedded source snapshot. |
 | `?example=<id>` | Load an example once, then replace this parameter with its compressed source. |
 
 Source in a generated URL longer than 7,000 characters moves to `#src=…`,
@@ -20,7 +21,7 @@ using the same lz-string encoding as `?compressed=…`. Fragments are not sent t
 the web server, so the long source does not trigger its request-line limit when
 you open or reload the document. Short links keep query source.
 
-Loading precedence is **CID → project fragment → fragment source → query source → example → starter document**. A HashBin document supplies its stored format and view unless query parameters explicitly override them. Unknown formats and views safely default to Auto and Split. Invalid compressed links report an error. Decoding stops at 5 MiB to bound expansion.
+Loading precedence is **CID → project fragment → fragment source → query source → `?url=` → example → starter document**. A HashBin document supplies its stored format and view unless query parameters explicitly override them. Unknown formats and views safely default to Auto and Split. Invalid compressed links report an error. Decoding stops at 5 MiB to bound expansion.
 
 Editing a loaded CID clears the CID and embeds the new source. Changing the view of an unchanged saved document retains the CID; the view query parameter overrides the saved document's view when the link is loaded. Share links clear stale example, source, and OAuth callback parameters. Unrelated query parameters are preserved. A source fragment wins over stale query source; invalid fragment source reports an error. Editing a long document down to a short one returns its source to the query.
 
@@ -97,7 +98,26 @@ about remaining complete-URL limits. Oversized non-source base parameters get a
 separate warning. This is a source snapshot: later file edits require generating
 a new link. Keep the source file or use HashBin for a separate copy. The CLI
 provides no storage and remains outside the deployed Pages assets (SHARED-06).
-Loading a remote raw file with `?url=` is still unsupported (SHARED-07; FILE-1).
+
+## Loading raw source from a URL
+
+Open `https://sheets.hashbin.page/?url=<encoded-https-url>` to fetch one raw UTF-8
+source file (such as a GitHub raw link) and convert it immediately into an embedded
+source snapshot (`?compressed=…` or `#src=…`) (SHARED-07).
+
+- Only `https://` URLs without embedded credentials (up to 2,048 characters) are
+  accepted; redirects are followed only to allowed `https://` targets.
+- Requests run anonymously (`credentials: "omit"`, `referrerPolicy: "no-referrer"`),
+  with a 15-second deadline and a 5 MiB size limit. Binary media types, NUL bytes
+  and invalid UTF-8 are rejected.
+- The remote host must allow cross-origin (CORS) reads; HTTP, network, CORS,
+  timeout and size failures report a diagnostic without overwriting the `?url=` link.
+- Under `Auto` with no explicit `?profile=`, registered filename extensions (such
+  as `.org`, `.bean`, `.calc`, `.nbt`, `.qmd`) select their format; explicit
+  `?format=`, `?view=`, `?profile=` and `?run=0` parameters still apply.
+- Once loaded, `?url=` is replaced by an embedded snapshot so edits, reloads and
+  shares no longer depend on the mutable remote file. Remote responses are never
+  added to the offline app cache.
 
 Org shared-input declarations (`#+SHEETS_INPUT: v1 alias <cid>`) travel inside
 source. They pin input content but do not embed its payload; hashed inputs need
@@ -133,7 +153,7 @@ The CLI accepts `.sheets.json` files too. It verifies bundled bytes and preserve
 stored view/profile by default; explicit compatible options can override them.
 Import/export and CLI link generation do not upload anything. Project links
 include all bundled bytes; explicit shortening sends the complete link as usual.
-Raw-URL loading and general recursive projects remain unsupported (SHARED-07).
+General recursive multi-file projects remain unsupported (SHARED-08).
 
 ## Optional short links
 

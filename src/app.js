@@ -35,6 +35,7 @@ import { downloadFile } from "./export-document.js";
 import { verifyAttachments, validateAttachments } from "./attachments.js";
 import { resolvePictures, resolveHostedPictures } from "./pictures.js";
 import { setupInsertion } from "./insert-content.js";
+import { fetchRemoteSource } from "./remote-source.js";
 import { optionalStorage } from "./util.js";
 const byId=id=>document.getElementById(id);
 const oldHeader=document.querySelector('.site-header'),brand=oldHeader.querySelector('.brand'),shareButton=byId('share');
@@ -78,6 +79,7 @@ let editor,
   currentInputSnapshot,
   currentAttachments,
   projectOpenController,
+  remoteLoadController,
   renderController,
   currentControls = [],
   controlGesture = null,
@@ -348,6 +350,7 @@ function changed() {
   if (setting) return;
   saveDraft(true);sourceRevision++;
   projectOpenController?.abort();
+  remoteLoadController?.abort();
   currentCID = null;
   panel.cancelLoad();
   libraryPanel?.cancelLoad();libraryPanel?.changed();
@@ -572,6 +575,7 @@ $("commit").textContent = $("commit").textContent.startsWith("__")
 async function restore() {
   aiUI?.cancel();aiHold=false;
   projectOpenController?.abort();
+  remoteLoadController?.abort();
   navigationURL = location.href;
   updateDownloadOptions(false);
   const revision = ++sourceRevision;drafts.opened();autoRun=new URL(location.href).searchParams.get('run')!=='0';renderButton.hidden=autoRun;
@@ -615,7 +619,15 @@ async function restore() {
       await panel.load(state.cid, readOverrides(location.href));
       return;
     }
-    if (state.kind === "example") {
+    if (state.kind === "url") {
+      remoteLoadController = new AbortController();
+      $("render-status").textContent = "Loading remote source…";
+      const loaded = await fetchRemoteSource(state.url, { signal: remoteLoadController.signal, pageOrigin: location.origin });
+      if (revision !== sourceRevision) return;
+      setSource(loaded.src);
+      if (state.format === "auto" && !state.profile && loaded.inferredFormat !== "auto")
+        format.value = loaded.inferredFormat;
+    } else if (state.kind === "example") {
       const example = await loadExample(state.example);
       if (revision !== sourceRevision) return;
       setSource(example.src);
@@ -631,8 +643,9 @@ async function restore() {
     updateProfileControls();
     currentCID = null;
     persist();
-    void libraryPanel?.opened(toDocument(snapshot()),state.kind==='source'||state.kind==='project'?{kind:'link'}:{record:false});
+    void libraryPanel?.opened(toDocument(snapshot()),state.kind==='source'||state.kind==='project'||state.kind==='url'?{kind:'link'}:{record:false});
     if(autoRun&&!aiHold)scheduler.schedule(getSource(), {}, true);
+    else if(state.kind==='url')$('render-status').textContent='Remote source loaded — press Render once in More.';
   } catch (error) {
     if (revision === sourceRevision) {
       $("render-status").textContent = error.message;$("hashbin-status").textContent=error.message;
@@ -646,6 +659,7 @@ function navigateFromURL() {
   if (navigationURL === location.href) return;
   panel.cancelLoad();
   libraryPanel?.cancelLoad();
+  remoteLoadController?.abort();
   scheduler.cancel();
   renderController?.abort();
   restore();

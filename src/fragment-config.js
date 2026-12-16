@@ -52,9 +52,10 @@ export const urlState={...core,build:(value,options)=>core.build(toDocument(valu
  return{...intent,doc:type.normalize({src:intent.doc.src,sheets:{...intent.doc.sheets,...changes}})};
 }};
 export function readURL(input){
- const intent=urlState.parse(input),defaults=query(input);
- if(intent.kind==='source'){const {src,sheets}=intent.doc;return{src,...sheets,kind:new URL(input).hash.startsWith('#project=')?'project':'source'};}
+ const url=new URL(input),intent=urlState.parse(input),defaults=query(input);
+ if(intent.kind==='source'){const {src,sheets}=intent.doc;return{src,...sheets,kind:url.hash.startsWith('#project=')?'project':'source'};}
  if(intent.kind==='cid')return{...defaults,cid:intent.cid,kind:'hashbin'};
+ if((intent.kind==='none'||intent.kind==='example')&&url.searchParams.has('url'))return{...defaults,url:url.searchParams.get('url'),kind:'url'};
  if(intent.kind==='example')return{...defaults,example:intent.id,kind:'example'};
  if(intent.kind==='none')return{...defaults,kind:'empty'};
  return{...defaults,...intent};

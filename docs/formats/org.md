@@ -557,8 +557,8 @@ saving a new CID and explicitly updating consumers. Source downloads and links
 keep the references; they do not bundle dependency bytes. Offline app files do
 not cache these payloads, so hashed inputs still need a connection and available
 content on reload. Inline CIDs work offline. HTML exports/printing include the
-visible values and provenance as a separate static copy. Arbitrary raw `?url=`
-loading remains FILE-1 work (SHARED-07). [Portable Org snapshots](../url-format.md#portable-project-snapshots)
+visible values and provenance as a separate static copy. Raw `?url=` loading
+converts one remote source file into an embedded snapshot (SHARED-07). [Portable Org snapshots](../url-format.md#portable-project-snapshots)
 bundle verified bytes with source, calculation mode and view. Opened snapshots
 share and save those bytes and never fetch a missing replacement.
 
@@ -585,8 +585,8 @@ share and save those bytes and never fetch a missing replacement.
   limit on reload (SHARED-05). Other apps can still truncate complete links;
   download source or save to HashBin for a separate copy. Offline app files are
   not a document backup. The [file-to-link CLI](../url-format.md#links-from-source-files)
-  embeds a local file snapshot (SHARED-06); a raw-source `?url=` loader remains
-  unsupported (SHARED-07).
+  embeds a local file snapshot (SHARED-06); `?url=` fetches a CORS-readable
+  HTTPS raw file once and converts it into an embedded snapshot (SHARED-07).
 
 Org parsing accepts a UTF-8 BOM and Windows CRLF line endings. Shared links and
 the editor preserve original source; **Copy recalculated source** uses normalized

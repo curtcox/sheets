@@ -1669,23 +1669,26 @@
     {
       "id": "SHARED-07",
       "format": "shared",
-      "title": "Remote raw-source URLs have no loader",
+      "title": "Remote raw-source ?url= links load once and convert into embedded snapshots",
       "kind": "gap",
-      "status": "open",
+      "status": "resolved",
       "priority": "P2",
-      "milestone": "FILE-1",
+      "milestone": "SHARE-URL",
       "dependsOn": [],
-      "expected": "Design bounded raw-source fetching with explicit CORS/fetch failures, mutable-URL behavior and reproducible source snapshots before implementing a ?url= loader.",
-      "disclosure": "?url= does not load a remote raw source file. The file-to-link CLI embeds a local snapshot (SHARED-06), and public HashBin CIDs load immutable saved documents. Loading mutable remote files requires a separate FILE-1 design for bounded fetching, errors and reproducible sharing.",
+      "expected": "Load one raw UTF-8 source file from a bounded anonymous HTTPS ?url= link with explicit CORS/HTTP/redirect/size/text diagnostics, format inference and immediate conversion into an embedded source snapshot without altering existing single-document links.",
+      "disclosure": "?url=<https-url> fetches one remote UTF-8 raw source file anonymously (credentials: omit, no-referrer, 15-second deadline, 5 MiB bound, safe HTTPS redirect validation, binary/UTF-8 checks) and immediately converts it into an embedded source snapshot (?compressed= or #src=), scrubbing ?url=. Precedence stays CID → project → fragment source → query source → ?url= → example → starter. Explicit format/view/profile/run=0 parameters apply; under Auto, registered extensions select their format. CORS, HTTP, timeout, size and unsafe-redirect failures report diagnostics without overwriting the URL or loading starter text. General multi-file manifests remain open in SHARED-08 (FILE-1).",
       "baselineDisclosure": "Originally part of SHARED-06, recorded in the 2026-10-24 HashBin money-model field report, item 9; split when LINK-1 delivered the CLI.",
       "reproducer": {
-        "path": "design/field-report-hashbin-money-model.md",
-        "section": 9
+        "path": "tests/browser/share-url.spec.js"
       },
       "evidence": [
-        "design/link-tool.md",
-        "src/url-state.js",
-        "docs/url-format.md"
+        "design/share-url.md",
+        "src/remote-source.js",
+        "src/fragment-config.js",
+        "src/app.js",
+        "docs/url-format.md",
+        "tests/unit/remote-source.test.js",
+        "tests/browser/share-url.spec.js"
       ]
     },
     {

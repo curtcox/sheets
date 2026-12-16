@@ -22,8 +22,8 @@ reject drift.
 | Beancount | 4 | 3 | 5 | 0 |
 | Quarto | 4 | 4 | 8 | 0 |
 | Plain text | 0 | 2 | 0 | 0 |
-| Shared | 2 | 4 | 2 | 0 |
-| **Total** | **30** | **37** | **32** | **0** |
+| Shared | 3 | 4 | 1 | 0 |
+| **Total** | **31** | **37** | **31** | **0** |
 
 All 31 original `audit` entries have been classified (`LEDGER-1`): every open gap
 has a reproducer, evidence, priority and roadmap slice, and every intentional
