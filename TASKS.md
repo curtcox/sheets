@@ -39,7 +39,7 @@ Take tasks in order. A delivered slice does not close its whole format.
   Ledger: SHARED-07. Size M. Bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot.
   Done when: existing single-document links are unchanged; failures and bounds are tested.
   Implemented bounded anonymous ?url= raw-source loader (src/remote-source.js, design/share-url.md), resolved SHARED-07; check, 469 unit tests, and 14 Chromium/WebKit browser tests pass.
-- [ ] ORG-MONEY-1: opt-in thousands grouping in Org tables ^ORG-MONEY-1 #P2 #field-report
+- [/] ORG-MONEY-1: opt-in thousands grouping in Org tables ^ORG-MONEY-1 #P2 #field-report who:claude
   Ledger: ORG-02 formatting. Size S–M. Including grouped currency display, without feeding decorated strings back into calculation or changing ;%.2f values.
   Done when: recalculation, source copy and export tests pass.
 - [ ] What-if slices ^what-if #P3 #field-report
