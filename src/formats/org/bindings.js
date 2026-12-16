@@ -21,6 +21,7 @@ export function orgDocument(src, diagnostics) {
     keywords = [],
     displayKeywords = [],
     hintKeywords = [],
+    formatKeywords = [],
     inputKeywords = [],
     controlKeywords = [],
     names = [],
@@ -50,6 +51,8 @@ export function orgDocument(src, diagnostics) {
       displayKeywords.push(node);
     if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_HINTS")
       hintKeywords.push(node);
+    if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_FORMAT")
+      formatKeywords.push(node);
     if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_INPUT")
       inputKeywords.push(node);
     if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_CONTROL")
@@ -118,6 +121,7 @@ export function orgDocument(src, diagnostics) {
     constantEntries: [...constantEntries.values()],
     showConstants: option(displayKeywords, "SHEETS_CONSTANTS", ["table", "none"]) === "table",
     precedenceHints: option(hintKeywords, "SHEETS_HINTS", ["precedence", "none"]) === "precedence",
+    formatKeywords,
     inputs: inputDeclarations(inputKeywords),
     controlKeywords,
   };

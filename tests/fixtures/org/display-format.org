@@ -1,0 +1,17 @@
+#+TITLE: Grouped money display
+#+SHEETS_FORMAT: group
+
+#+NAME: sales
+#+SHEETS_FORMAT: cols:(1) none
+#+SHEETS_FORMAT: cols:(2 3) currency:$
+| Year | Revenue | Net |
+|------+---------+-----|
+| 2026 | 2877.12 | 0   |
+| 2027 | 12500   | 0   |
+#+TBLFM: $3=$2-3500;%.2f
+
+#+SHEETS_FORMAT: cols:(2) currency:$
+| Summary      | Total |
+|--------------+-------|
+| Two-year net | 0     |
+#+TBLFM: @2$2=vsum(remote(sales,@2$3..@3$3));%.2f

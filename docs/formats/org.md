@@ -575,8 +575,9 @@ share and save those bytes and never fetch a missing replacement.
   when too wide (ORG-11). Multiword labels can wrap between words. Focus the
   table region and use Left/Right arrows to scroll the preview; HTML exports keep
   the same layout. Very wide printed tables may need landscape or wider paper.
-  `;%.2f` controls decimal places; `;$%.2f` can add a literal dollar prefix, but
-  thousands grouping is unavailable.
+  `;%.2f` keeps raw Calc numbers in source; add `#+SHEETS_FORMAT: group` or
+  `#+SHEETS_FORMAT: cols:(2 3) currency:$` for opt-in thousands grouping and
+  grouped currency display in the preview and document exports (ORG-20).
 - [Preview controls](#preview-controls) edit file constants, but preview table
   cells cannot be edited, marked as inputs, or given per-cell notes. Put input
   instructions and source notes in the document. Org has no goal seek (ORG-04);
@@ -629,6 +630,41 @@ policy; native Org export would omit them. Rich cell markup is still shown
 literally, and captions, column groups and broader native export settings remain
 outside this subset. Ragged rows retain the engine's existing padding. Wide
 tables keep the scrolling/printing limits above.
+
+## Thousands grouping and currency display
+
+Add `#+SHEETS_FORMAT:` for opt-in thousands grouping and grouped currency display
+in the preview and rendered document exports (ORG-20):
+
+```org
+#+SHEETS_FORMAT: group
+
+#+SHEETS_FORMAT: cols:(1) none
+#+SHEETS_FORMAT: cols:(2 3) currency:$
+| Year | Revenue | Net |
+|------+---------+-----|
+| 2026 | 2877.12 | 0   |
+| 2027 | 12500   | 0   |
+#+TBLFM: $3=$2-3500;%.2f
+```
+
+The preview displays **2026**, **$2,877.12**, **-$622.88**, **2027**, **$12,500**
+and **$9,000.00**. Because formatting applies only to rendered table presentation:
+
+- Calc formulas, `;%.2f` outputs, `remote()` references and **Copy recalculated
+  source** retain exact ungrouped numbers (`2877.12`, `-622.88`, `9000.00`).
+  Decorated strings never feed back into calculation.
+- Emacs ignores `#+SHEETS_FORMAT:` keywords, so documents recalculate identically
+  in Emacs 31.1 / Org 9.8.7.
+- Excel and ODS workbooks keep numeric cells and working formulas; HTML, print,
+  Word, Markdown and RTF exports preserve the grouped display.
+- Put `#+SHEETS_FORMAT: group` (or `none`) outside a table's contiguous `#+`
+  header block for a document-wide default. Put `cols:(...)` (column numbers,
+  `$2`, or `!`-row column names) and `currency:<symbol>` directly above a table;
+  later lines above the same table override earlier ones.
+- Header rows, alignment-cookie rows, marker rows (`!`, `$`, `_`, `^`, `/`),
+  scientific notation, fractions and dates stay unformatted. Directives inside
+  literal blocks are ignored, and invalid options produce warnings.
 
 ## Emacs calculation order
 
@@ -752,6 +788,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 | ORG-17 | Resolved | In-cell bars from orgtbl-ascii-draw and its Unicode variants |
 | ORG-18 | Intentional | Cell text reading follows Emacs Calc empty-field, range and ;N/;E semantics |
 | ORG-19 | Intentional | Recalculation preserves editor source and diagnoses out-of-range references |
+| ORG-20 | Resolved | Opt-in thousands grouping and grouped currency display via #+SHEETS_FORMAT: |
 <!-- compatibility:end -->
 
 ## Outside tables and pictures

@@ -522,7 +522,7 @@
       "milestone": "ORG-1",
       "dependsOn": [],
       "expected": "Verify remaining target syntax, iteration, remote indirection/file inputs, symbolic and duration Calc results, and native layout in separate reference-backed slices.",
-      "disclosure": "Numeric named bindings, same-document remote cells/ranges and Emacs Calc default/explicit numeric modes work (ORG-09). The explicit Emacs-order profile supplies row-major sorted columns, protected fields, sorted field formulas and duplicate-target rejection; Legacy retains source-order links. Target ranges, relative targets in Emacs order, dynamic remote indirection, A1 remote notation, cross-file/ID references, iteration, native property/external or nonnumeric bindings, Calc symbolic/complex/unit/date/duration results and exact Emacs display-width/full export layout remain unsupported. Header groups and numeric column alignment are supported (ORG-12); rich table-cell markup, captions, column groups, native width handling and export omission of calculation marker rows/columns remain incomplete. Remote and Calc failure diagnostics retain the affected cell instead of native symbolic or #ERROR text. Numeric conditional formulas and comparisons are supported (ORG-10), while vector/symbolic conditions and comparisons, logical operators and ternary syntax remain unsupported. Thousands grouping, including grouped currency display, is not provided. ;%.2f controls decimal places and a literal dollar prefix is possible, but it does not add grouping. Versioned SHEETS_INPUT declarations import verified CID-pinned numeric Org constants under explicit scalar namespaces (ORG-14). Portable Org snapshots retain verified numeric input bytes (FILE-1B); general cross-file tables, recursive imports and multi-format bundles remain FILE-1 work. UTF-8 BOM and CRLF files parse through normalized input; shared/editor source remains exact, while recalculated source uses LF without a BOM.",
+      "disclosure": "Numeric named bindings, same-document remote cells/ranges and Emacs Calc default/explicit numeric modes work (ORG-09). The explicit Emacs-order profile supplies row-major sorted columns, protected fields, sorted field formulas and duplicate-target rejection; Legacy retains source-order links. Target ranges, relative targets in Emacs order, dynamic remote indirection, A1 remote notation, cross-file/ID references, iteration, native property/external or nonnumeric bindings, Calc symbolic/complex/unit/date/duration results and exact Emacs display-width/full export layout remain unsupported. Header groups and numeric column alignment are supported (ORG-12); rich table-cell markup, captions, column groups, native width handling and export omission of calculation marker rows/columns remain incomplete. Remote and Calc failure diagnostics retain the affected cell instead of native symbolic or #ERROR text. Numeric conditional formulas and comparisons are supported (ORG-10), while vector/symbolic conditions and comparisons, logical operators and ternary syntax remain unsupported. Opt-in thousands grouping and grouped currency display are supported in preview and document exports via #+SHEETS_FORMAT: without changing ;%.2f values or feeding decorated text back into calculation (ORG-20). Versioned SHEETS_INPUT declarations import verified CID-pinned numeric Org constants under explicit scalar namespaces (ORG-14). Portable Org snapshots retain verified numeric input bytes (FILE-1B); general cross-file tables, recursive imports and multi-format bundles remain FILE-1 work. UTF-8 BOM and CRLF files parse through normalized input; shared/editor source remains exact, while recalculated source uses LF without a BOM.",
       "baselineDisclosure": "Named fields, remote tables, iteration modes, arbitrary Calc syntax, and exact Emacs display-width alignment are not implemented. Formulas execute in order, rather than iterating until results converge.",
       "reproducer": {
         "path": "design/org-order.md"
@@ -2312,6 +2312,33 @@
         "src/project-state.js",
         "tests/unit/projects.test.js",
         "tests/browser/projects.spec.js"
+      ]
+    },
+    {
+      "id": "ORG-20",
+      "format": "org",
+      "title": "Opt-in thousands grouping and grouped currency display via #+SHEETS_FORMAT:",
+      "kind": "gap",
+      "status": "resolved",
+      "priority": "P2",
+      "milestone": "ORG-MONEY-1",
+      "dependsOn": [
+        "ORG-12"
+      ],
+      "expected": "Provide opt-in thousands grouping and grouped currency display for Org tables without changing ;%.2f values, feeding decorated strings into calculation, breaking Emacs recalculation, or turning Excel/ODS workbook numbers into text.",
+      "disclosure": "#+SHEETS_FORMAT: adds opt-in presentation-only thousands grouping (group/thousands) and column-scoped grouped currency display (cols:(...) currency:<symbol>) in Org table previews and rendered HTML/Word/Markdown/RTF exports. Omitted directives and none retain existing output. Calc formulas, ;%.2f outputs, remote() references, Copy recalculated source and Excel/ODS workbook numbers stay raw ungrouped Calc text, and Emacs 31.1 / Org 9.8.7 ignores the keyword and produces identical table values. Literal blocks are ignored and invalid directives report warnings.",
+      "baselineDisclosure": "First recorded in the 2026-10-24 HashBin money-model field report, item 6; tracked under ORG-02 before ORG-MONEY-1.",
+      "reproducer": {
+        "path": "tests/fixtures/org/display-format.org"
+      },
+      "evidence": [
+        "design/org-money-format.md",
+        "src/formats/org/display-format.js",
+        "src/formats/org/table-html.js",
+        "tests/fixtures/org/display-format.org",
+        "tests/fixtures/org/reference.json",
+        "tests/unit/org-money.test.js",
+        "tests/browser/org-money.spec.js"
       ]
     }
   ]

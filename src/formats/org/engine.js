@@ -11,6 +11,7 @@ import { ORG_EMACS, validateProfile } from "../../compatibility-profiles.js";
 import { formulaPrecedenceHints } from "./precedence-hints.js";
 import { validateInputEntries } from "./inputs.js";
 import { orgControls } from "./controls.js";
+import { resolveDisplayFormats } from "./display-format.js";
 import { evaluateDraw, isLispFormula, lispModes, parseDraw, LispError } from "./draw.js";
 const isHline = (line) => /^\s*\|[-+:]+\|?\s*$/.test(line);
 export function parseTable(lines) {
@@ -300,12 +301,14 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
     remoteValue(name, ref, byStart, document, (table) =>
       tableBindings(table, { constants: document.constants }),
     );
+  const bindingsByStart = new Map();
   for (const { start, end, table } of tables) {
     const bindings = tableBindings(table, {
       line: start + 1,
       constants: document.constants,
       diagnostics,
     });
+    bindingsByStart.set(start, bindings);
     table.export = { formulas: [], constants: {}, fields: Object.fromEntries(bindings.fields), columns: {}, shared: {} };
     for (const name of new Set([...document.constants.keys(), ...table.rows.flatMap(row => row.slice(1).map(value => /^([A-Za-z][A-Za-z0-9_]*)\s*=/.exec(value)?.[1]).filter(Boolean))])) {
       try { table.export.constants[name] = bindings.value(name); } catch { /* Invalid values remain render diagnostics. */ }
@@ -333,6 +336,17 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
       formulaIndex++;
       if (profile === ORG_EMACS) break; // Only the first stored formula line is active.
     }
+  }
+  const displayFormats = resolveDisplayFormats(
+    lines,
+    tables,
+    document.formatKeywords,
+    bindingsByStart,
+    diagnostics,
+  );
+  for (const { start, table } of tables) {
+    const rules = displayFormats.get(start);
+    if (rules) table.displayFormat = rules;
   }
   const controls = orgControls(document.controlKeywords, document, lines, diagnostics);
   const output = lines.slice();

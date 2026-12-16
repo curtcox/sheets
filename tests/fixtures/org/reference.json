@@ -475,6 +475,31 @@
       "1260.00"
     ]
   ],
+  "display-format.org": [
+    [
+      "Year",
+      "Revenue",
+      "Net"
+    ],
+    [
+      "2026",
+      "2877.12",
+      "-622.88"
+    ],
+    [
+      "2027",
+      "12500",
+      "9000.00"
+    ],
+    [
+      "Summary",
+      "Total"
+    ],
+    [
+      "Two-year net",
+      "8377.12"
+    ]
+  ],
   "draw-errors.org": [
     [
       "Value",

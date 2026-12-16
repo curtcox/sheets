@@ -1,4 +1,5 @@
 import { escapeHTML } from "../../util.js";
+import { formatCellDisplay } from "./display-format.js";
 
 const cookie = /^<[lrc]?\d*>$/;
 // The first digit divides the decimal prefix from its suffix. Keeping digits
@@ -77,13 +78,25 @@ export function renderOrgTable(table) {
     }
   }
   if (current.length) groups.push(current);
+  const marked =
+    table.rows.every((row) => marker.has(row[0])) &&
+    table.rows.some((row) => row[0] !== "");
+  const displayRules = table.displayFormat || null;
   const html = groups
     .map((rows, group) => {
       const isHeader = header && group === 0,
         tag = isHeader ? "thead" : "tbody";
       const content = rows.map((row) => {
+        const specialRow =
+          marked && ["!", "$", "_", "^", "/"].includes(table.rows[row][0]);
         const cells = table.rows[row]
-          .map((cell, column) => cellHTML(cell, isHeader, alignment[column]))
+          .map((cell, column) => {
+            const text =
+              !isHeader && !specialRow && displayRules
+                ? formatCellDisplay(cell, displayRules[column])
+                : cell;
+            return cellHTML(text, isHeader, alignment[column]);
+          })
           .join("");
         return `<tr>${cells}</tr>`;
       }).join("");

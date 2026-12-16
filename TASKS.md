@@ -39,9 +39,10 @@ Take tasks in order. A delivered slice does not close its whole format.
   Ledger: SHARED-07. Size M. Bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot.
   Done when: existing single-document links are unchanged; failures and bounds are tested.
   Implemented bounded anonymous ?url= raw-source loader (src/remote-source.js, design/share-url.md), resolved SHARED-07; check, 469 unit tests, and 14 Chromium/WebKit browser tests pass.
-- [/] ORG-MONEY-1: opt-in thousands grouping in Org tables ^ORG-MONEY-1 #P2 #field-report who:claude
+- [x] ORG-MONEY-1: opt-in thousands grouping in Org tables ^ORG-MONEY-1 #P2 #field-report who:claude done:2026-12-16
   Ledger: ORG-02 formatting. Size S–M. Including grouped currency display, without feeding decorated strings back into calculation or changing ;%.2f values.
   Done when: recalculation, source copy and export tests pass.
+  Added opt-in presentation-only #+SHEETS_FORMAT: thousands grouping and currency display (ORG-20, design/org-money-format.md); Emacs 31.1/Org 9.8.7 reference, check, unit, workbook and Chromium/WebKit browser tests pass.
 - [ ] What-if slices ^what-if #P3 #field-report
   Ledger: ORG-04. Size M each, as specified in design/what-if-controls.md (CTRL-1 is delivered).
   Done when: each slice's "Done when" in that design holds.
