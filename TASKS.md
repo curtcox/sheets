@@ -30,7 +30,7 @@ Take tasks in order. A delivered slice does not close its whole format.
 - [ ] CALCA-V: verify Calca behavior against the native app ^CALCA-V #P0
   Ledger: CALCA-03, CALCA-04. Equation selection, child redefinition, deferred binding, conflict presentation and Setext headings.
   Done when: matches become fixtures; mismatches become a new profile. Does not block later tasks.
-  - [ ] Write design/calca-verification.md with minimal documents and Sheets' output ^CALCA-V-prep
+  - [/] Write design/calca-verification.md with minimal documents and Sheets' output ^CALCA-V-prep who:claude
   - [ ] Get a Calca licence ^calca-licence who:curt #external
   - [ ] Record the licensed app's results in design/calca-verification.md ^CALCA-V-run after:calca-licence,CALCA-V-prep who:curt
   Also covers CALCA-05 (floating-point precision, 12-digit display and 64-epsilon relation tolerance).
