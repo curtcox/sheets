@@ -1052,92 +1052,134 @@
     {
       "id": "QT-03",
       "format": "quarto",
-      "title": "Python and R execute; OJS and Julia are displayed without execution. Ordinary language fences only display\u2026",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
-      "milestone": "QT-2",
+      "title": "OJS and Julia cells display source without executing in the browser",
+      "kind": "environment",
+      "status": "open",
+      "priority": "P3",
+      "milestone": "OJS-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "**Python and R execute; OJS and Julia are displayed without execution.** Ordinary language fences only display source; executable fences require braces.",
+      "expected": "Evaluate a bounded sandboxed Observable runtime in OJS-1 and desktop Julia via NATIVE-1; keep unsupported executable languages visibly disclosed without execution.",
+      "disclosure": "**Python and R execute; OJS and Julia cells display source with a notice without executing.** Observable JS is scoped to the OJS-1 sandbox experiment and Julia to NATIVE-1. Upstream braced-vs-plain fence rules are tracked separately in QT-13.",
       "baselineDisclosure": "**Python and R execute; OJS and Julia are displayed without execution.** Ordinary language fences only display source; executable fences require braces.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/quarto/edge.qmd"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "tests/fixtures/quarto/edge.qmd",
+        "tests/unit/quarto.test.js"
+      ]
     },
     {
       "id": "QT-04",
       "format": "quarto",
-      "title": "Python uses pinned Pyodide 0.27.7",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
-      "milestone": "QT-2",
+      "title": "Python runs in pinned Pyodide 0.27.7 without native desktop packages or OS access",
+      "kind": "environment",
+      "status": "open",
+      "priority": "P2",
+      "milestone": "OFFLINE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Python uses pinned Pyodide 0.27.7. Packages outside its distribution, unsupported native extensions, and system-level access are unavailable. Imports load packages through Pyodide's supported import mechanism.",
+      "expected": "Keep Pyodide 0.27.7 package loading bounded and sandboxed; evaluate an optional self-hosted package bundle in OFFLINE-1 and desktop Python packages in NATIVE-1.",
+      "disclosure": "Python runs in pinned Pyodide 0.27.7 inside an opaque-origin sandbox. Imports load packages through Pyodide's supported import mechanism; packages outside its distribution, unsupported native extensions and system-level access are unavailable in the browser.",
       "baselineDisclosure": "Python uses pinned Pyodide 0.27.7. Packages outside its distribution, unsupported native extensions, and system-level access are unavailable. Imports load packages through Pyodide's supported import mechanism.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/python-client.js"
+      },
+      "evidence": [
+        "src/python-client.js",
+        "src/workers/pyodide.worker.js",
+        "tests/unit/python-client.test.js"
+      ]
     },
     {
       "id": "QT-05",
       "format": "quarto",
-      "title": "R uses pinned webR 0.6.0",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Inline {r}/{python} expressions, rich knitr HTML and output: asis are not yet implemented",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
-      "milestone": "QT-2",
-      "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "R uses pinned webR 0.6.0. Bundled or explicitly installed compatible packages are available; desktop-only packages and operating-system access are not. Extra packages must be downloaded again for a fresh render. Interactive input, debugging prompts, rich knitr HTML, inline R, and widgets are unsupported.",
+      "milestone": "QT-2B",
+      "dependsOn": [
+        "QT-11"
+      ],
+      "expected": "Implement inline {python}/{r} expressions, sanitized output: asis and rich R output verified against Quarto 1.10.19/knitr/Jupyter fixtures in QT-2B.",
+      "disclosure": "Inline {r} and {python} expressions, rich knitr HTML output and output: asis are not yet implemented and are scoped to QT-2B (alongside rich R tables in QT-06). webR 0.6.0 runtime and package bounds are tracked separately in QT-14.",
       "baselineDisclosure": "R uses pinned webR 0.6.0. Bundled or explicitly installed compatible packages are available; desktop-only packages and operating-system access are not. Extra packages must be downloaded again for a fresh render. Interactive input, debugging prompts, rich knitr HTML, inline R, and widgets are unsupported.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/quarto/controls-r.qmd"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "src/webr-client.js",
+        "tests/unit/quarto-controls.test.js",
+        "tests/unit/webr-client.test.js"
+      ]
     },
     {
       "id": "QT-06",
       "format": "quarto",
-      "title": "R data frames print as console text rather than rich HTML",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "R data frames print as console text rather than rich HTML tables",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
-      "milestone": "QT-2",
-      "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "R data frames print as console text rather than rich HTML. R plots are static embedded PNG images at 640 \u00d7 400 logical pixels; Python matplotlib output is static SVG. This is not a live widget environment.",
+      "milestone": "QT-2B",
+      "dependsOn": [
+        "QT-11"
+      ],
+      "expected": "Render R data frames as sanitized rich HTML tables matching pinned Quarto 1.10.19/knitr fixtures in QT-2B.",
+      "disclosure": "R data frames currently print as console text rather than rich HTML tables; rich R data-frame rendering is planned in QT-2B. Static PNG/SVG plot output and the non-widget rendering model are tracked separately in QT-15.",
       "baselineDisclosure": "R data frames print as console text rather than rich HTML. R plots are static embedded PNG images at 640 \u00d7 400 logical pixels; Python matplotlib output is static SVG. This is not a live widget environment.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/quarto/controls-r.qmd"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "src/webr-client.js",
+        "tests/unit/webr-client.test.js"
+      ]
     },
     {
       "id": "QT-07",
       "format": "quarto",
-      "title": "State is shared only within each language during one render",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
-      "milestone": "QT-2",
+      "title": "Python and R run in isolated, concurrent, fresh-per-render sessions without cross-language state",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "RUN-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "State is shared only within each language during one render. **Python and R do not exchange variables.** Their jobs may run concurrently, so interleaving cells does not order cross-language file or network side effects. Every render starts fresh sessions; interpreter state and packages are not exported.",
+      "expected": "Keep fresh-per-render, per-language sandbox isolation as the default so Python and R never exchange variables or leak session state across renders; evaluate optional sessions separately in RUN-1.",
+      "disclosure": "State is shared only within each language during one render. **Python and R do not exchange variables.** Their jobs run concurrently, so interleaving cells does not order cross-language file or network side effects. Every render starts fresh sessions, and interpreter state and packages are not exported.",
       "baselineDisclosure": "State is shared only within each language during one render. **Python and R do not exchange variables.** Their jobs may run concurrently, so interleaving cells does not order cross-language file or network side effects. Every render starts fresh sessions; interpreter state and packages are not exported.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/quarto/index.js"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "tests/unit/python-client.test.js",
+        "tests/unit/webr-client.test.js",
+        "tests/unit/quarto-controls.test.js"
+      ]
     },
     {
       "id": "QT-08",
       "format": "quarto",
-      "title": "Each language has a 90-second deadline, including runtime/package loading",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
-      "milestone": "QT-2",
+      "title": "Python and R runtimes require a network connection and are not included in the default offline cache",
+      "kind": "environment",
+      "status": "open",
+      "priority": "P2",
+      "milestone": "OFFLINE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against documented Quarto subset / Pyodide 0.27.7 / webR 0.6.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Each language has a **90-second deadline**, including runtime/package loading. Cancel or edit terminates the interpreter. Python/R execution requires a connection and is not in the offline download. Disable execution to read prose offline. Fetches and packages remain subject to browser networking/CORS limits.",
+      "expected": "Keep default offline app downloads small without Pyodide/webR binaries; evaluate optional self-hosted Python/R downloads under OFFLINE-1 after measuring size, storage and browser eviction.",
+      "disclosure": "Python and R execution downloads pinned Pyodide/webR runtimes on demand and is not included in the default offline download; disable execution to read prose offline. Network fetches and package installs remain subject to browser CORS rules. The 90-second deadline and cancellation policy are tracked separately in QT-16.",
       "baselineDisclosure": "Each language has a **90-second deadline**, including runtime/package loading. Cancel or edit terminates the interpreter. Python/R execution requires a connection and is not in the offline download. Disable execution to read prose offline. Fetches and packages remain subject to browser networking/CORS limits.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/python-client.js"
+      },
+      "evidence": [
+        "src/python-client.js",
+        "src/webr-client.js",
+        "tests/browser/offline.spec.js"
+      ]
     },
     {
       "id": "QT-09",
@@ -2098,6 +2140,94 @@
         "src/workers/hurmet.worker.js",
         "tests/browser/offline.spec.js",
         "tests/browser/exports.spec.js"
+      ]
+    },
+    {
+      "id": "QT-13",
+      "format": "quarto",
+      "title": "Ordinary Markdown language fences display source; executable cells require braces",
+      "kind": "upstream",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "QT-1",
+      "dependsOn": [],
+      "expected": "Follow Quarto syntax so plain language fences (```python, ```r) render as static code blocks and only braced cells (```{python}, ```{r}) execute.",
+      "disclosure": "Following Quarto's own syntax, ordinary language fences only display source; executable code cells require braces around the language name.",
+      "baselineDisclosure": "Split from QT-03 to separate upstream Quarto fence syntax from unexecuted OJS/Julia cells.",
+      "reproducer": {
+        "path": "tests/fixtures/quarto/structure.qmd"
+      },
+      "evidence": [
+        "src/formats/quarto/parse.js",
+        "tests/fixtures/quarto/structure.qmd",
+        "tests/unit/quarto.test.js"
+      ]
+    },
+    {
+      "id": "QT-14",
+      "format": "quarto",
+      "title": "R runs in pinned webR 0.6.0 without desktop packages, OS access, interactive prompts or live widgets",
+      "kind": "environment",
+      "status": "open",
+      "priority": "P2",
+      "milestone": "OFFLINE-1",
+      "dependsOn": [],
+      "expected": "Keep webR 0.6.0 sandboxed in the browser; evaluate optional self-hosted R packages in OFFLINE-1, session reuse in RUN-1 and native R in NATIVE-1.",
+      "disclosure": "R runs in pinned webR 0.6.0 inside an opaque-origin sandbox. Bundled or explicitly installed webR-compatible packages are available; desktop-only packages, OS access, interactive input, debugging prompts and live widgets are unavailable, and extra packages re-download on each fresh render.",
+      "baselineDisclosure": "Split from QT-05 to separate webR browser-runtime bounds from missing inline R and rich knitr output.",
+      "reproducer": {
+        "path": "src/webr-client.js"
+      },
+      "evidence": [
+        "src/webr-client.js",
+        "src/workers/webr-worker.js",
+        "tests/unit/webr-client.test.js"
+      ]
+    },
+    {
+      "id": "QT-15",
+      "format": "quarto",
+      "title": "Notebook plots render as static sanitized PNG (R) or SVG (Python), not live widgets",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "QT-2A",
+      "dependsOn": [
+        "QT-12"
+      ],
+      "expected": "Render R plots as static embedded PNG images (640 x 400 logical pixels by default or per QT-12 figure dimensions) and Python Matplotlib plots as static sanitized SVG rather than executing live widget scripts.",
+      "disclosure": "R plots are static embedded PNG images (640 × 400 logical pixels by default, or sized via fig-width/fig-height per QT-12), and Python Matplotlib plots are static sanitized SVG. Sheets is not a live interactive widget environment.",
+      "baselineDisclosure": "Split from QT-06 to separate deliberate static-plot sanitization policy from rich R data-frame table rendering.",
+      "reproducer": {
+        "path": "tests/fixtures/quarto/controls-python.qmd"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "tests/unit/quarto-controls.test.js",
+        "tests/browser/quarto-controls.spec.js"
+      ]
+    },
+    {
+      "id": "QT-16",
+      "format": "quarto",
+      "title": "Each language job enforces a 90-second deadline and terminates on edit or cancel",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P1",
+      "milestone": "QT-2",
+      "dependsOn": [],
+      "expected": "Enforce a 90-second deadline per language (including runtime/package loading) and terminate workers immediately on edit or Cancel without applying stale results.",
+      "disclosure": "Each language has a **90-second deadline**, including runtime and package loading. Cancelling or editing the document terminates the active interpreter immediately and discards late output.",
+      "baselineDisclosure": "Split from QT-08 to separate deliberate deadline and cancellation policies from offline runtime availability.",
+      "reproducer": {
+        "path": "tests/unit/python-client.test.js"
+      },
+      "evidence": [
+        "src/formats/quarto/index.js",
+        "src/python-client.js",
+        "src/webr-client.js",
+        "tests/unit/python-client.test.js",
+        "tests/unit/webr-client.test.js"
       ]
     }
   ]

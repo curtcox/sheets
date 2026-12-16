@@ -337,14 +337,18 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 | --- | --- | --- |
 | QT-01 | Known gap | This is a browser subset, not the Quarto CLI or full Pandoc |
 | QT-02 | Known gap | Broader notebook metadata, output modes and native execution policies remain incomplete |
-| QT-03 | Needs detailed audit | Python and R execute; OJS and Julia are displayed without execution. Ordinary language fences only display… |
-| QT-04 | Needs detailed audit | Python uses pinned Pyodide 0.27.7 |
-| QT-05 | Needs detailed audit | R uses pinned webR 0.6.0 |
-| QT-06 | Needs detailed audit | R data frames print as console text rather than rich HTML |
-| QT-07 | Needs detailed audit | State is shared only within each language during one render |
-| QT-08 | Needs detailed audit | Each language has a 90-second deadline, including runtime/package loading |
+| QT-03 | Known gap | OJS and Julia cells display source without executing in the browser |
+| QT-04 | Known gap | Python runs in pinned Pyodide 0.27.7 without native desktop packages or OS access |
+| QT-05 | Known gap | Inline {r}/{python} expressions, rich knitr HTML and output: asis are not yet implemented |
+| QT-06 | Known gap | R data frames print as console text rather than rich HTML tables |
+| QT-07 | Intentional | Python and R run in isolated, concurrent, fresh-per-render sessions without cross-language state |
+| QT-08 | Known gap | Python and R runtimes require a network connection and are not included in the default offline cache |
 | QT-09 | Resolved | Nested divs and basic figure targets use structured parsing |
 | QT-10 | Resolved | Supported YAML options are validated at their source keys |
 | QT-11 | Resolved | Typed include, warning and explicit error controls govern actual notebook execution |
 | QT-12 | Resolved | Plot dimensions and alternative text survive rendering and exports |
+| QT-13 | Intentional | Ordinary Markdown language fences display source; executable cells require braces |
+| QT-14 | Known gap | R runs in pinned webR 0.6.0 without desktop packages, OS access, interactive prompts or live widgets |
+| QT-15 | Intentional | Notebook plots render as static sanitized PNG (R) or SVG (Python), not live widgets |
+| QT-16 | Intentional | Each language job enforces a 90-second deadline and terminates on edit or cancel |
 <!-- compatibility:end -->
