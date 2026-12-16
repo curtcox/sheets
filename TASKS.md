@@ -21,7 +21,7 @@ Tags give each task's tier (`#P0` highest to `#P3`) and kind (`#field-report`).
 
 Take tasks in order. A delivered slice does not close its whole format.
 
-- [ ] LEDGER-1: classify every audit entry in the ledger ^LEDGER-1 #P0
+- [/] LEDGER-1: classify every audit entry in the ledger ^LEDGER-1 #P0 who:claude
   Ledger: all 31 audit entries. Size M, one commit per format.
   Split each compound entry into retained policy/upstream statements with evidence and atomic open gaps with a reproducer, expected behavior, priority and slice.
   Order by risk of hiding a result difference: ORG-01/03/04 (mathjs vs Calc on empty cells, integers, ranges), CALCA-01/05 (floating point and displayed digits), BEAN-01/02/03/05 (link existing native fixtures), then NUM-02/04, HUR-01/03, CF-01/03/04, QT-03–08, GFM-03 and SHARED-01–04.
