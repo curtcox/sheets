@@ -32,6 +32,7 @@ Take tasks in order. A delivered slice does not close its whole format.
   - [ ] Write design/calca-verification.md with minimal documents and Sheets' output ^CALCA-V-prep
   - [ ] Get a Calca licence ^calca-licence who:curt #external
   - [ ] Record the licensed app's results in design/calca-verification.md ^CALCA-V-run after:calca-licence,CALCA-V-prep who:curt
+  Also covers CALCA-05 (floating-point precision, 12-digit display and 64-epsilon relation tolerance).
 - [ ] SHARE-URL: load raw source from a ?url= link ^SHARE-URL #P2 #field-report
   Ledger: SHARED-07. Size M. Bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot.
   Done when: existing single-document links are unchanged; failures and bounds are tested.

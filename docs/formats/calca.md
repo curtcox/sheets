@@ -210,12 +210,16 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 
 | ID | Status | Area |
 | --- | --- | --- |
-| CALCA-01 | Needs detailed audit | This is a compatible subset implemented with constrained mathjs, not the original commercial Calca… |
-| CALCA-02 | Needs detailed audit | Equation solving supports real scalar linear and quadratic polynomials with numeric coefficients |
-| CALCA-03 | Needs detailed audit | Equation selection and bounded connected-constraint checks |
-| CALCA-04 | Needs detailed audit | Definition semantics and native-app verification |
-| CALCA-05 | Needs detailed audit | Results use floating-point arithmetic with up to 12 significant displayed digits |
+| CALCA-01 | Known gap | Safe indexing, ranges and broader Calca built-in functions are not yet implemented |
+| CALCA-02 | Known gap | Equation solving is limited to real scalar linear and quadratic polynomials |
+| CALCA-03 | Known gap | Native Calca equation selection and conflict presentation remain unverified |
+| CALCA-04 | Known gap | Child redefinition, deferred dependency binding and Setext scope rules need native-app verification |
+| CALCA-05 | Known gap | Floating-point arithmetic, 12-digit display and numerical relation tolerance need native verification |
 | CALCA-06 | Resolved | Calculation and literal Markdown block isolation |
-| CALCA-07 | Needs detailed audit | Reserved names and remaining input grammar |
+| CALCA-07 | Known gap | Multiline definitions, named arguments, multiple statements per line, forward calls and local bindings are unsupported |
 | CALCA-08 | Resolved | Heading-local immutable definitions in an explicit profile |
+| CALCA-09 | Intentional | Expression security guards reject arbitrary JavaScript, object access, imports and unlisted functions |
+| CALCA-10 | Intentional | Derived roots are not stored as assignments; multi-root, no-root and identity expressions are explicit |
+| CALCA-11 | Intentional | Calca bounds expression complexity, document equation count, expansion depth and render state |
+| CALCA-12 | Intentional | Arrow answers update only the preview, and Scoped definitions forbids nested assignments |
 <!-- compatibility:end -->
