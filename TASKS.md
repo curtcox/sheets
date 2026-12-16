@@ -46,7 +46,7 @@ Take tasks in order. A delivered slice does not close its whole format.
 - [ ] What-if slices ^what-if #P3 #field-report
   Ledger: ORG-04. Size M each, as specified in design/what-if-controls.md (CTRL-1 is delivered).
   Done when: each slice's "Done when" in that design holds.
-  - [ ] ORG-DATE-1 ^ORG-DATE-1
+  - [/] ORG-DATE-1 ^ORG-DATE-1 who:claude
   - [ ] CTRL-1D ^CTRL-1D after:ORG-DATE-1
   - [ ] CTRL-2 ^CTRL-2 after:CTRL-1D
   - [ ] CTRL-3 ^CTRL-3 after:CTRL-2
