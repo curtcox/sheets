@@ -78,9 +78,11 @@ export function divFloat(a, b, prec) {
 export const normalize = (x, prec) =>
   x.t === "float"
     ? makeFloat(x.m, x.e, prec)
-    : x.t === "vec"
-      ? { t: "vec", items: x.items.map((i) => normalize(i, prec)) }
-      : x;
+    : x.t === "date"
+      ? { t: "date", v: normalize(x.v, prec) }
+      : x.t === "vec"
+        ? { t: "vec", items: x.items.map((i) => normalize(i, prec)) }
+        : x;
 
 // Exact rational view used for comparisons and floor/trunc.
 export const rational = (x) =>
@@ -92,6 +94,11 @@ export const rational = (x) =>
         ? [x.m * 10n ** BigInt(x.e), 1n]
         : [x.m, 10n ** BigInt(-x.e)];
 export function compare(a, b) {
+  if (a.t === "date" || b.t === "date") {
+    if (a.t !== "date" || b.t !== "date")
+      fail("Cannot compare a date with a number.");
+    return compare(a.v, b.v);
+  }
   // Compare magnitudes before aligning decimal exponents. This keeps a test
   // such as 1e1000000 > 1 from allocating a million-digit power of ten.
   const parts = (x) =>
@@ -117,6 +124,7 @@ export function scalar(x, what) {
     fail(
       `Calc leaves ${x.name} symbolic; Sheets supports numeric results only. Use ;N to treat nonnumeric fields as zero.`,
     );
+  if (x.t === "date") fail(`${what || "This operation"} does not accept a date here.`);
   if (x.t === "vec") fail(`${what} does not accept a vector here.`);
   return x;
 }

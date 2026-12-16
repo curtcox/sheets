@@ -10,6 +10,7 @@ import {
 } from "./calc-number.js";
 import { arity, parseCalc } from "./calc-parse.js";
 import { formatFloat, numberText, readNumber } from "./calc-format.js";
+import { durationToSecondsText, timestampToCalc } from "./calc-date.js";
 
 // Parsing lives in calc-parse.js and number reading and printing in calc-format.js.
 export { MAX_CALC_LENGTH } from "./calc-number.js";
@@ -27,6 +28,9 @@ export function createCalc(modes = {}) {
     if (a.t === "sym" || b.t === "sym") return a.t === "sym" ? a : b;
     if (a.t === "nan" || b.t === "nan") return NAN;
     if (a.t === "vec" || b.t === "vec") return vectorOp(a, b, add, p, "+");
+    if (a.t === "date" && b.t === "date") fail("Adding two dates is unsupported.");
+    if (a.t === "date") return { t: "date", v: add(a.v, scalar(b, "+"), p) };
+    if (b.t === "date") return { t: "date", v: add(scalar(a, "+"), b.v, p) };
     a = scalar(a, "+");
     b = scalar(b, "+");
     if (a.t === "int" && b.t === "int") return checkInt(a.v + b.v);
@@ -38,13 +42,22 @@ export function createCalc(modes = {}) {
     return addFloat(toFloat(a, p), toFloat(b, p), p);
   }
   function neg(a) {
+    if (a.t === "date") fail("Negating a date is unsupported.");
     if (a.t === "int") return int(-a.v);
     if (a.t === "frac") return { t: "frac", n: -a.n, d: a.d };
     if (a.t === "float") return { t: "float", m: -a.m, e: a.e };
     if (a.t === "vec") return { t: "vec", items: a.items.map(neg) };
     return a;
   }
-  const sub = (a, b, p = prec) => add(a, neg(b), p);
+  const sub = (a, b, p = prec) => {
+    if (a.t === "sym" || b.t === "sym") return a.t === "sym" ? a : b;
+    if (a.t === "nan" || b.t === "nan") return NAN;
+    if (a.t === "vec" || b.t === "vec") return vectorOp(a, b, sub, p, "-");
+    if (a.t === "date" && b.t === "date") return add(a.v, neg(b.v), p);
+    if (a.t === "date") return { t: "date", v: add(a.v, neg(scalar(b, "-")), p) };
+    if (b.t === "date") fail("Subtracting a date from a number is unsupported.");
+    return add(a, neg(b), p);
+  };
   function mul(a, b, p = prec) {
     if (a.t === "sym" || b.t === "sym") return a.t === "sym" ? a : b;
     if (a.t === "nan" || b.t === "nan") return NAN;
@@ -596,13 +609,13 @@ export function createCalc(modes = {}) {
     let best = null;
     for (let x of args) {
       if (x.t === "nan") return NAN;
-      x = scalar(x, name);
+      if (x.t !== "date") x = scalar(x, name);
       if (!best || compare(x, best) * sign > 0) best = x;
     }
     return best;
   }
   function vextreme(args, sign, name) {
-    const items = flatten(args);
+    const items = flatten(args, false, true);
     if (!items.length)
       fail(
         `${name}() of no values is infinite in Calc; infinities are unsupported.`,
@@ -644,12 +657,17 @@ export function createCalc(modes = {}) {
     for (let k = x.v; k > 1n; k -= step) result *= k;
     return checkInt(result);
   }
-  function flatten(args, keepSymbols = false) {
+  function flatten(args, keepSymbols = false, allowDates = false) {
     const out = [];
     for (const arg of args)
       for (const item of arg.t === "vec" ? arg.items : [arg]) {
-        if (item.t === "vec") out.push(...flatten([item], keepSymbols));
-        else out.push(keepSymbols ? item : scalar(item, "This function"));
+        if (item.t === "vec") out.push(...flatten([item], keepSymbols, allowDates));
+        else
+          out.push(
+            keepSymbols || (allowDates && item.t === "date")
+              ? item
+              : scalar(item, "This function"),
+          );
       }
     return out;
   }
@@ -715,18 +733,32 @@ export function evaluateCalc(expression, refs, modes) {
     }
   };
   const blank = (text) => !/\S/.test(text);
-  const fieldTree = (text) =>
-    blank(text)
-      ? {
-          type: "value",
-          value: !modes.keepEmpty || modes.numbers ? int(0n) : NAN,
-        }
-      : parseText(modes.numbers ? numberText(text) : text);
+  const fieldTree = (text) => {
+    if (modes.duration)
+      return blank(text)
+        ? { type: "value", value: int(0n) }
+        : parseText(durationToSecondsText(text));
+    if (blank(text))
+      return {
+        type: "value",
+        value: !modes.keepEmpty || modes.numbers ? int(0n) : NAN,
+      };
+    if (!modes.numbers) {
+      const date = timestampToCalc(text, modes.prec);
+      if (date) return { type: "value", value: date };
+    }
+    return parseText(modes.numbers ? numberText(text) : text);
+  };
+  const constantTree = (text) => {
+    if (modes.duration) return parseText(durationToSecondsText(text));
+    const date = timestampToCalc(text, modes.prec);
+    return date ? { type: "value", value: date } : parseText(text);
+  };
   // Org substitutes all referenced field text before Calc parses the formula.
   // Check syntax in both branches, but defer evaluation until a value is needed.
   const trees = refs.map((ref) =>
     "constant" in ref
-      ? parseText(ref.constant)
+      ? constantTree(ref.constant)
       : "field" in ref
         ? fieldTree(ref.field)
         : {
@@ -751,7 +783,9 @@ export function evaluateCalc(expression, refs, modes) {
   let comparisonWork = 0;
   function testComparison(op, a, b) {
     if (++comparisonWork > 10000) fail("Calc comparison work limit exceeded.");
-    const order = compare(numeric(a, "Comparison"), numeric(b, "Comparison"));
+    const left = a.t === "date" ? a : numeric(a, "Comparison");
+    const right = b.t === "date" ? b : numeric(b, "Comparison");
+    const order = compare(left, right);
     return {
       "<": order < 0,
       ">": order > 0,

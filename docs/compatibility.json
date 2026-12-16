@@ -522,7 +522,7 @@
       "milestone": "ORG-1",
       "dependsOn": [],
       "expected": "Verify remaining target syntax, iteration, remote indirection/file inputs, symbolic and duration Calc results, and native layout in separate reference-backed slices.",
-      "disclosure": "Numeric named bindings, same-document remote cells/ranges and Emacs Calc default/explicit numeric modes work (ORG-09). The explicit Emacs-order profile supplies row-major sorted columns, protected fields, sorted field formulas and duplicate-target rejection; Legacy retains source-order links. Target ranges, relative targets in Emacs order, dynamic remote indirection, A1 remote notation, cross-file/ID references, iteration, native property/external or nonnumeric bindings, Calc symbolic/complex/unit/date/duration results and exact Emacs display-width/full export layout remain unsupported. Header groups and numeric column alignment are supported (ORG-12); rich table-cell markup, captions, column groups, native width handling and export omission of calculation marker rows/columns remain incomplete. Remote and Calc failure diagnostics retain the affected cell instead of native symbolic or #ERROR text. Numeric conditional formulas and comparisons are supported (ORG-10), while vector/symbolic conditions and comparisons, logical operators and ternary syntax remain unsupported. Opt-in thousands grouping and grouped currency display are supported in preview and document exports via #+SHEETS_FORMAT: without changing ;%.2f values or feeding decorated text back into calculation (ORG-20). Versioned SHEETS_INPUT declarations import verified CID-pinned numeric Org constants under explicit scalar namespaces (ORG-14). Portable Org snapshots retain verified numeric input bytes (FILE-1B); general cross-file tables, recursive imports and multi-format bundles remain FILE-1 work. UTF-8 BOM and CRLF files parse through normalized input; shared/editor source remains exact, while recalculated source uses LF without a BOM.",
+      "disclosure": "Numeric named bindings, same-document remote cells/ranges, Org timestamps, duration modes (;T/;t/;U) and Emacs Calc default/explicit numeric modes work (ORG-09, ORG-21). The explicit Emacs-order profile supplies row-major sorted columns, protected fields, sorted field formulas and duplicate-target rejection; Legacy retains source-order links. Target ranges, relative targets in Emacs order, dynamic remote indirection, A1 remote notation, cross-file/ID references, iteration, native property/external or nonnumeric bindings, Calc symbolic/complex/unit results and exact Emacs display-width/full export layout remain unsupported. Header groups and numeric column alignment are supported (ORG-12); rich table-cell markup, captions, column groups, native width handling and export omission of calculation marker rows/columns remain incomplete. Remote and Calc failure diagnostics retain the affected cell instead of native symbolic or #ERROR text. Numeric conditional formulas and comparisons are supported (ORG-10), while vector/symbolic conditions and comparisons, logical operators and ternary syntax remain unsupported. Opt-in thousands grouping and grouped currency display are supported in preview and document exports via #+SHEETS_FORMAT: without changing ;%.2f values or feeding decorated text back into calculation (ORG-20). Versioned SHEETS_INPUT declarations import verified CID-pinned numeric Org constants under explicit scalar namespaces (ORG-14). Portable Org snapshots retain verified numeric input bytes (FILE-1B); general cross-file tables, recursive imports and multi-format bundles remain FILE-1 work. UTF-8 BOM and CRLF files parse through normalized input; shared/editor source remains exact, while recalculated source uses LF without a BOM.",
       "baselineDisclosure": "Named fields, remote tables, iteration modes, arbitrary Calc syntax, and exact Emacs display-width alignment are not implemented. Formulas execute in order, rather than iterating until results converge.",
       "reproducer": {
         "path": "design/org-order.md"
@@ -2339,6 +2339,35 @@
         "tests/fixtures/org/reference.json",
         "tests/unit/org-money.test.js",
         "tests/browser/org-money.spec.js"
+      ]
+    },
+    {
+      "id": "ORG-21",
+      "format": "org",
+      "title": "Org timestamp arithmetic, comparisons and duration modes (;T, ;t, ;U) match Emacs fixtures",
+      "kind": "gap",
+      "status": "resolved",
+      "priority": "P3",
+      "milestone": "ORG-DATE-1",
+      "dependsOn": [
+        "ORG-09",
+        "ORG-10"
+      ],
+      "expected": "Match Emacs 31.1 / Org 9.8.7 for active/inactive timestamps (optional weekday and HH:MM), timestamp constants/parameters, day differences, date plus/minus days, comparisons, min/max/vmin/vmax and ;T/;t/;U duration modes in both calculation modes; diagnose unsupported date operations.",
+      "disclosure": "Active (<YYYY-MM-DD>) and inactive ([YYYY-MM-DD]) Org timestamps with optional weekday and HH:MM time evaluate through Emacs Calc's proleptic Gregorian day representation in both Legacy and Emacs order. Day differences, date plus/minus integer or fractional days (emitting inactive [YYYY-MM-DD Day] or [YYYY-MM-DD Day HH:MM]), comparisons, if(), min/max/vmin/vmax, space-free #+CONSTANTS: dates, table $ parameter dates, named fields and remote() date reads match Emacs 31.1 / Org 9.8.7 fixtures. Duration modes ;T (HH:MM:SS), ;t (decimal hours %.2f) and ;U (HH:MM) match native duration parsing and formatting including vsum and negative durations. Unsupported date arithmetic (such as adding two dates or multiplying a date), date functions, repeaters and out-of-range years report diagnostics and retain the cell.",
+      "baselineDisclosure": "Dates and duration modes (T, t, U) were disclosed as unsupported under ORG-02 and ORG-09 before ORG-DATE-1.",
+      "reproducer": {
+        "path": "tests/fixtures/org/dates.org"
+      },
+      "evidence": [
+        "design/what-if-controls.md",
+        "src/formats/org/calc-date.js",
+        "src/formats/org/calc.js",
+        "src/formats/org/calc-format.js",
+        "tests/fixtures/org/dates.org",
+        "tests/fixtures/org/durations.org",
+        "tests/fixtures/org/reference.json",
+        "tests/unit/org-dates.test.js"
       ]
     }
   ]

@@ -6,7 +6,7 @@ and the [limitation ledger](../docs/limitations.md); designs are in `design/`.
 
 ## Current ledger
 
-`docs/compatibility.json` has 100 entries. Regenerate the limitations page and the
+`docs/compatibility.json` has 101 entries. Regenerate the limitations page and the
 guides' status tables with `node scripts/compatibility-docs.mjs`; unit tests
 reject drift.
 
@@ -16,14 +16,14 @@ reject drift.
 | AsciiMath | 2 | 2 | 1 | 0 |
 | Numbat | 1 | 5 | 2 | 0 |
 | CalcFile | 1 | 3 | 1 | 0 |
-| Org | 13 | 3 | 4 | 0 |
+| Org | 14 | 3 | 4 | 0 |
 | Calca | 2 | 4 | 6 | 0 |
 | Hurmet | 1 | 2 | 2 | 0 |
 | Beancount | 4 | 3 | 5 | 0 |
 | Quarto | 4 | 4 | 8 | 0 |
 | Plain text | 0 | 2 | 0 | 0 |
 | Shared | 3 | 4 | 1 | 0 |
-| **Total** | **32** | **37** | **31** | **0** |
+| **Total** | **33** | **37** | **31** | **0** |
 
 All 31 original `audit` entries have been classified (`LEDGER-1`): every open gap
 has a reproducer, evidence, priority and roadmap slice, and every intentional

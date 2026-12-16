@@ -58,15 +58,17 @@ test("display-format.org groups preview HTML while keeping recalculatedSource, f
 
     // Excel workbook export receives raw numeric values and builds working formulas cleanly
     const wb = buildWorkbook({
-      state: { type: "org" },
+      title: "Grouped money display",
+      state: { type: "org", src },
       workbook: rendered.workbook,
       model: [],
     });
-    assert.equal(wb.sheets.length, 2);
-    assert.equal(wb.sheets[0].cells.get("B2").value, 2877.12);
-    assert.equal(wb.sheets[0].cells.get("C2").value, -622.88);
-    assert.ok(wb.sheets[0].cells.get("C2").formula);
-    assert.equal(wb.sheets[1].cells.get("B2").value, 8377.12);
+    assert.equal(wb.formulaCount, 3);
+    assert.equal(wb.sheets[0].rows[1][1].value, "2877.12");
+    assert.equal(wb.sheets[0].rows[1][1].numeric, true);
+    assert.equal(wb.sheets[0].rows[1][2].value, "-622.88");
+    assert.ok(wb.sheets[0].rows[1][2].formula);
+    assert.equal(wb.sheets[1].rows[1][1].value, "8377.12");
   }
 });
 

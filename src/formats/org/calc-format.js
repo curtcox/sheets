@@ -1,6 +1,7 @@
 // Reading and printing Calc numbers: Elisp string-to-number, Org formula modes,
 // Calc's float display and Elisp (format FMT NUMBER).
 import { abs, fail, frac, int, makeFloat, negative, numdigs, scaleRounding } from "./calc-number.js";
+import { formatCalcDate, formatDurationSeconds } from "./calc-date.js";
 
 export function readNumber(text, prec) {
   const m = /^(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(text);
@@ -42,6 +43,7 @@ export function parseModes(raw, globalFormat) {
     frac: false,
     numbers: false,
     keepEmpty: false,
+    duration: null,
     printf: null,
   };
   if (raw === null || raw === undefined) return modes;
@@ -59,7 +61,7 @@ export function parseModes(raw, globalFormat) {
   }
   while ((m = /[tTUNLEDRFSu]/.exec(fmt))) {
     const c = m[0];
-    if ("tTU".includes(c)) fail(`Duration mode ;${c} is unsupported.`);
+    if ("tTU".includes(c)) modes.duration = c;
     if (c === "S") fail("Symbolic mode ;S is unsupported.");
     if (c === "u") fail("Unit simplification mode ;u is unsupported.");
     if (c === "N") modes.numbers = true;
@@ -71,6 +73,8 @@ export function parseModes(raw, globalFormat) {
     fmt = fmt.slice(0, m.index) + fmt.slice(m.index + 1);
   }
   if (/\S/.test(fmt)) {
+    if (modes.duration)
+      fail("Duration modes ;T, ;t and ;U cannot be combined with a printf format.");
     printfSpec(fmt);
     modes.printf = fmt;
   }
@@ -81,9 +85,15 @@ export function parseModes(raw, globalFormat) {
 // {constant: text}; formula placeholders are \uE000i\uE001.
 
 export function formatCalc(value, modes) {
+  if (value.t === "date") {
+    if (modes.printf || modes.duration)
+      fail("Cannot apply printf or duration formatting to a date result.");
+    return formatCalcDate(value);
+  }
   const [kind, figsSetting] = modes.float;
   const prec = modes.prec;
   const text = (x) => {
+    if (x.t === "date") return formatCalcDate(x);
     if (x.t === "int") return x.v.toString();
     if (x.t === "frac") return `${x.n}:${x.d}`;
     if (x.t === "nan") return "nan";
@@ -91,6 +101,15 @@ export function formatCalc(value, modes) {
     return formatFloat(x.m, x.e, kind, figsSetting, prec);
   };
   const ev = text(value);
+  if (modes.duration) {
+    if (value.t === "vec" || value.t === "nan")
+      fail("Duration formatting requires a single finite numeric result.");
+    const n = elispNumber(ev);
+    const seconds = n.int !== undefined ? Number(n.int) : n.float;
+    return formatDurationSeconds(seconds, modes.duration, (h) =>
+      fixed(exactDecimal({ float: h }), 2),
+    );
+  }
   return modes.printf ? printf(modes.printf, elispNumber(ev)).trim() : ev;
 }
 

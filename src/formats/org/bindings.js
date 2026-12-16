@@ -1,5 +1,6 @@
 import * as orga from "../../../vendor/orga.js";
 import { inputDeclarations } from "./input-declarations.js";
+import { isOrgTimestamp } from "./calc-date.js";
 const namePattern = /^[A-Za-z][A-Za-z0-9_]*$/;
 const numericPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 // Normalize parser input only; the editor and shared source retain original bytes.
@@ -13,6 +14,10 @@ export function numericBinding(value, name) {
     );
   if (Math.abs(Number(value.trim().split(/[eE]/)[1] || 0)) > 1000000)
     throw new Error(`Named value $${name} exceeds Calc's exponent range.`);
+}
+function localBinding(value, name) {
+  if (isOrgTimestamp(value)) return;
+  numericBinding(value, name);
 }
 export function orgDocument(src, diagnostics) {
   const starts = [],
@@ -82,7 +87,7 @@ export function orgDocument(src, diagnostics) {
       const entry = { name: match[1], value: match[2], line, valid: true };
       constantEntries.set(match[1], entry);
       try {
-        numericBinding(match[2], match[1]);
+        localBinding(match[2], match[1]);
       } catch (error) {
         entry.valid = false;
         diagnostics.push({ line, message: error.message });
@@ -157,7 +162,7 @@ export function tableBindings(
         // `%` is Org's table-wide format prefix for formulas with a mode suffix.
         if (match[1] === "%") continue;
         try {
-          numericBinding(match[2], match[1]);
+          localBinding(match[2], match[1]);
         } catch (error) {
           diagnostics.push({ line: line + i, message: error.message });
         }
@@ -194,7 +199,7 @@ export function tableBindings(
         throw new Error(
           `Undefined named reference $${name}. Names are case-sensitive; inherited property and external constants are unsupported.`,
         );
-      numericBinding(value, name);
+      localBinding(value, name);
       return value.trim();
     },
   };

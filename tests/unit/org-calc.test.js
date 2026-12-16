@@ -170,7 +170,7 @@ test("Unsupported Calc results and modes are diagnosed and retain the cell", () 
     ["ln(-1)", /complex/],
     ["1/0", /Division by zero/],
     ["tan(90)", /Division by zero/],
-    ["1;T", /Duration mode/],
+    ["1;T%.2f", /Duration modes/],
     ["1;S", /Symbolic mode/],
     ["1;u", /Unit simplification/],
     ["1;p500", /precision/],

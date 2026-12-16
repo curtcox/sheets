@@ -143,14 +143,41 @@ Sheets reports it instead of writing a symbolic result, unless `N` converts it.
 | `;F` | Prefer fractions, so `6/4` displays `3:2` |
 | `;N` | Convert referenced text with Emacs number parsing; nonnumbers become zero |
 | `;E` | Keep empty fields; they become `nan` in calculations |
+| `;T`, `;t`, `;U` | Duration modes: `HH:MM:SS`, decimal hours (`%.2f`), or `HH:MM` (truncated) |
 | `;%.2f` | One `%d`, `%f`, `%e` or `%g` conversion, applied to the displayed value |
 
 Letters combine, as in `;N%.2f`. Like Org, a printf format applies to the 8-digit
-display, so `1/3;%.10f` gives `0.3333333300`. Duration modes (`T`, `t`, `U`),
-symbolic mode `S` and unit mode `u` are unsupported. Symbolic results (including
-unknown names, `pi` and unknown functions), complex numbers, infinities, units,
-dates and strings report source-line diagnostics and retain the cell, where Emacs
-would write symbolic text or `#ERROR`.
+display, so `1/3;%.10f` gives `0.3333333300`. Symbolic mode `S` and unit mode
+`u` are unsupported, and duration modes cannot be combined with a printf format.
+Symbolic results (including unknown names, `pi` and unknown functions), complex
+numbers, infinities, units and strings report source-line diagnostics and retain
+the cell, where Emacs would write symbolic text or `#ERROR`.
+
+### Dates and duration modes
+
+Active (`<2026-11-01 Sun>`) and inactive (`[2026-11-01 Sun]`) Org timestamps,
+with optional weekday and `HH:MM` time, calculate through Emacs Calc's proleptic
+Gregorian date representation (ORG-21):
+
+- **Day differences:** `$2-$1` returns exact integer days for date-only
+  timestamps and fractional days at Calc working precision when a time is
+  present.
+- **Date shifting:** `$1+10`, `10+$1`, `$2-5` and fractional shifts such as
+  `$1+0.5` return an inactive Org timestamp (`[YYYY-MM-DD Day]` or
+  `[YYYY-MM-DD Day HH:MM]` when fractional/time-valued).
+- **Comparisons and bounds:** `<`, `<=`, `>`, `>=`, `==`, `!=`, `if()`, `min()`,
+  `max()`, `vmin()` and `vmax()` work on timestamps.
+- **Constants and parameters:** Space-free timestamps (`d1=<2026-11-01>`) work
+  in `#+CONSTANTS:`; full timestamps (`base=[2026-11-01 Sun]`) work in `$`
+  table parameter rows, named fields and `remote()` reads.
+- **Duration modes (`;T`, `;t`, `;U`):** Convert `HH:MM`, `HH:MM:SS`, negative
+  durations and plain seconds to seconds before Calc evaluation (non-matching
+  text becomes `0`), then format the result as `HH:MM:SS` (`;T`, truncated),
+  decimal hours (`;t`, `%.2f`), or `HH:MM` (`;U`, truncated).
+- **Unsupported date operations:** Adding two dates, negating/multiplying a
+  date, subtracting a date from a number, comparing a date with a number,
+  Calc `date()`/`now()` functions, date repeaters/ranges, and years outside
+  `0001–9999` report source-line diagnostics and retain the cell.
 
 Old links that relied on JavaScript arithmetic (radians, ordinary precedence)
 now show these Emacs values; the source is unchanged (ORG-09).
@@ -789,6 +816,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 | ORG-18 | Intentional | Cell text reading follows Emacs Calc empty-field, range and ;N/;E semantics |
 | ORG-19 | Intentional | Recalculation preserves editor source and diagnoses out-of-range references |
 | ORG-20 | Resolved | Opt-in thousands grouping and grouped currency display via #+SHEETS_FORMAT: |
+| ORG-21 | Resolved | Org timestamp arithmetic, comparisons and duration modes (;T, ;t, ;U) match Emacs fixtures |
 <!-- compatibility:end -->
 
 ## Outside tables and pictures
