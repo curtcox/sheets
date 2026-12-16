@@ -119,17 +119,23 @@
     {
       "id": "GFM-03",
       "format": "gfm",
-      "title": "Math uses Temml's supported TeX notation, not a complete TeX document engine",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "GFM math covers Temml 0.14.0's TeX subset and lacks a recorded TeX command benchmark",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
       "milestone": "FORMAT-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against cmark-gfm 0.29.0.gfm.13 / markdown-it 15.0.3; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Math uses Temml's supported TeX notation, not a complete TeX document engine. Currency-like dollar pairs are deliberately excluded from math parsing.",
+      "expected": "Measure GFM math coverage against a recorded TeX command list in FORMAT-1 while preserving trust:false sanitization and clear .math-error fallbacks.",
+      "disclosure": "Math renders through Temml 0.14.0 (trust: false) rather than a complete TeX document engine, so TeX commands outside Temml's supported subset display as inline math-error spans. Measuring GFM math coverage against a recorded TeX command list is tracked in FORMAT-1. Currency-dollar exclusion is tracked separately in GFM-07.",
       "baselineDisclosure": "Math uses Temml's supported TeX notation, not a complete TeX document engine. Currency-like dollar pairs are deliberately excluded from math parsing.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/gfm/markdown.js"
+      },
+      "evidence": [
+        "src/formats/gfm/markdown.js",
+        "tests/unit/gfm.test.js",
+        "tests/browser/gfm.spec.js"
+      ]
     },
     {
       "id": "GFM-04",
@@ -2228,6 +2234,27 @@
         "src/webr-client.js",
         "tests/unit/python-client.test.js",
         "tests/unit/webr-client.test.js"
+      ]
+    },
+    {
+      "id": "GFM-07",
+      "format": "gfm",
+      "title": "Currency-like dollar pairs are deliberately excluded from inline math parsing",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "GFM-1",
+      "dependsOn": [],
+      "expected": "Keep ordinary currency prose (such as $5 and $10) unparsed as math by requiring non-whitespace inside delimiters and no digit immediately after a closing dollar sign.",
+      "disclosure": "Currency-like dollar pairs are deliberately excluded from inline math parsing so ordinary prose with dollar amounts stays literal text rather than rendering as TeX math.",
+      "baselineDisclosure": "Split from GFM-03 to separate deliberate currency-dollar protection from TeX command coverage.",
+      "reproducer": {
+        "path": "src/formats/gfm/markdown.js"
+      },
+      "evidence": [
+        "src/formats/gfm/markdown.js",
+        "tests/unit/gfm.test.js",
+        "tests/unit/formats.test.js"
       ]
     }
   ]

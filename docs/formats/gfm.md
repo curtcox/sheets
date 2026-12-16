@@ -197,10 +197,11 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 | --- | --- | --- |
 | GFM-01 | Resolved | All 672 published GFM corpus examples match canonical raw HTML |
 | GFM-02 | Intentional | HTML is sanitized after parsing |
-| GFM-03 | Needs detailed audit | Math uses Temml's supported TeX notation, not a complete TeX document engine |
+| GFM-03 | Known gap | GFM math covers Temml 0.14.0's TeX subset and lacks a recorded TeX command benchmark |
 | GFM-04 | Intentional | Code fences display code; Markdown formulas and table cells do not calculate |
 | GFM-05 | Intentional | Automatic link recognition has bounded candidates |
 | GFM-06 | Intentional | Email gaps are fixed; native autolink differences are intentional |
+| GFM-07 | Intentional | Currency-like dollar pairs are deliberately excluded from inline math parsing |
 <!-- compatibility:end -->
 
 ## Outside tables and pictures

@@ -10,13 +10,15 @@ See the [GitHub Markdown guide](formats/gfm.md). Compatibility target: cmark-gfm
 
 - **GFM-02 — HTML is sanitized after parsing** (Intentional). GFM raw-text tags (including script, style, title, and iframe) are escaped as readable text before browser parsing. All output is then sanitized. Active scripts, event handlers, forms, embedded documents, arbitrary styles, SVG foreign objects, and animation cannot survive as active elements, even where the original parser would preserve them. Static SVG and MathML use a restricted presentation allowlist.
 
-- **GFM-03 — Math uses Temml's supported TeX notation, not a complete TeX document engine** (Needs detailed audit). Math uses Temml's supported TeX notation, not a complete TeX document engine. Currency-like dollar pairs are deliberately excluded from math parsing.
+- **GFM-03 — GFM math covers Temml 0.14.0's TeX subset and lacks a recorded TeX command benchmark** (Known gap). Math renders through Temml 0.14.0 (trust: false) rather than a complete TeX document engine, so TeX commands outside Temml's supported subset display as inline math-error spans. Measuring GFM math coverage against a recorded TeX command list is tracked in FORMAT-1. Currency-dollar exclusion is tracked separately in GFM-07.
 
 - **GFM-04 — Code fences display code; Markdown formulas and table cells do not calculate** (Intentional). Code fences display code; Markdown formulas and table cells do not calculate. Task state is edited in source, rather than through an interactive checklist. Mermaid output is sanitized static SVG with strict security settings.
 
 - **GFM-05 — Automatic link recognition has bounded candidates** (Intentional). Automatic URL recognition scans at most 10,000 characters after a recognized prefix, preserving the existing linkify-it bound. The supplementary GFM email scanner emits only complete candidates of at most 10,000 characters. Remaining text stays visible and existing library matches keep their behavior. Use an explicit Markdown link for a longer address.
 
 - **GFM-06 — Email gaps are fixed; native autolink differences are intentional** (Intentional). Email-domain underscores and valid email prefixes before a plus sign now match the native reference. The separate audit has **53 matching fixtures and four intentional differences**: Sheets retains uppercase WWW links, numeric final email-domain characters, Unicode email hosts with IDNA normalization, and an existing raw HTML anchor instead of producing a nested email link. Canonical corpus conformance remains **672/672**; these native differences are retained policies, not unresolved email-recognition gaps.
+
+- **GFM-07 — Currency-like dollar pairs are deliberately excluded from inline math parsing** (Intentional). Currency-like dollar pairs are deliberately excluded from inline math parsing so ordinary prose with dollar amounts stays literal text rather than rendering as TeX math.
 
 ### Resolved compatibility gaps
 
