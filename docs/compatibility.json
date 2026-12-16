@@ -842,47 +842,74 @@
     {
       "id": "BEAN-01",
       "format": "beancount",
-      "title": "This is a project-owned core JavaScript engine, not Python Beancount or a full query environment",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Includes, Python plugins, push/pop directives and BQL queries are unsupported",
+      "kind": "gap",
+      "status": "open",
       "priority": "P2",
-      "milestone": "BEAN-2",
+      "milestone": "FILE-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Beancount 3.2.0 / beanquery 0.2.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "This is a project-owned core JavaScript engine, not Python Beancount or a full query environment. Includes, plugins, advanced options, combined costs, merge markers, lot cost/quantity interpolation, and multi-commodity interpolation across multiple missing amounts remain unsupported. Per-unit/total costs, date/label selectors, and six booking methods are supported; see BEAN-07/08.",
+      "expected": "Support user-selected include manifests under FILE-1 with cycle/size bounds, evaluate optional native plugin/BQL execution under NATIVE-1, and keep unsupported directives diagnosed at their source lines.",
+      "disclosure": "Sheets runs a project-owned core JavaScript Beancount engine rather than Python Beancount or a full BQL query environment. include, plugin, pushtag/poptag, pushmeta/popmeta, document, custom and query directives report explicit diagnostics. Multi-file includes are scoped to FILE-1, Python plugins to NATIVE-1, remaining cost/lot syntax to BEAN-09, multi-posting inference to BEAN-02 and remaining rounding options to BEAN-06. Per-unit/total costs, date/label selectors and six booking methods are resolved in BEAN-07/08.",
       "baselineDisclosure": "This is a project-owned core JavaScript engine, not Python Beancount or a full query environment. Includes, plugins, advanced options, advanced booking methods, lot selectors, total-cost syntax, and multi-commodity interpolation across multiple missing amounts are unsupported.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/unit/beancount.test.js"
+      },
+      "evidence": [
+        "src/formats/beancount/engine.js",
+        "tests/fixtures/beancount/reference.json",
+        "tests/unit/beancount.test.js"
+      ]
     },
     {
       "id": "BEAN-02",
       "format": "beancount",
       "title": "Transactions infer at most one missing posting amount",
-      "kind": "mixed",
-      "status": "audit",
+      "kind": "gap",
+      "status": "open",
       "priority": "P2",
-      "milestone": "BEAN-2",
-      "dependsOn": [],
-      "expected": "Verify each behavior against Beancount 3.2.0 / beanquery 0.2.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Transactions infer at most **one missing posting amount**. For cost transactions with a missing posting, one weight commodity must be known. Cost/price weights balance transactions, while displayed holdings retain native quantities and commodities. No consolidated valuation is implied.",
+      "milestone": "BEAN-2B",
+      "dependsOn": [
+        "BEAN-04"
+      ],
+      "expected": "Infer multiple missing postings where native Beancount 3.2.0 accepts them (such as separate commodity groups) while matching bean-check/bean-query fixtures for both accepted and rejected cases in BEAN-2B.",
+      "disclosure": "Transactions currently infer at most **one missing posting amount**, and cost transactions with a missing posting require one known weight commodity. Multi-posting inference across independent commodities remains open for BEAN-2B. Native cost/price weight balancing and unvalued holdings display are tracked separately in BEAN-11.",
       "baselineDisclosure": "Transactions infer at most **one missing posting amount**. Supported per-unit cost lots are reduced FIFO. Cost/price weights balance transactions, while displayed holdings retain their native quantities and commodities.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/beancount/booking-groups.bean"
+      },
+      "evidence": [
+        "src/formats/beancount/engine.js",
+        "tests/fixtures/beancount/reference.json",
+        "tests/fixtures/beancount/typical.bean",
+        "tests/fixtures/beancount/booking-groups.bean",
+        "tests/unit/beancount.test.js"
+      ]
     },
     {
       "id": "BEAN-03",
       "format": "beancount",
-      "title": "Price directives are retained but do not revalue reports",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Price directives are recorded but reports do not revalue holdings by price date",
+      "kind": "gap",
+      "status": "open",
       "priority": "P2",
-      "milestone": "BEAN-2",
-      "dependsOn": [],
-      "expected": "Verify each behavior against Beancount 3.2.0 / beanquery 0.2.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Price directives are retained but **do not revalue reports**. There is no consolidated reporting currency or automatic market-price valuation.",
+      "milestone": "BEAN-2B",
+      "dependsOn": [
+        "BEAN-04"
+      ],
+      "expected": "Implement price-date selection and an explicit valuation report verified against Beancount 3.2.0 / beanquery 0.2.0 in BEAN-2B without silently revaluing native-unit balances.",
+      "disclosure": "Price directives are parsed and retained, but reports **do not revalue holdings** into a consolidated reporting currency or perform automatic market-price valuation. Explicit price-date valuation reports are planned in BEAN-2B.",
       "baselineDisclosure": "Price directives are retained but **do not revalue reports**. There is no consolidated reporting currency or automatic market-price valuation.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/beancount/edge.bean"
+      },
+      "evidence": [
+        "src/formats/beancount/engine.js",
+        "src/formats/beancount/charts.js",
+        "tests/fixtures/beancount/edge.bean",
+        "tests/fixtures/beancount/reference.json",
+        "tests/unit/beancount.test.js",
+        "tests/unit/beancount-charts.test.js"
+      ]
     },
     {
       "id": "BEAN-04",
@@ -909,17 +936,28 @@
     {
       "id": "BEAN-05",
       "format": "beancount",
-      "title": "Balance assertions observe the start of their date, before that day's transactions",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Balance assertions observe start of day and pad acts at its next assertion",
+      "kind": "upstream",
+      "status": "retained",
       "priority": "P2",
-      "milestone": "BEAN-2",
+      "milestone": "BEAN-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against Beancount 3.2.0 / beanquery 0.2.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Balance assertions observe the start of their date, before that day's transactions. A pad acts at its next assertion. Reports can show partial balances alongside errors; they do not certify a ledger. Reports are predefined views, and a rendered export includes only the selected report.",
+      "expected": "Match Beancount 3.2.0 directive ordering: balance assertions check balances at the start of their date before same-day transactions, and pad entries synthesize a balancing entry for the next assertion.",
+      "disclosure": "Following upstream Beancount semantics, balance assertions observe the start of their date (before that day's transactions), and a pad directive acts at its next balance assertion. Verified against native Beancount 3.2.0 fixtures. Partial-report display and single-view export policies are tracked separately in BEAN-12.",
       "baselineDisclosure": "Balance assertions observe the start of their date, before that day's transactions. A pad acts at its next assertion. Reports can show partial balances alongside errors; they do not certify a ledger. Reports are predefined views, and a rendered export includes only the selected report.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "tests/fixtures/beancount/precision-pad.bean"
+      },
+      "evidence": [
+        "src/formats/beancount/engine.js",
+        "tests/fixtures/beancount/edge.bean",
+        "tests/fixtures/beancount/precision-pad.bean",
+        "tests/fixtures/beancount/unused-pad.bean",
+        "tests/fixtures/beancount/balance-tolerance.bean",
+        "tests/fixtures/beancount/balance-outside.bean",
+        "tests/fixtures/beancount/reference.json",
+        "tests/unit/beancount.test.js"
+      ]
     },
     {
       "id": "QT-01",
@@ -1878,6 +1916,54 @@
         "src/formats/calca/scoped.js",
         "tests/unit/calca-document.test.js",
         "tests/unit/calca-scopes.test.js"
+      ]
+    },
+    {
+      "id": "BEAN-11",
+      "format": "beancount",
+      "title": "Cost and price weights balance transactions while holdings retain native quantities and commodities",
+      "kind": "upstream",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "BEAN-1",
+      "dependsOn": [
+        "BEAN-04"
+      ],
+      "expected": "Balance transactions using cost or price weights while storing and reporting account inventories in their native commodities, matching Beancount 3.2.0 / beanquery 0.2.0.",
+      "disclosure": "Cost and price weights balance transactions during booking, while displayed account holdings retain their native quantities and commodities with no implied market-price conversion. Verified against native Beancount 3.2.0 fixtures.",
+      "baselineDisclosure": "Split from BEAN-02 to separate verified upstream holding semantics from multi-posting inference.",
+      "reproducer": {
+        "path": "tests/fixtures/beancount/edge.bean"
+      },
+      "evidence": [
+        "src/formats/beancount/engine.js",
+        "tests/fixtures/beancount/edge.bean",
+        "tests/fixtures/beancount/total-cost.bean",
+        "tests/fixtures/beancount/precision-lots.bean",
+        "tests/fixtures/beancount/reference.json",
+        "tests/unit/beancount.test.js"
+      ]
+    },
+    {
+      "id": "BEAN-12",
+      "format": "beancount",
+      "title": "Partial reports appear alongside diagnostics and exports include only the selected view",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "BEAN-1",
+      "dependsOn": [],
+      "expected": "Keep predefined report views readable alongside ledger errors without certifying a failing ledger, and export only the selected report tab in rendered outputs.",
+      "disclosure": "Reports can show partial balances alongside errors; always check diagnostics because displayed tables do not certify a ledger. Reports are predefined views (Trial Balance, Income Statement, Balance Sheet, Journal and Charts), and a rendered export includes only the selected report.",
+      "baselineDisclosure": "Split from BEAN-05 to separate deliberate UI and export policies from upstream balance/pad ordering semantics.",
+      "reproducer": {
+        "path": "tests/fixtures/beancount/error.bean"
+      },
+      "evidence": [
+        "src/formats/beancount/index.js",
+        "tests/fixtures/beancount/error.bean",
+        "tests/unit/beancount.test.js",
+        "tests/browser/beancount-booking.spec.js"
       ]
     }
   ]

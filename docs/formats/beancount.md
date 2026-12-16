@@ -215,14 +215,16 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 
 | ID | Status | Area |
 | --- | --- | --- |
-| BEAN-01 | Needs detailed audit | This is a project-owned core JavaScript engine, not Python Beancount or a full query environment |
-| BEAN-02 | Needs detailed audit | Transactions infer at most one missing posting amount |
-| BEAN-03 | Needs detailed audit | Price directives are retained but do not revalue reports |
+| BEAN-01 | Known gap | Includes, Python plugins, push/pop directives and BQL queries are unsupported |
+| BEAN-02 | Known gap | Transactions infer at most one missing posting amount |
+| BEAN-03 | Known gap | Price directives are recorded but reports do not revalue holdings by price date |
 | BEAN-04 | Resolved | Decimal arithmetic and precision tolerances |
-| BEAN-05 | Needs detailed audit | Balance assertions observe the start of their date, before that day's transactions |
+| BEAN-05 | Intentional | Balance assertions observe start of day and pad acts at its next assertion |
 | BEAN-06 | Known gap | Decimal resource bounds and remaining rounding options |
 | BEAN-07 | Resolved | Per-unit/total costs and date/label lot selectors |
 | BEAN-08 | Resolved | Explicit booking policies and ambiguous-reduction rejection |
 | BEAN-09 | Known gap | Remaining cost grammar, lot interpolation and booking bounds |
 | BEAN-10 | Resolved | A Charts report draws default ledger charts without chart syntax |
+| BEAN-11 | Intentional | Cost and price weights balance transactions while holdings retain native quantities and commodities |
+| BEAN-12 | Intentional | Partial reports appear alongside diagnostics and exports include only the selected view |
 <!-- compatibility:end -->
