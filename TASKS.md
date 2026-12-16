@@ -90,12 +90,14 @@ Take tasks in order. A delivered slice does not close its whole format.
   - [ ] RUN-1: run and session controls ^RUN-1 after:OFFLINE-1
   - [ ] UI-1: source-backed editing tools ^UI-1 after:RUN-1
   - [ ] OJS-1: a time-boxed Observable runtime experiment ^OJS-1 after:UI-1 #P3
-- [ ] NATIVE-1: a local companion for desktop-only upstream tools ^NATIVE-1 needs:decide who:curt #P3
+- [-] NATIVE-1: a local companion for desktop-only upstream tools ^NATIVE-1 needs:decide who:curt #P3
   Ledger: ORG-01 (Lisp), BEAN-01 (plugins), QT-01 (Pandoc), QT-03 (Julia), QT-04/05 (native packages). Size L, decision first.
   Done when: an installation, platform, licence and trust decision is made before any code.
+  Owner 2026-12-16 (asked in session): no companion; Sheets stays browser-only. Work: ^native-unsupported
 - [x] Upgrade DOMPurify past 3.4.18, which npm audit reports as high severity ^dompurify #P0 who:claude done:2026-12-16
   Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
   Upgraded DOMPurify 3.4.17 -> 3.5.1 (npm audit: 0 vulnerabilities), rebuilt vendor bundles including Mermaid, updated offline manifest; check, 464 unit tests, CSP and 672 GFM browser DOM tests pass.
+- [ ] List the desktop-only tools from NATIVE-1 as unsupported in the docs ^native-unsupported needs:docs
 
 ## Not queued
 
@@ -134,7 +136,9 @@ its deviation from AGENTS.md in the same commit.
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
 - [ ] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin
   §3.2.1, §7.9.2. src/exports/pages.js hard-codes https://pages.hashbin.page/.
-- [ ] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:decide who:curt
+- [ ] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js
   §3.2.1, §12.1.1. domain-migration.js hard-codes a fleet-wide origin map (curtcox.github.io/* to *.hashbin.page), and the same copy is kept in several apps. Retiring it waits for the end of the migration window.
-- [ ] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:decide who:curt
+  Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
+- [ ] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
+  Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
