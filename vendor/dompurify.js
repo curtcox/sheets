@@ -1,1 +1,1 @@
-export {default} from './dompurify@3.4.17/index.js';
+export {default} from './dompurify@3.5.1/index.js';

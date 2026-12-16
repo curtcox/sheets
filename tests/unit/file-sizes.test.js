@@ -22,7 +22,7 @@ test("file size rules separate generated, vendored and hand-written files", () =
     "package-lock.json": "lockfile",
     "vendor/mermaid@12.2.0/index.js": "vendored script",
     "vendor/numbat@1.24.0/numbat_wasm_bg.wasm": "vendored wasm",
-    "vendor/dompurify@3.4.17/LICENSE-MPL": "vendored file",
+    "vendor/dompurify@3.5.1/LICENSE-MPL": "vendored file",
     "tests/fixtures/gfm-spec.txt": "reference fixture",
     "examples/org/mortgage.org": "sheet document",
     "gallery/covers/org-hire.png": "raster image",
