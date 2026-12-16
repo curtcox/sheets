@@ -89,7 +89,7 @@ Take tasks in order. A delivered slice does not close its whole format.
 - [ ] NATIVE-1: a local companion for desktop-only upstream tools ^NATIVE-1 needs:decide who:curt #P3
   Ledger: ORG-01 (Lisp), BEAN-01 (plugins), QT-01 (Pandoc), QT-03 (Julia), QT-04/05 (native packages). Size L, decision first.
   Done when: an installation, platform, licence and trust decision is made before any code.
-- [ ] Upgrade DOMPurify past 3.4.18, which npm audit reports as high severity ^dompurify #P0
+- [/] Upgrade DOMPurify past 3.4.18, which npm audit reports as high severity ^dompurify #P0 who:claude
   Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
 
 ## Not queued
