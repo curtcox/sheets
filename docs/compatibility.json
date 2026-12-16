@@ -398,17 +398,24 @@
     {
       "id": "CF-01",
       "format": "calcfile",
-      "title": "This is a pinned v0.1 draft reference engine, not a compatibility promise for every application using the\u2026",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "CalcFile targets the pinned v0.1 draft engine; newer functions, units and locales require a pinned upgrade",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
-      "milestone": "CF-1",
+      "milestone": "FORMAT-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against CalcFile b11ecb44e4a5 (v0.1 draft); separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "This is a pinned **v0.1 draft** reference engine, not a compatibility promise for every application using the same file extension. Functions, units, and locale behavior are limited to that draft.",
+      "expected": "Keep all 37 pinned v0.1 draft conformance cases passing, and expand CalcFile functions, units or locale behavior in FORMAT-1 only against a named, license-retained newer upstream commit.",
+      "disclosure": "Sheets embeds the pinned CalcFile **v0.1 draft** reference engine (commit b11ecb44e4a5), not a compatibility promise for every application using the .calc extension. Functions, units, and locale behavior are limited to that draft until upgraded against a named newer upstream commit in FORMAT-1.",
       "baselineDisclosure": "This is a pinned **v0.1 draft** reference engine, not a compatibility promise for every application using the same file extension. Functions, units, and locale behavior are limited to that draft.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "examples/calcfile/typical.calc"
+      },
+      "evidence": [
+        "src/formats/calcfile/index.js",
+        "vendor/calcfile/core.mjs",
+        "tests/unit/formats.test.js",
+        "tests/unit/calcfile-rates.test.js"
+      ]
     },
     {
       "id": "CF-02",
@@ -438,31 +445,44 @@
       "id": "CF-03",
       "format": "calcfile",
       "title": "Auto detection deliberately does not select CalcFile from ambiguous prose",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
       "milestone": "CF-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against CalcFile b11ecb44e4a5 (v0.1 draft); separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Auto detection deliberately does not select CalcFile from ambiguous prose. Choose it explicitly. Raw HashBin text lacks a filename and uses Auto unless the format is overridden or stored in a Sheets envelope.",
+      "expected": "Keep CalcFile auto-detection confidence below the Markdown default so plain prose is not misclassified; select CalcFile via .calc extension, explicit format override, or a Sheets envelope.",
+      "disclosure": "Auto detection deliberately keeps CalcFile below the Markdown threshold so ambiguous prose is not misclassified; choose CalcFile explicitly or open a .calc file. Raw HashBin text lacks a filename and uses Auto unless the format is overridden or stored in a Sheets envelope.",
       "baselineDisclosure": "Auto detection deliberately does not select CalcFile from ambiguous prose. Choose it explicitly. Raw HashBin text lacks a filename and uses Auto unless the format is overridden or stored in a Sheets envelope.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/registry.js"
+      },
+      "evidence": [
+        "src/formats/registry.js",
+        "tests/unit/formats.test.js",
+        "tests/unit/hashbin.test.js"
+      ]
     },
     {
       "id": "CF-04",
       "format": "calcfile",
-      "title": "Output is a line calculator with headers and text, not a Markdown renderer or an interactive spreadsheet",
-      "kind": "mixed",
-      "status": "audit",
-      "priority": "P1",
+      "title": "CalcFile is a line calculator with headers and text, not Markdown or a spreadsheet grid",
+      "kind": "upstream",
+      "status": "retained",
+      "priority": "P2",
       "milestone": "CF-1",
       "dependsOn": [],
-      "expected": "Verify each behavior against CalcFile b11ecb44e4a5 (v0.1 draft); separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Output is a line calculator with headers and text, not a Markdown renderer or an interactive spreadsheet. Incomplete input can remain incomplete while typing; aggregates reject incompatible types.",
+      "expected": "Preserve CalcFile v0.1 draft line-calculator semantics across all 37 upstream conformance cases, including incomplete typing status and aggregate type-mismatch diagnostics.",
+      "disclosure": "Following the upstream CalcFile v0.1 draft, output is a line calculator with headers and text rather than a Markdown renderer or an interactive spreadsheet. Incomplete lines remain marked incomplete while typing, and aggregates reject incompatible types with diagnostics.",
       "baselineDisclosure": "Output is a line calculator with headers and text, not a Markdown renderer or an interactive spreadsheet. Incomplete input can remain incomplete while typing; aggregates reject incompatible types.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "examples/calcfile/error.calc"
+      },
+      "evidence": [
+        "src/formats/calcfile/index.js",
+        "vendor/calcfile/core.mjs",
+        "tests/unit/formats.test.js",
+        "scripts/conformance.mjs"
+      ]
     },
     {
       "id": "ORG-01",

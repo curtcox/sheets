@@ -114,9 +114,9 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 
 | ID | Status | Area |
 | --- | --- | --- |
-| CF-01 | Needs detailed audit | This is a pinned v0.1 draft reference engine, not a compatibility promise for every application using the… |
+| CF-01 | Known gap | CalcFile targets the pinned v0.1 draft engine; newer functions, units and locales require a pinned upgrade |
 | CF-02 | Resolved | ECB decimal rate environment supplied to CalcFile |
-| CF-03 | Needs detailed audit | Auto detection deliberately does not select CalcFile from ambiguous prose |
-| CF-04 | Needs detailed audit | Output is a line calculator with headers and text, not a Markdown renderer or an interactive spreadsheet |
+| CF-03 | Intentional | Auto detection deliberately does not select CalcFile from ambiguous prose |
+| CF-04 | Intentional | CalcFile is a line calculator with headers and text, not Markdown or a spreadsheet grid |
 | CF-05 | Intentional | ECB base pairs, cache availability and changing external data |
 <!-- compatibility:end -->
