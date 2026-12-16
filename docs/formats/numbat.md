@@ -100,8 +100,11 @@ These entries share the [central limitations ledger](../limitations.md). “Need
 | ID | Status | Area |
 | --- | --- | --- |
 | NUM-01 | Resolved | Statement boundaries and source diagnostics use the pinned upstream parser |
-| NUM-02 | Needs detailed audit | Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided |
+| NUM-02 | Known gap | Numbat WASM commands (info, list, help), plot viewer and persistent REPL are not exposed |
 | NUM-03 | Intentional | A fresh worker starts for every render, with a 20-second deadline |
-| NUM-04 | Needs detailed audit | Some short names are predefined units and cannot be redefined |
+| NUM-04 | Known gap | ECB currency rate loading only triggers for five currency codes instead of all supported Numbat currencies |
 | NUM-05 | Intentional | Lexical errors stop partial evaluation; formatted engine reports use input-local lines |
+| NUM-06 | Intentional | Numbat preview displays source/result rows rather than Markdown prose |
+| NUM-07 | Intentional | Predefined unit names cannot be redefined in Numbat |
+| NUM-08 | Intentional | Currency conversions use the CORS-readable ECB API with disclosed cache and stale-rate limits |
 <!-- compatibility:end -->

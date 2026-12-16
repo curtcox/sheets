@@ -52,13 +52,19 @@ See the [AsciiMath guide](formats/asciimath.md). Compatibility target: asciimath
 
 See the [Numbat guide](formats/numbat.md). Compatibility target: Numbat 1.24.0.
 
-- **NUM-02 — Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided** (Needs detailed audit). Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided. The interface displays source/result rows, not Markdown prose.
+- **NUM-02 — Numbat WASM commands (info, list, help), plot viewer and persistent REPL are not exposed** (Known gap). The adapter calls Numbat's interpret() per statement and does not yet route Numbat WASM commands (such as info, list and help via try_run_command) or render a plot viewer. A persistent interactive REPL is scoped separately to RUN-1 and UI-1. The source/result row display policy is tracked in NUM-06.
 
 - **NUM-03 — A fresh worker starts for every render, with a 20-second deadline** (Intentional). A fresh worker starts for every render, with a **20-second deadline**. Editing or cancellation terminates it; definitions do not persist between renders.
 
-- **NUM-04 — Some short names are predefined units and cannot be redefined** (Needs detailed audit). Some short names are predefined units and cannot be redefined. Currency rates depend on the ECB request/cache; missing or stale rates are disclosed rather than replaced with an invented value. Browser requests now use the official ECB data API; the shared service builds the daily XML required by Numbat, excluding discontinued older series. The original daily XML download blocks cross-origin reads.
+- **NUM-04 — ECB currency rate loading only triggers for five currency codes instead of all supported Numbat currencies** (Known gap). The Numbat adapter currently fetches ECB exchange rates only when source text matches a narrow regex (USD, EUR, GBP, JPY, CHF, currencies, or $, €, £, ¥). Other ECB currencies and full currency unit names supported by Numbat 1.24.0 (such as 100 CAD -> AUD or 100 dollar -> euro) do not trigger rate loading and fail unless a matched symbol also appears. Predefined unit names are tracked in NUM-07 and ECB network/cache behavior in NUM-08.
 
 - **NUM-05 — Lexical errors stop partial evaluation; formatted engine reports use input-local lines** (Intentional). If the upstream tokenizer cannot read the document (for example, an unterminated string or unexpected character), Sheets evaluates it as one complete input and reports the lexical error without partial results. Valid-looking text inside a broken string is never guessed to be code. With readable tokens, later statements can run after parse/type/runtime errors. Formatted engine reports retain row-local line numbers; editor annotations use original document positions. Imported-module labels stay in the engine report and are not assigned false editor locations.
+
+- **NUM-06 — Numbat preview displays source/result rows rather than Markdown prose** (Intentional). The Numbat preview displays source/result rows matching Numbat's own script model rather than rendering comments as Markdown prose.
+
+- **NUM-07 — Predefined unit names cannot be redefined in Numbat** (Intentional). Short names such as g, m and s are predefined physical units in Numbat 1.24.0 and cannot be redefined as variables. Sheets reports the upstream diagnostic at the source line while leaving module labels unmapped.
+
+- **NUM-08 — Currency conversions use the CORS-readable ECB API with disclosed cache and stale-rate limits** (Intentional). Currency rates depend on the official ECB data API and local 24-hour cache; the shared service builds the daily XML required by Numbat while excluding discontinued older series because the legacy daily XML blocks cross-origin browser reads. Missing or stale cached rates are disclosed rather than replaced with invented values.
 
 ### Resolved compatibility gaps
 

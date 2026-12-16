@@ -320,17 +320,23 @@
     {
       "id": "NUM-02",
       "format": "numbat",
-      "title": "Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "Numbat WASM commands (info, list, help), plot viewer and persistent REPL are not exposed",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
       "milestone": "NUM-2",
       "dependsOn": [],
-      "expected": "Verify each behavior against Numbat 1.24.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided. The interface displays source/result rows, not Markdown prose.",
+      "expected": "Audit Numbat 1.24.0 WASM commands (try_run_command/print_info/help) and plot output in NUM-2 and expose supported read-only output while preserving worker, sanitizer and cancellation boundaries; keep persistent REPL in RUN-1/UI-1.",
+      "disclosure": "The adapter calls Numbat's interpret() per statement and does not yet route Numbat WASM commands (such as info, list and help via try_run_command) or render a plot viewer. A persistent interactive REPL is scoped separately to RUN-1 and UI-1. The source/result row display policy is tracked in NUM-06.",
       "baselineDisclosure": "Terminal commands, a persistent interactive REPL, and a Sheets plot viewer are not provided. The interface displays source/result rows, not Markdown prose.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/numbat/engine.js"
+      },
+      "evidence": [
+        "src/formats/numbat/engine.js",
+        "vendor/numbat@1.24.0/numbat_wasm.js",
+        "tests/unit/numbat.test.js"
+      ]
     },
     {
       "id": "NUM-03",
@@ -350,17 +356,24 @@
     {
       "id": "NUM-04",
       "format": "numbat",
-      "title": "Some short names are predefined units and cannot be redefined",
-      "kind": "mixed",
-      "status": "audit",
+      "title": "ECB currency rate loading only triggers for five currency codes instead of all supported Numbat currencies",
+      "kind": "gap",
+      "status": "open",
       "priority": "P1",
       "milestone": "NUM-2",
       "dependsOn": [],
-      "expected": "Verify each behavior against Numbat 1.24.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "Some short names are predefined units and cannot be redefined. Currency rates depend on the ECB request/cache; missing or stale rates are disclosed rather than replaced with an invented value. Browser requests now use the official ECB data API; the shared service builds the daily XML required by Numbat, excluding discontinued older series. The original daily XML download blocks cross-origin reads.",
+      "expected": "Detect or demand-load ECB exchange rates for all Numbat 1.24.0 ECB currencies and currency unit names (such as CAD, AUD, dollar, euro) in NUM-2 rather than matching only USD/EUR/GBP/JPY/CHF.",
+      "disclosure": "The Numbat adapter currently fetches ECB exchange rates only when source text matches a narrow regex (USD, EUR, GBP, JPY, CHF, currencies, or $, €, £, ¥). Other ECB currencies and full currency unit names supported by Numbat 1.24.0 (such as 100 CAD -> AUD or 100 dollar -> euro) do not trigger rate loading and fail unless a matched symbol also appears. Predefined unit names are tracked in NUM-07 and ECB network/cache behavior in NUM-08.",
       "baselineDisclosure": "Some short names are predefined units and cannot be redefined. Currency rates depend on the ECB request/cache; missing or stale rates are disclosed rather than replaced with an invented value.",
-      "reproducer": null,
-      "evidence": []
+      "reproducer": {
+        "path": "src/formats/numbat/index.js"
+      },
+      "evidence": [
+        "src/formats/numbat/index.js",
+        "src/exchange-rates.js",
+        "tests/fixtures/exchange-rates/ecb-2026-10-16.xml",
+        "tests/unit/exchange-rates.test.js"
+      ]
     },
     {
       "id": "NUM-05",
@@ -1964,6 +1977,69 @@
         "tests/fixtures/beancount/error.bean",
         "tests/unit/beancount.test.js",
         "tests/browser/beancount-booking.spec.js"
+      ]
+    },
+    {
+      "id": "NUM-06",
+      "format": "numbat",
+      "title": "Numbat preview displays source/result rows rather than Markdown prose",
+      "kind": "policy",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "NUM-1",
+      "dependsOn": [],
+      "expected": "Render Numbat documents as structured source/result rows preserving Numbat HTML formatting through the sanitizer.",
+      "disclosure": "The Numbat preview displays source/result rows matching Numbat's own script model rather than rendering comments as Markdown prose.",
+      "baselineDisclosure": "Split from NUM-02 to separate deliberate source/result presentation from missing command and plot support.",
+      "reproducer": {
+        "path": "tests/fixtures/numbat/statements.json"
+      },
+      "evidence": [
+        "src/formats/numbat/engine.js",
+        "tests/unit/numbat.test.js",
+        "tests/browser/numbat.spec.js"
+      ]
+    },
+    {
+      "id": "NUM-07",
+      "format": "numbat",
+      "title": "Predefined unit names cannot be redefined in Numbat",
+      "kind": "upstream",
+      "status": "retained",
+      "priority": "P1",
+      "milestone": "NUM-1",
+      "dependsOn": [],
+      "expected": "Preserve Numbat 1.24.0's upstream unit namespace and report redefinition errors (such as let g = 2) at their source locations.",
+      "disclosure": "Short names such as g, m and s are predefined physical units in Numbat 1.24.0 and cannot be redefined as variables. Sheets reports the upstream diagnostic at the source line while leaving module labels unmapped.",
+      "baselineDisclosure": "Split from NUM-04 to separate upstream Numbat unit semantics from adapter rate-loading gaps.",
+      "reproducer": {
+        "path": "tests/unit/numbat.test.js"
+      },
+      "evidence": [
+        "tests/unit/numbat.test.js",
+        "src/formats/numbat/engine.js"
+      ]
+    },
+    {
+      "id": "NUM-08",
+      "format": "numbat",
+      "title": "Currency conversions use the CORS-readable ECB API with disclosed cache and stale-rate limits",
+      "kind": "environment",
+      "status": "retained",
+      "priority": "P2",
+      "milestone": "NUM-1",
+      "dependsOn": [],
+      "expected": "Fetch validated rates from the official ECB data API, synthesize the daily XML excluding discontinued series, and disclose missing or stale cached rates instead of inventing values.",
+      "disclosure": "Currency rates depend on the official ECB data API and local 24-hour cache; the shared service builds the daily XML required by Numbat while excluding discontinued older series because the legacy daily XML blocks cross-origin browser reads. Missing or stale cached rates are disclosed rather than replaced with invented values.",
+      "baselineDisclosure": "Split from NUM-04 to separate browser CORS and cache behavior from adapter currency-detection gaps.",
+      "reproducer": {
+        "path": "tests/fixtures/exchange-rates/ecb-2026-10-16.xml"
+      },
+      "evidence": [
+        "src/exchange-rates.js",
+        "tests/fixtures/exchange-rates/ecb-2026-10-16.xml",
+        "tests/fixtures/exchange-rates/ecb-api-2026-10-16.csv",
+        "tests/unit/exchange-rates.test.js"
       ]
     }
   ]
