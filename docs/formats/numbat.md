@@ -100,8 +100,13 @@ distance / speed -> h
 Every type and dimension check runs through the pinned Numbat 1.24.0
 interpreter; non-literal right-hand sides, type mismatches and incompatible
 units report line diagnostics. Because `#` starts an ordinary Numbat comment,
-annotated files run identically in the Numbat CLI. This is a Sheets extension,
-not native Numbat syntax.
+annotated files run identically in the Numbat CLI.
+
+Add `#: watch <var> ...` and `#: scenario <name> <var>=<value> ...` lines (up to
+8 scenarios) to compare watched outputs side by side and apply a scenario to the
+source in one undo step; unit values in scenarios convert through the pinned
+interpreter just like slider bounds. This is a Sheets extension, not native
+Numbat syntax.
 
 Currency documents request cached ECB XML and pass it to `set_exchange_rates`.
 The shared service obtains decimal data from the browser-accessible official ECB

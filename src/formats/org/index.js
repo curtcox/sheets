@@ -8,6 +8,8 @@ import { renderFileConstants } from "./constants-html.js";
 import { loadOrgInputs } from "./inputs.js";
 import { renderSharedInputs } from "./inputs-html.js";
 import { controlHTML } from "../../controls.js";
+import { applyAssignments, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
+import { resolveOrgWatchValues } from "./what-if.js";
 import { orgCharts } from "./plot.js";
 // `context.control(line)` renders a SHEETS_CONTROL keyword at its slice-relative line.
 function nodeHTML(node, context = {}) {
@@ -208,17 +210,69 @@ export function renderOrg(src, options = {}) {
     parts.push('<aside class="notice" aria-label="Formula hints"><strong>Formula hints</strong><ul>' +
       result.formulaHints.map(({ line, message }) => `<li>Line ${line}: ${escapeHTML(message)}</li>`).join("") +
       "</ul></aside>");
+  const watches = result.watches || [],
+    scenarios = result.scenarios || [];
+  let comparison = null;
+  if (watches.length || scenarios.length) {
+    const deadline = Date.now() + WHATIF_LIMITS.deadlineMs;
+    const columns = [];
+    if (watches.length) {
+      columns.push({
+        name: "Current",
+        current: true,
+        values: resolveOrgWatchValues(result, watches),
+        diagnostics: result.diagnostics,
+      });
+      for (const scenario of scenarios) {
+        options.signal?.throwIfAborted();
+        if (Date.now() > deadline) throw new Error("What-if evaluation exceeded its time limit.");
+        const applied = applyAssignments(rawSrc, controls, scenario.assignments),
+          evaluated = recalculateOrg(orgParserSource(applied.src), options);
+        columns.push({
+          name: scenario.name,
+          current: false,
+          values: resolveOrgWatchValues(evaluated, watches),
+          diagnostics: evaluated.diagnostics,
+        });
+      }
+    }
+    comparison = { watches, columns };
+    parts.push(whatIfHTML({ watches, scenarios, columns }));
+  }
   return {
     html:
       parts.join("") +
       '<button data-action="copy-org">Copy recalculated source</button>',
     diagnostics: [...result.diagnostics, ...plots.diagnostics],
     controls,
+    watches,
+    scenarios,
+    comparison,
     workbook: result.workbook,
     recalculatedSource: result.source,
     inputsReady: !result.sharedInputs.some((input) => input.error),
   };
 }
+export const orgWhatIf = {
+  async evaluate(src, assignments = [], watches = [], options = {}) {
+    options.signal?.throwIfAborted();
+    const inputs = options.inputs ?? (await loadOrgInputs(src, options));
+    options.signal?.throwIfAborted();
+    const runOptions = { ...options, inputs },
+      base = renderOrg(src, runOptions),
+      applied = assignments.length
+        ? applyAssignments(src, base.controls, assignments)
+        : { src };
+    options.signal?.throwIfAborted();
+    const evaluated = recalculateOrg(orgParserSource(applied.src), runOptions);
+    const activeWatches = watches.length ? watches : evaluated.watches;
+    return {
+      values: resolveOrgWatchValues(evaluated, activeWatches),
+      diagnostics: evaluated.diagnostics,
+      src: applied.src,
+    };
+  },
+};
 export async function renderOrgWithInputs(src, options = {}) {
   const inputs = await loadOrgInputs(src, options);
   options.signal?.throwIfAborted();
@@ -227,4 +281,4 @@ export async function renderOrgWithInputs(src, options = {}) {
     inputPayloads: new Map([...inputs.values()].filter((input) => !input.error).map((input) => [input.cid, input.bytes])),
   };
 }
-export default plugin("org", renderOrgWithInputs);
+export default plugin("org", renderOrgWithInputs, async () => {}, { whatIf: orgWhatIf });

@@ -94,6 +94,7 @@ export const sanitize = (html) =>
       "data-line",
       "data-report",
       "data-action",
+      "data-scenario",
       "data-cell",
       "data-mermaid",
     ],

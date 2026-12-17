@@ -11,6 +11,7 @@ import { ORG_EMACS, validateProfile } from "../../compatibility-profiles.js";
 import { formulaPrecedenceHints } from "./precedence-hints.js";
 import { validateInputEntries } from "./inputs.js";
 import { orgControls } from "./controls.js";
+import { orgWatches, orgScenarios } from "./what-if.js";
 import { resolveDisplayFormats } from "./display-format.js";
 import { alignOrgTable } from "./table-align.js";
 import { evaluateDraw, isLispFormula, lispModes, parseDraw, LispError } from "./draw.js";
@@ -359,6 +360,8 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
     if (rules) table.displayFormat = rules;
   }
   const controls = orgControls(document.controlKeywords, document, lines, diagnostics, tableInfos);
+  const watches = orgWatches(document.watchKeywords, document, tableInfos, lines, diagnostics);
+  const scenarios = orgScenarios(document.scenarioKeywords, controls, tableInfos, lines, diagnostics);
   const output = lines.slice();
   for (const { start, end, table } of tables.slice().reverse())
     output.splice(start, end - start, ...tableSource(table));
@@ -368,6 +371,8 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
     sharedInputs,
     fileConstants: document.constantEntries,
     controls,
+    watches,
+    scenarios,
     workbook: { tables: tables.map(({ start, table }, index) => ({ ...table, name: [...document.namedTables].find(([, value]) => value === start)?.[0] || `Table ${index + 1}`, line: start + 1 })), diagnostics },
     showConstants: document.showConstants,
   };

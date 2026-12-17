@@ -1,11 +1,9 @@
 # What-if controls and tools (CTRL-1 → WHATIF-3)
 
-Status: **in progress**. CTRL-1 (Org constant controls), ORG-DATE-1 (Org timestamp
-arithmetic and duration modes), CTRL-1D (Org constant `date` controls), CTRL-2
-(Org table-field controls, input styling and `org-table-align` realignment) and
-CTRL-3 (Numbat `#:` controls, unit-aware sliders and warm WASM worker) are
-implemented; WHATIF-1–3 are proposed. See the Org and Numbat guides' *Preview
-controls* sections.
+Status: **in progress**. CTRL-1–3, ORG-DATE-1 and WHATIF-1 (watches, named
+scenarios with one-undo apply and side-by-side comparison, plus `whatIf.evaluate`
+for Org and Numbat) are implemented; WHATIF-2–3 are proposed. See the Org and
+Numbat guides' *Preview controls* sections.
 
 Interactive checkboxes, sliders, date pickers and text fields let a reader change
 a model's inputs in the preview and see every dependent result recalculate. On

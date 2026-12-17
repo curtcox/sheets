@@ -29,6 +29,8 @@ export function orgDocument(src, diagnostics) {
     formatKeywords = [],
     inputKeywords = [],
     controlKeywords = [],
+    watchKeywords = [],
+    scenarioKeywords = [],
     names = [],
     headings = [],
     stack = [orga.parse(src)];
@@ -62,6 +64,10 @@ export function orgDocument(src, diagnostics) {
       inputKeywords.push(node);
     if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_CONTROL")
       controlKeywords.push(node);
+    if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_WATCH")
+      watchKeywords.push(node);
+    if (node.type === "keyword" && node.key?.toUpperCase() === "SHEETS_SCENARIO")
+      scenarioKeywords.push(node);
     if (node.type === "keyword" && /^(?:NAME|TBLNAME)$/i.test(node.key))
       names.push(node);
     if (node.type === "headline") headings.push(node.position.start.line - 1);
@@ -129,6 +135,8 @@ export function orgDocument(src, diagnostics) {
     formatKeywords,
     inputs: inputDeclarations(inputKeywords),
     controlKeywords,
+    watchKeywords,
+    scenarioKeywords,
   };
 }
 export function tableBindings(

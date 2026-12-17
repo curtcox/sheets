@@ -53,7 +53,7 @@ export function confidence(id, src) {
     case "calcfile":
       return 0.05;
     case "org":
-      return /^\s*#\+(?:TBLFM|TITLE|CONSTANTS|SHEETS_CONSTANTS|SHEETS_HINTS|SHEETS_FORMAT|SHEETS_INPUT|SHEETS_CONTROL|PLOT|SHEETS_PLOT):|^\s*\|[-+]+\|/im.test(src) ? 0.95 : 0;
+      return /^\s*#\+(?:TBLFM|TITLE|CONSTANTS|SHEETS_CONSTANTS|SHEETS_HINTS|SHEETS_FORMAT|SHEETS_INPUT|SHEETS_CONTROL|SHEETS_WATCH|SHEETS_SCENARIO|SHEETS_SWEEP|PLOT|SHEETS_PLOT):|^\s*\|[-+]+\|/im.test(src) ? 0.95 : 0;
     case "calca":
       return /^.+=>.*$/m.test(src) ? 0.9 : 0;
     case "hurmet":
@@ -103,10 +103,11 @@ export async function loadFormat(id) {
     );
   return loads.get(id);
 }
-export function plugin(id, render, load = async () => {}) {
+export function plugin(id, render, load = async () => {}, extras = {}) {
   const meta = catalog.find((f) => f.id === id);
   return {
     ...meta,
+    ...extras,
     aceMode: `ace/mode/${meta.aceMode}`,
     detect: (src) => confidence(id, src),
     load,

@@ -1,0 +1,16 @@
+#+TITLE: What-if scenarios are inert in Emacs
+#+CONSTANTS: price=25 annual=1 users=120
+#+SHEETS_CONTROL: price slider 5..100 step 5 label "Monthly price ($)"
+#+SHEETS_CONTROL: annual checkbox label "Bill annually"
+#+SHEETS_CONTROL: users text label "Users"
+
+#+NAME: summary
+| ! | Metric  | Amount |
+|---+---------+--------|
+| _ |         | rev    |
+| # | Revenue |      0 |
+| # | Reserve |      0 |
+#+TBLFM: @3$3=$price*$users*if($annual>0,12,1)::@4$3=@3$3*0.1;%.2f
+#+SHEETS_WATCH: revenue=$rev reserve=@>$3
+#+SHEETS_SCENARIO: Low price=10 users=500 annual=0
+#+SHEETS_SCENARIO: High price=40 users=200 annual=1

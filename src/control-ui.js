@@ -1,6 +1,7 @@
 import { applyControlEdit, controlReplacement, controlText, shiftControls } from "./controls.js";
+import { applyAssignments } from "./what-if.js";
 
-/** Wire preview control events back to the source editor, keeping gestures as one undo step. */
+/** Wire preview control and scenario events back to the source editor, keeping gestures as one undo step. */
 export function setupControls({
   preview,
   getEditor,
@@ -10,6 +11,7 @@ export function setupControls({
   persist,
 }) {
   let current = [],
+    scenarios = [],
     gesture = null,
     editing = false;
 
@@ -103,9 +105,49 @@ export function setupControls({
     }
   });
 
+  function applyScenario(name) {
+    const scenario = scenarios.find((item) => item.name === name);
+    if (!scenario) return;
+    let applied;
+    try {
+      applied = applyAssignments(getSource(), current, scenario.assignments);
+    } catch {
+      return;
+    }
+    if (applied.src === getSource()) return;
+    gesture = null;
+    editing = true;
+    try {
+      const editor = getEditor();
+      if (editor) {
+        const { Range } = ace.require("ace/range"),
+          session = editor.session,
+          doc = session.getDocument(),
+          lastRow = doc.getLength() - 1,
+          lastCol = doc.getLine(lastRow).length;
+        session.markUndoGroup();
+        session.replace(new Range(0, 0, lastRow, lastCol), applied.src);
+        session.markUndoGroup();
+      } else {
+        getFallback().value = applied.src;
+        onFallbackChange();
+      }
+    } finally {
+      editing = false;
+    }
+    current = applied.controls;
+    persist();
+  }
+
+  preview.addEventListener("click", (event) => {
+    const button = event.target.closest?.('button[data-action="apply-scenario"]');
+    if (button) applyScenario(button.dataset.scenario);
+  });
+
   return {
-    set(controls) {
+    set(controls, nextScenarios) {
       current = controls || [];
+      scenarios = nextScenarios || [];
     },
     isEditing: () => editing,
     isGesturing: () => Boolean(gesture),

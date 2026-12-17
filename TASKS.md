@@ -54,7 +54,8 @@ Take tasks in order. A delivered slice does not close its whole format.
     Implemented Org table-field controls (@r$c, @r$name, $field, @r$c..@r$c text ranges), inline input cell styling, formula/special-row/shared-input diagnostics, and Emacs org-table-align realignment on write; updated ORG-04 disclosure; 35 Emacs fixtures, check, unit, conformance and 8/8 Chromium/WebKit browser tests pass.
   - [x] CTRL-3 ^CTRL-3 after:CTRL-2 who:claude done:2026-12-16
     Implemented Numbat #: controls (slider with unit conversion via value_of(bound -> unit_of(x)), checkbox, date, string/numeric text) validated by pinned Numbat 1.24.0 WASM and warm reusable worker (runWarmWorker) preserving fresh contexts and abort termination; measured 6-step drag latency 723 ms Chromium / 938 ms WebKit (10/10 browser tests, 48/48 unit tests, check and conformance pass).
-  - [/] WHATIF-1 ^WHATIF-1 after:CTRL-3 who:claude
+  - [x] WHATIF-1 ^WHATIF-1 after:CTRL-3 who:claude done:2026-12-16
+    Implemented shared src/what-if.js, whatIf.evaluate on Org and Numbat plugins, #+SHEETS_WATCH:/#+SHEETS_SCENARIO: and #: watch/#: scenario with side-by-side comparison tables, one-undo-step scenario apply, static HTML export, limits and AbortSignal cancellation; 36 Emacs fixtures, check, all unit tests, conformance and 4/4 Chromium/WebKit browser tests pass.
   - [ ] WHATIF-2 ^WHATIF-2 after:WHATIF-1
   - [ ] WHATIF-3 ^WHATIF-3 after:WHATIF-2
 - [ ] CALCA-3A: multiline definitions, named arguments and local bindings ^CALCA-3A #P1

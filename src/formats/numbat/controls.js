@@ -13,7 +13,7 @@ const quantityLiteral =
 const datetimeLiteral = /^datetime\(\s*"([^"\\]*)"\s*\)$/;
 const stringLiteral = /^"((?:[^"\\]|\\["\\])*)"$/;
 
-function scanLineComment(line, inString) {
+export function scanLineComment(line, inString) {
   let comment = -1;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
@@ -43,7 +43,7 @@ function stripHtml(html) {
     .trim();
 }
 
-function probe(context, expression) {
+export function probe(context, expression) {
   const result = context.interpret(expression);
   try {
     return { isError: result.is_error, text: stripHtml(result.output) };
@@ -52,7 +52,7 @@ function probe(context, expression) {
   }
 }
 
-function parsePlainNumber(text) {
+export function parsePlainNumber(text) {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   for (let i = lines.length - 1; i >= 0; i--) {
     const m = /^=\s*([+-]?(?:\d+(?:_\d+)*(?:\.\d*(?:_\d+)*)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+)?)$/.exec(
@@ -63,7 +63,7 @@ function parsePlainNumber(text) {
   return null;
 }
 
-function decimalText(numText) {
+export function decimalText(numText) {
   if (!/[eE]/.test(numText)) return numText;
   const n = Number(numText);
   if (!Number.isFinite(n)) throw new Error(`Bound ${numText} is not a finite number.`);
@@ -135,7 +135,7 @@ function parseQuantityLiteral(rhs) {
   return { numText: numText.replaceAll("_", ""), rawNum: numText, suffix: tail };
 }
 
-function firstDiagnosticLine(text) {
+export function firstDiagnosticLine(text) {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.find((l) => /^error:/i.test(l)) || lines[0] || "Interpreter validation failed.";
 }
@@ -160,6 +160,7 @@ export function numbatControls(src, context, diagnostics) {
     if (hash < 0 || line[hash + 1] !== ":") continue;
     const codePart = line.slice(0, hash),
       directiveText = line.slice(hash + 2);
+    if (/^\s*(?:watch|scenario|sweep)(?:\s|$)/i.test(directiveText)) continue;
     try {
       if (controls.length >= CONTROL_LIMITS.controls)
         throw new Error(`A document can declare at most ${CONTROL_LIMITS.controls} controls.`);

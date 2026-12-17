@@ -4,11 +4,48 @@ import {
 } from "../../../vendor/numbat@1.24.0/numbat_wasm.js";
 import { resultRows } from "../../util.js";
 import { controlHTML } from "../../controls.js";
+import { applyAssignments, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
 import { statements } from "./statements.js";
 import { numbatControls } from "./controls.js";
+import { numbatWhatIfDeclarations, resolveNumbatWatchValues } from "./what-if.js";
+
+// Run statements into a fresh context and return watch values without HTML.
+export function evaluateNumbatWhatIf(src, assignments = [], watches = [], { xml, controls: baseControls } = {}) {
+  let targetSrc = src;
+  if (assignments.length) {
+    const controls = baseControls || evaluateNumbat(src, { xml, skipScenarios: true }).controls;
+    targetSrc = applyAssignments(src, controls, assignments).src;
+  }
+  const context = Numbat.new(true, true, FormatType.Html),
+    diagnostics = [];
+  let values = {};
+  try {
+    if (xml) context.set_exchange_rates(xml);
+    for (const { line, source } of statements(targetSrc)) {
+      if (source.split("\n").every((part) => /^\s*(?:#.*)?$/.test(part))) continue;
+      const result = context.interpret(source);
+      try {
+        if (result.is_error)
+          diagnostics.push({
+            line,
+            message: result.output.replace(/<[^>]*>/g, "").replace(/&[^;]+;/g, " ").trim(),
+          });
+      } finally {
+        result.free();
+      }
+    }
+    const activeWatches = watches.length
+      ? watches
+      : numbatWhatIfDeclarations(targetSrc, [], context, []).watches;
+    values = resolveNumbatWatchValues(context, activeWatches);
+  } finally {
+    context.free();
+  }
+  return { values, diagnostics, src: targetSrc };
+}
 
 // init() belongs to the caller (worker or native-WASM test harness).
-export function evaluateNumbat(src, { xml } = {}) {
+export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
   const context = Numbat.new(true, true, FormatType.Html),
     rows = [],
     diagnostics = [],
@@ -43,7 +80,10 @@ export function evaluateNumbat(src, { xml } = {}) {
       last = position(end);
     return { ...first, endLine: last.line, endColumn: last.column, start, end };
   }
-  let controls = [];
+  let controls = [],
+    watches = [],
+    scenarios = [],
+    currentWatchValues = null;
   try {
     if (xml) context.set_exchange_rates(xml);
     let inputIndex = 0;
@@ -109,11 +149,46 @@ export function evaluateNumbat(src, { xml } = {}) {
       }
     }
     controls = numbatControls(src, context, diagnostics);
+    if (!skipScenarios) {
+      const declared = numbatWhatIfDeclarations(src, controls, context, diagnostics);
+      watches = declared.watches;
+      scenarios = declared.scenarios;
+      if (watches.length) currentWatchValues = resolveNumbatWatchValues(context, watches);
+    }
   } finally {
     context.free();
+  }
+  let comparison = null,
+    whatIfMarkup = "";
+  if (!skipScenarios && (watches.length || scenarios.length)) {
+    const deadline = Date.now() + WHATIF_LIMITS.deadlineMs,
+      columns = [];
+    if (watches.length) {
+      columns.push({ name: "Current", current: true, values: currentWatchValues, diagnostics });
+      for (const scenario of scenarios) {
+        if (Date.now() > deadline) throw new Error("What-if evaluation exceeded its time limit.");
+        const evaluated = evaluateNumbatWhatIf(src, scenario.assignments, watches, { xml, controls });
+        columns.push({
+          name: scenario.name,
+          current: false,
+          values: evaluated.values,
+          diagnostics: evaluated.diagnostics,
+        });
+      }
+    }
+    comparison = { watches, columns };
+    whatIfMarkup = whatIfHTML({ watches, scenarios, columns });
   }
   const controlsMarkup = controls.length
     ? `<section class="sheet-controls" aria-label="Preview controls">${controls.map(controlHTML).join("")}</section>`
     : "";
-  return { html: controlsMarkup + resultRows(rows), diagnostics, rows, controls };
+  return {
+    html: controlsMarkup + whatIfMarkup + resultRows(rows),
+    diagnostics,
+    rows,
+    controls,
+    watches,
+    scenarios,
+    comparison,
+  };
 }

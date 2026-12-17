@@ -643,6 +643,44 @@ li > code {
   min-width: 10em;
   margin-top: 2px;
 }
+.document .sheet-whatif {
+  margin: 16px 0;
+}
+.document .sheet-scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.document .sheet-scenario-label {
+  font-weight: 600;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.document .sheet-scenario-button {
+  font: inherit;
+  font-size: 0.88em;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #f5f9f7;
+  color: var(--ink);
+  cursor: pointer;
+}
+.document .sheet-scenario-button:hover {
+  border-color: var(--accent);
+  background: #e9f4ef;
+}
+.document .sheet-comparison caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+.document .sheet-comparison .sheet-watch-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .document blockquote,
 .markdown-alert,
 .callout {

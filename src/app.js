@@ -227,7 +227,7 @@ const scheduler = new RenderScheduler({
   },
   async onResult(result) {
     currentResult = result;
-    controlsUI.set(result.controls);
+    controlsUI.set(result.controls, result.scenarios);
     // Keep a control the reader is dragging or typing in alive across renders.
     if (preview.querySelector("[data-control]"))
       updatePreview(preview, result.html, controlsUI.keep);
