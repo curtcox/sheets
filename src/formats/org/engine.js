@@ -12,12 +12,14 @@ import { formulaPrecedenceHints } from "./precedence-hints.js";
 import { validateInputEntries } from "./inputs.js";
 import { orgControls } from "./controls.js";
 import { resolveDisplayFormats } from "./display-format.js";
+import { alignOrgTable } from "./table-align.js";
 import { evaluateDraw, isLispFormula, lispModes, parseDraw, LispError } from "./draw.js";
 const isHline = (line) => /^\s*\|[-+:]+\|?\s*$/.test(line);
 export function parseTable(lines) {
   const rows = [],
     hlines = [],
-    layout = [];
+    layout = [],
+    indent = /^(\s*)\|/.exec(lines[0] || "")?.[1] || "";
   for (const line of lines) {
     if (isHline(line)) {
       hlines.push(rows.length);
@@ -38,7 +40,7 @@ export function parseTable(lines) {
   rows.forEach((r) => {
     while (r.length < columns) r.push("");
   });
-  return { rows, hlines, layout, columns };
+  return { rows, hlines, layout, columns, indent };
 }
 export function recalculateTable(
   table,
@@ -246,14 +248,7 @@ export function recalculateTable(
   return diagnostics;
 }
 export function tableSource(table) {
-  const widths = Array.from({ length: table.columns }, (_, c) =>
-    Math.max(1, ...table.rows.map((r) => r[c].length)),
-  );
-  return table.layout.map((index) =>
-    index === null
-      ? `|${widths.map((w) => "-".repeat(w + 2)).join("+")}|`
-      : `| ${table.rows[index].map((cell, c) => (/^[-+]?\d+(?:\.\d+)?$/.test(cell) ? cell.padStart(widths[c]) : cell.padEnd(widths[c]))).join(" | ")} |`,
-  );
+  return alignOrgTable(table);
 }
 export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
   validateProfile(profile, "org");
@@ -301,8 +296,11 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
     remoteValue(name, ref, byStart, document, (table) =>
       tableBindings(table, { constants: document.constants }),
     );
-  const bindingsByStart = new Map();
-  for (const { start, end, table } of tables) {
+  const bindingsByStart = new Map(),
+    tableInfos = [];
+  for (const [tableIdx, { start, end, table }] of tables.entries()) {
+    const sourceRows = table.rows.map((row) => row.slice()),
+      formulaTargets = new Set();
     const bindings = tableBindings(table, {
       line: start + 1,
       constants: document.constants,
@@ -328,7 +326,17 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
         ...recalculateTable(
           table,
           formula,
-          { line: formulaIndex + 1, bindings, profile, remote, sharedInput, onFormula: formula => table.export.formulas.push(formula) },
+          {
+            line: formulaIndex + 1,
+            bindings,
+            profile,
+            remote,
+            sharedInput,
+            onFormula: (item) => {
+              table.export.formulas.push(item);
+              formulaTargets.add(`${item.row},${item.col}`);
+            },
+          },
         ),
       );
       if (document.precedenceHints)
@@ -336,6 +344,8 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
       formulaIndex++;
       if (profile === ORG_EMACS) break; // Only the first stored formula line is active.
     }
+    const afterLine = formulaIndex === end || /^\s*#\+TBLFM:/i.test(lines[formulaIndex - 1] || "") ? formulaIndex : end;
+    tableInfos.push({ index: tableIdx + 1, start, end, afterLine, table, sourceRows, bindings, formulaTargets });
   }
   const displayFormats = resolveDisplayFormats(
     lines,
@@ -348,7 +358,7 @@ export function recalculateOrg(src, { profile, inputs = new Map() } = {}) {
     const rules = displayFormats.get(start);
     if (rules) table.displayFormat = rules;
   }
-  const controls = orgControls(document.controlKeywords, document, lines, diagnostics);
+  const controls = orgControls(document.controlKeywords, document, lines, diagnostics, tableInfos);
   const output = lines.slice();
   for (const { start, end, table } of tables.slice().reverse())
     output.splice(start, end - start, ...tableSource(table));

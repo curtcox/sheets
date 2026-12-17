@@ -50,7 +50,8 @@ Take tasks in order. A delivered slice does not close its whole format.
     Implemented Org Calc timestamps, date arithmetic/comparisons and ;T/;t/;U duration modes (ORG-21); 33 Emacs 31.1/Org 9.8.7 reference fixtures, check, all unit tests and conformance pass.
   - [x] CTRL-1D ^CTRL-1D after:ORG-DATE-1 who:claude done:2026-12-16
     Implemented Org constant date controls (<input type=date>) with active/inactive bracket preservation, proleptic Gregorian weekday serialization, extracted src/control-ui.js, Emacs-verified controls-date.org fixture, unit and Chromium/WebKit browser tests.
-  - [/] CTRL-2 ^CTRL-2 after:CTRL-1D who:claude
+  - [x] CTRL-2 ^CTRL-2 after:CTRL-1D who:claude done:2026-12-16
+    Implemented Org table-field controls (@r$c, @r$name, $field, @r$c..@r$c text ranges), inline input cell styling, formula/special-row/shared-input diagnostics, and Emacs org-table-align realignment on write; updated ORG-04 disclosure; 35 Emacs fixtures, check, unit, conformance and 8/8 Chromium/WebKit browser tests pass.
   - [ ] CTRL-3 ^CTRL-3 after:CTRL-2
   - [ ] WHATIF-1 ^WHATIF-1 after:CTRL-3
   - [ ] WHATIF-2 ^WHATIF-2 after:WHATIF-1

@@ -1,11 +1,10 @@
 import { escapeHTML } from "../../util.js";
+import { cellControlHTML } from "../../controls.js";
 import { formatCellDisplay } from "./display-format.js";
+import { numberLike } from "./table-align.js";
 
 const cookie = /^<[lrc]?\d*>$/;
-// The first digit divides the decimal prefix from its suffix. Keeping digits
-// out of the prefix avoids quadratic backtracking on long invalid field text.
-export const numberLike =
-  /^(?:[<>]?[-+^.]*[0-9][-+^.0-9eEdDx()%:]*|[<>]?[-+]?0[xX][0-9a-fA-F.]+|[<>]?[-+]?[0-9]+#[0-9a-zA-Z.]+|nan|[-+u]?inf)$/;
+export { numberLike };
 const marker = new Set(["", "/", "#", "!", "$", "*", "_", "^"]);
 
 function alignments(table, cookieRows) {
@@ -43,10 +42,12 @@ function alignments(table, cookieRows) {
   });
 }
 
-function cellHTML(cell, header, alignment) {
+function cellHTML(cell, header, alignment, fieldControl = null) {
   const tag = header ? "th" : "td",
-    scope = header ? ' scope="col"' : "",
-    wrap = /\s/.test(cell) ? " org-table-wrap" : "";
+    scope = header ? ' scope="col"' : "";
+  if (fieldControl)
+    return `<${tag}${scope} class="org-${alignment} org-input-cell">${cellControlHTML(fieldControl)}</${tag}>`;
+  const wrap = /\s/.test(cell) ? " org-table-wrap" : "";
   return `<${tag}${scope} class="org-${alignment}${wrap}">${escapeHTML(cell)}</${tag}>`;
 }
 
@@ -81,7 +82,8 @@ export function renderOrgTable(table) {
   const marked =
     table.rows.every((row) => marker.has(row[0])) &&
     table.rows.some((row) => row[0] !== "");
-  const displayRules = table.displayFormat || null;
+  const displayRules = table.displayFormat || null,
+    fieldControls = table.fieldControls || null;
   const html = groups
     .map((rows, group) => {
       const isHeader = header && group === 0,
@@ -91,11 +93,12 @@ export function renderOrgTable(table) {
           marked && ["!", "$", "_", "^", "/"].includes(table.rows[row][0]);
         const cells = table.rows[row]
           .map((cell, column) => {
+            const fieldControl = fieldControls?.get(`${row},${column}`) || null;
             const text =
-              !isHeader && !specialRow && displayRules
+              !isHeader && !specialRow && displayRules && !fieldControl
                 ? formatCellDisplay(cell, displayRules[column])
                 : cell;
-            return cellHTML(text, isHeader, alignment[column]);
+            return cellHTML(text, isHeader, alignment[column], fieldControl);
           })
           .join("");
         return `<tr>${cells}</tr>`;

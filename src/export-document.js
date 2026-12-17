@@ -13,6 +13,7 @@ table{border-collapse:collapse;width:100%;margin:20px 0;font-size:.9em}td,th{bor
 .org-table-scroll .org-left{text-align:left}.org-table-scroll .org-right{text-align:right}.org-table-scroll .org-center{text-align:center}
 .org-constants caption,.org-inputs caption{text-align:left;font-weight:600;padding-bottom:8px}
 .sheet-control{margin:8px 0}.sheet-control label{display:inline-flex;align-items:center;gap:8px}.sheet-control output{font-variant-numeric:tabular-nums}
+.org-input-cell{background:#f3f9f6}.org-input-cell input.org-cell-input{font:inherit;border:1px solid #b8d3c9;border-radius:4px;padding:2px 6px;background:#fff}.org-input-cell.org-right input[type="text"]{text-align:right}.org-cell-slider{display:inline-flex;align-items:center;gap:6px}
 [align="center"]{text-align:center}[align="right"]{text-align:right}
 pre{background:#f5f7f3;padding:16px;white-space:pre-wrap;overflow:auto;border-radius:6px}code{font-family:ui-monospace,monospace;font-size:.9em}
 blockquote,.markdown-alert,.callout{border-left:3px solid #7cb99c;padding:4px 18px;margin:20px 0;background:#f1f7ef}

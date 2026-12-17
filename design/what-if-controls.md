@@ -1,7 +1,8 @@
 # What-if controls and tools (CTRL-1 → WHATIF-3)
 
 Status: **in progress**. CTRL-1 (Org constant controls), ORG-DATE-1 (Org timestamp
-arithmetic and duration modes) and CTRL-1D (Org constant `date` controls) are
+arithmetic and duration modes), CTRL-1D (Org constant `date` controls) and CTRL-2
+(Org table-field controls, input styling and `org-table-align` realignment) are
 implemented; the later slices are proposed. See the Org guide's *Preview controls*
 section.
 

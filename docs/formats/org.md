@@ -293,9 +293,10 @@ input styling and cell notes remain UI-1 work.
 ## Preview controls
 
 `#+SHEETS_CONTROL:` puts a checkbox, slider, date picker or text field in the
-preview for one file constant. Changing the control rewrites that constant in
-the source and recalculates every table, so you can try "what if?" values
-directly:
+preview for a file constant (`#+CONSTANTS:`) or a table cell. Changing a control
+rewrites its value in the source (realigning only that table for cell edits,
+matching Emacs `org-table-align`) and recalculates every table, so you can try
+"what if?" values directly:
 
 ```org
 #+TITLE: Pricing what-if
@@ -305,24 +306,35 @@ directly:
 #+SHEETS_CONTROL: start date label "Launch date"
 #+SHEETS_CONTROL: users text label "Users"
 
-| Revenue | 0 | Launch + 30d | 0 |
-#+TBLFM: @1$2=$price*$users*if($annual,12,1)::@1$4=$start+30
+| Tier | Users | Price | Revenue | Launch + 30d |
+|------+-------+-------+---------+--------------|
+| Pro  |   120 |    25 |       0 |            0 |
+#+TBLFM: $4=$2*$3*if($annual,12,1)::$5=$start+30
+#+SHEETS_CONTROL: @2$2 slider 0..1000 step 10 label "Pro users"
+#+SHEETS_CONTROL: @2$3 text
 ```
 
-The preview shows revenue **36000** and launch + 30d **[2026-12-01 Tue]**. Moving
-the slider to 40 changes the source to `price=40` and revenue to **57600**;
-picking a new launch date updates `start=<YYYY-MM-DD>` and recalculates
-dependent timestamps with consistent weekdays. The syntax is
-`#+SHEETS_CONTROL: <constant> <kind> [min..max] [step n] [label "text"]`:
+The preview shows revenue **36000** and launch + 30d **[2026-12-01 Tue]**, with
+controlled table cells styled and editable inline. Moving a slider or editing a
+cell updates only that value in the source (keeping table columns aligned) and
+recalculates dependent outputs; picking a date writes a valid Org timestamp
+(keeping weekdays consistent for table cells and dependent formulas). The syntax
+is `#+SHEETS_CONTROL: <target> <kind> [min..max] [step n] [label "text"]`:
 
 | Kind | Control | Writes |
 | --- | --- | --- |
-| `checkbox` | Checkbox; the constant must be `0` or `1` | `1` when checked, `0` when clear. `if($annual,…)` treats them as true and false. |
+| `checkbox` | Checkbox; the value must be `0` or `1` | `1` when checked, `0` when clear. `if($annual,…)` treats them as true and false. |
 | `slider` | Range slider; needs `min..max`, `step` defaults to `1` | The nearest step from the minimum, with as many decimals as the minimum or step (`0..0.1 step 0.005` writes `0.035`) |
-| `date` | Date picker; the constant must be a space-free Org timestamp (`<YYYY-MM-DD>` or `[YYYY-MM-DD]`) | An Org timestamp preserving active (`<…>`) or inactive (`[…]`) brackets. Dependent formulas format dates with consistent weekdays. |
-| `text` | Text field | A decimal number, such as `12.5` or `1e3`. Other text is refused with a message and nothing is written. |
+| `date` | Date picker; expects an Org timestamp (`<YYYY-MM-DD>` or `[YYYY-MM-DD]` in `#+CONSTANTS:`, or full timestamp in a table cell) | An Org timestamp preserving active (`<…>`) or inactive (`[…]`) brackets, with consistent weekdays in table cells and recalculated formulas. |
+| `text` | Text field | A decimal number (`12.5`, `1e3`) on constants and numeric cells, or single-line text without `|` on non-numeric table cells. Invalid text is refused with an inline message. |
 
-Without a label, a control is labelled with its constant, such as `$users`.
+Table-field targets follow their table right after `#+TBLFM:` and accept
+`@row$col`, `@row$column_name` (from `!` rows), `$named_field` (from `^`/`_`
+rows), and cell ranges (`@2$3..@4$3 text`) to mark a block of cells editable.
+Targeting a formula cell, a special marker or alignment-cookie row, a shared
+input (`alias.name` / `$alias.name`), an unknown target, or a duplicate cell
+produces a source-line diagnostic. Without a label, constant controls use
+`$name` and table cells use their row and column labels.
 Controls appear where their keywords are, in document order. Keywords and kinds
 are case-insensitive; directives inside literal source, example, export or comment
 blocks do not take effect. A document can have 64 controls.
@@ -356,8 +368,8 @@ because Emacs has no `$finance.load`.
 
 HTML exports show controls disabled at their current values; exported files run
 no script. Printing shows the current values. This is a Sheets extension, not
-native Org behavior. Controls for table cells, scenarios, sweeps and goal seek
-are planned; see the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
+native Org behavior. Scenarios, parameter sweeps and goal seek are planned; see
+the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
 
 ## Charts
 
@@ -610,10 +622,11 @@ share and save those bytes and never fetch a missing replacement.
   `;%.2f` keeps raw Calc numbers in source; add `#+SHEETS_FORMAT: group` or
   `#+SHEETS_FORMAT: cols:(2 3) currency:$` for opt-in thousands grouping and
   grouped currency display in the preview and document exports (ORG-20).
-- [Preview controls](#preview-controls) edit file constants, but preview table
-  cells cannot be edited, marked as inputs, or given per-cell notes. Put input
-  instructions and source notes in the document. Org has no goal seek (ORG-04);
-  Calca's scalar solver works in its own format.
+- [Preview controls](#preview-controls) edit file constants and marked table
+  cells directly in the preview (realigning only the edited table), but per-cell
+  notes, scenarios, parameter sweeps and goal seek are not yet implemented
+  (ORG-04). Put source notes in the document; Calca's scalar solver works in its
+  own format.
 - Generated long source links use fragments to avoid the host’s request-line
   limit on reload (SHARED-05). Other apps can still truncate complete links;
   download source or save to HashBin for a separate copy. Offline app files are
@@ -804,7 +817,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 | ORG-01 | Known gap | Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser |
 | ORG-02 | Known gap | Remaining Org target syntax, numeric modes, iteration and native layout are incomplete |
 | ORG-03 | Intentional | Surrounding Org prose renders a documented basic subset, not the full Org exporter |
-| ORG-04 | Known gap | Direct preview cell editing, date controls, scenarios, sweeps and goal seek remain open |
+| ORG-04 | Known gap | Scenarios, parameter sweeps, goal seek and per-cell notes remain open |
 | ORG-05 | Resolved | Numeric named bindings and marked-row selection match Emacs fixtures |
 | ORG-06 | Resolved | Literal Org blocks do not run formulas or install constants |
 | ORG-07 | Resolved | Explicit Emacs order matches supported native scheduling and duplicate-target rejection |

@@ -561,14 +561,14 @@
     {
       "id": "ORG-04",
       "format": "org",
-      "title": "Direct preview cell editing, date controls, scenarios, sweeps and goal seek remain open",
+      "title": "Scenarios, parameter sweeps, goal seek and per-cell notes remain open",
       "kind": "gap",
       "status": "open",
       "priority": "P3",
       "milestone": "UI-1",
       "dependsOn": [],
-      "expected": "Deliver source-backed what-if controls (ORG-DATE-1, CTRL-1D, CTRL-2, CTRL-3, WHATIF-1/2/3) and UI-1 cell editing/notes per design/what-if-controls.md while preserving exact source ownership and Emacs-compatible calculation.",
-      "disclosure": "SHEETS_CONTROL checkbox, slider and text controls edit file constants in source from the preview (CTRL-1, a Sheets extension). Date controls, direct preview table-cell editing, input marking/per-cell notes, scenarios, parameter sweeps and goal seek remain unimplemented; Calca’s scalar solver is a separate format and does not solve Org table cells. Source-preservation and out-of-range diagnostic policies are tracked separately in ORG-19.",
+      "expected": "Deliver the remaining source-backed what-if slices (CTRL-3, WHATIF-1/2/3) and UI-1 per-cell notes per design/what-if-controls.md while preserving exact source ownership and Emacs-compatible calculation.",
+      "disclosure": "SHEETS_CONTROL checkbox, slider, date and text controls edit file constants and table cells directly in the preview (CTRL-1, CTRL-1D, CTRL-2, a Sheets extension), styling controlled cells as inputs and realigning edited tables to match Emacs org-table-align. Per-cell notes, named scenarios, parameter sweeps and goal seek remain unimplemented; Calca’s scalar solver is a separate format and does not solve Org table cells. Source-preservation and out-of-range diagnostic policies are tracked separately in ORG-19.",
       "baselineDisclosure": "Recalculation updates the preview. The editor retains the original source until you copy recalculated source and paste it. Out-of-range references report diagnostics instead of creating cells. Independent Emacs comparisons cover supported numeric fixtures and exclude the intentional Lisp-error example.",
       "reproducer": {
         "path": "design/what-if-controls.md"

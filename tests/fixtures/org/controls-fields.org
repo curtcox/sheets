@@ -1,0 +1,21 @@
+#+TITLE: Org table field controls are inert in Emacs
+
+| Tier    | Users | Price | Annual | Launch           | Revenue | Next Review |
+|---------+-------+-------+--------+------------------+---------+-------------|
+| Pro     |   120 |    25 |      1 | <2026-11-01 Sun> |       0 |           0 |
+| Starter |    50 |    10 |      0 | [2026-11-15 Sun] |       0 |           0 |
+#+TBLFM: $6=$2*$3*if($4>0,12,1)::$7=$5+30
+#+SHEETS_CONTROL: @2$2 slider 0..1000 step 10 label "Pro users"
+#+SHEETS_CONTROL: @2$3..@3$3 text
+#+SHEETS_CONTROL: @2$4 checkbox label "Pro annual"
+#+SHEETS_CONTROL: @2$5 date label "Pro launch"
+#+SHEETS_CONTROL: @3$1 text label "Second tier"
+
+| ! | Name | Count | Unit | Total |
+|---+------+-------+------+-------|
+| _ |      | base  |      |       |
+| # | Team |    20 |   15 |     0 |
+| # | Plus |    10 |   30 |     0 |
+#+TBLFM: $5=$Count*$Unit
+#+SHEETS_CONTROL: $base slider 0..200 step 5
+#+SHEETS_CONTROL: @4$Unit text

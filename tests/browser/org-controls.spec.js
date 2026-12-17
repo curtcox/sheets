@@ -170,3 +170,95 @@ test("date controls write timestamps, recalculate dependent dates, undo and expo
     await saved.close();
   }
 });
+
+test("table field controls edit inline, realign only their table, undo and export", async ({ page, context }) => {
+  const fieldFixture = await readFile(new URL("../fixtures/org/controls-fields.org", import.meta.url), "utf8");
+  for (const variant of ["plain", "bom-crlf"]) {
+    const src = variant === "plain" ? fieldFixture : "﻿" + fieldFixture.replaceAll("\n", "\r\n");
+    await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+    await ready(page);
+    await expect(page.locator("#render-status")).toHaveText(/^Ready/);
+    const field = (id) => page.locator(`#preview input[data-control="${id}"]`),
+      t1Row = (n) => page.locator(`#preview .org-table-scroll:nth-of-type(1) tbody tr:nth-child(${n}) td`),
+      t2Row = (n) => page.locator(`#preview .org-table-scroll:nth-of-type(2) tbody tr:nth-child(${n}) td`);
+
+    await expect(page.locator("#preview td.org-input-cell")).toHaveCount(8);
+    await expect(t1Row(1).nth(5)).toHaveText("36000");
+    await expect(t1Row(1).nth(6)).toHaveText("[2026-12-01 Tue]");
+    await expect(t2Row(2).nth(4)).toHaveText("300");
+
+    // Keyboard step on inline slider keeps focus and recalculates live.
+    const users = field("org-field:1:2:2");
+    await users.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(t1Row(1).nth(5)).toHaveText("39000");
+    await expect(users).toBeFocused();
+
+    // Dragging inline slider merges into one undo step.
+    const box = await users.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i++)
+      await page.mouse.move(box.x + box.width * (0.2 + i * 0.12), box.y + box.height / 2);
+    await page.mouse.up();
+    await expect(page.locator("#render-status")).toHaveText(/^Ready/);
+    const dragged = Number(await users.inputValue());
+    expect(dragged).toBeGreaterThan(400);
+    await expect(t1Row(1).nth(5)).toHaveText(String(dragged * 25 * 12));
+    await page.evaluate(() => ace.edit("editor").undo());
+    await expect(users).toHaveValue("130");
+    await expect(t1Row(1).nth(5)).toHaveText("39000");
+
+    // Numeric inline text rejects non-numbers; free-text cell allows spaces but rejects |.
+    const price = field("org-field:1:2:3");
+    await price.fill("abc");
+    await price.press("Enter");
+    await expect(price).toHaveAttribute("aria-invalid", "true");
+    await price.fill("40");
+    await price.press("Enter");
+    await expect(price).not.toHaveAttribute("aria-invalid");
+    await expect(t1Row(1).nth(5)).toHaveText("62400");
+
+    const tier = field("org-field:1:3:1");
+    await tier.fill("Pro|Max");
+    await tier.press("Enter");
+    await expect(tier).toHaveAttribute("aria-invalid", "true");
+    await tier.fill("Enterprise Plan");
+    await tier.press("Enter");
+    await expect(tier).not.toHaveAttribute("aria-invalid");
+    expect(await source(page)).toContain("| Enterprise Plan |    50 |    10 |      0 | [2026-11-15 Sun] |       0 |           0 |");
+
+    // Inline checkbox and date picker recalculate dependent cells with consistent weekdays.
+    await field("org-field:1:2:4").click();
+    await expect(t1Row(1).nth(5)).toHaveText("5200");
+    await field("org-field:1:2:5").fill("2026-12-01");
+    await expect(t1Row(1).nth(6)).toHaveText("[2026-12-31 Thu]");
+    expect(await source(page)).toContain("<2026-12-01 Tue>");
+
+    // Named-column cell in table 2 updates table 2 cleanly.
+    const unit = field("org-field:2:4:4");
+    await unit.fill("45");
+    await unit.press("Enter");
+    await expect(t2Row(3).nth(4)).toHaveText("450");
+
+    await page.reload();
+    await ready(page);
+    await expect(t1Row(1).nth(5)).toHaveText("5200");
+    await expect(t1Row(1).nth(6)).toHaveText("[2026-12-31 Thu]");
+    await expect(t2Row(3).nth(4)).toHaveText("450");
+
+    await openMore(page);
+    await page.locator("#download-menu summary").click();
+    const pending = page.waitForEvent("download");
+    await page.locator("#download-html").click();
+    await page.locator("#export-go").click();
+    await page.getByRole("button", { name: "Close exports" }).click();
+    const html = await readFile(await (await pending).path(), "utf8"),
+      saved = await context.newPage();
+    await saved.setContent(html);
+    await expect(saved.locator("td.org-input-cell input[data-control]")).toHaveCount(8);
+    for (const input of await saved.locator("input[data-control]").all()) await expect(input).toBeDisabled();
+    await expect(saved.locator("script")).toHaveCount(0);
+    await saved.close();
+  }
+});

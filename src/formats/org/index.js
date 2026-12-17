@@ -119,15 +119,47 @@ function linkedFiles(root) {
   }
   return files;
 }
+function rawSpan(raw, startLine, endLine, bom) {
+  let offset = 0;
+  for (let l = 1; l < startLine; l++) offset = raw.indexOf("\n", offset) + 1;
+  const col = startLine === 1 ? bom : 0,
+    start = offset + col;
+  let end = offset;
+  for (let l = startLine; l <= endLine; l++) {
+    const nl = raw.indexOf("\n", end);
+    end = nl < 0 ? raw.length : nl + 1;
+  }
+  let trimEnd = end;
+  if (trimEnd > start && raw[trimEnd - 1] === "\n") trimEnd--;
+  if (trimEnd > start && raw[trimEnd - 1] === "\r") trimEnd--;
+  const text = raw.slice(start, trimEnd),
+    eol = text.includes("\r\n") ? "\r\n" : "\n",
+    sep = text.lastIndexOf(eol),
+    lastLine = sep < 0 ? text : text.slice(sep + eol.length),
+    endColumn = (endLine === startLine ? col : 0) + lastLine.length;
+  return { column: col, endColumn, length: text.length, text, eol };
+}
+
 export function renderOrg(src, options = {}) {
-  // Edits address the original text, whose first line may start with a BOM.
-  const bom = src.startsWith("\uFEFF") ? 1 : 0;
+  // Edits address the original text, whose first line may start with a BOM or CRLF.
+  const rawSrc = src,
+    bom = src.startsWith("\uFEFF") ? 1 : 0;
   src = orgParserSource(src);
   const result = recalculateOrg(src, options),
     parts = [],
-    controls = result.controls.map((control) =>
-      bom && control.edit.line === 1 ? { ...control, edit: { ...control.edit, column: control.edit.column + bom } } : control),
-    controlLines = new Map(controls.map((control) => [control.line, controlHTML(control)])),
+    controls = result.controls.map((control) => {
+      if (control.edit.endLine !== undefined)
+        return {
+          ...control,
+          edit: { ...control.edit, ...rawSpan(rawSrc, control.edit.line, control.edit.endLine, bom) },
+        };
+      return bom && control.edit.line === 1
+        ? { ...control, edit: { ...control.edit, column: control.edit.column + bom } }
+        : control;
+    }),
+    controlLines = new Map(
+      controls.filter((control) => !control.orgTable).map((control) => [control.line, controlHTML(control)]),
+    ),
     prose = (from, to) => nodeHTML(orga.parse(src.split("\n").slice(from, to).join("\n")), {
       control: (line) => controlLines.get(from + line),
       pictureOptions(line) {

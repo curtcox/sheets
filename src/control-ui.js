@@ -1,4 +1,4 @@
-import { applyControlEdit, controlText, shiftControls } from "./controls.js";
+import { applyControlEdit, controlReplacement, controlText, shiftControls } from "./controls.js";
 
 /** Wire preview control events back to the source editor, keeping gestures as one undo step. */
 export function setupControls({
@@ -20,14 +20,17 @@ export function setupControls({
         (node) => node.dataset.controlError === id,
       );
     if (!control) return;
-    let text, next;
+    let valueText, replacement, next;
     try {
-      text = controlText(
+      valueText = controlText(
         control,
         input.type === "checkbox" ? input.checked : input.value,
       );
-      if (text !== control.edit.text)
-        next = applyControlEdit(getSource(), control.edit, text);
+      const currentValue = control.edit.value ?? control.edit.text;
+      if (valueText !== currentValue) {
+        replacement = controlReplacement(control, valueText);
+        next = applyControlEdit(getSource(), control.edit, replacement);
+      }
     } catch (problem) {
       input.setAttribute("aria-invalid", "true");
       if (error) error.textContent = problem.message;
@@ -38,7 +41,7 @@ export function setupControls({
     const output = [...preview.querySelectorAll("[data-control-output]")].find(
       (node) => node.dataset.controlOutput === id,
     );
-    if (output) output.textContent = text;
+    if (output) output.textContent = valueText;
     const continuing = gesture === id;
     gesture = live ? id : null;
     if (next === undefined) return;
@@ -48,12 +51,17 @@ export function setupControls({
       if (editor) {
         const { Range } = ace.require("ace/range"),
           session = editor.session,
-          { line, column, length } = control.edit;
+          { line, column, length, endLine, endColumn } = control.edit;
         if (continuing) session.mergeUndoDeltas = true;
         else session.markUndoGroup();
         session.replace(
-          new Range(line - 1, column, line - 1, column + length),
-          text,
+          new Range(
+            line - 1,
+            column,
+            (endLine ?? line) - 1,
+            endColumn ?? column + length,
+          ),
+          replacement,
         );
         if (!live) session.markUndoGroup();
       } else {
@@ -63,7 +71,7 @@ export function setupControls({
     } finally {
       editing = false;
     }
-    current = shiftControls(current, control.edit, text);
+    current = shiftControls(current, control.edit, replacement, valueText);
   }
 
   preview.addEventListener("input", (event) => {

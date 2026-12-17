@@ -6,12 +6,14 @@ import { loadOrgInputs } from "../../src/formats/org/inputs.js";
 import { recalculateOrg } from "../../src/formats/org/engine.js";
 import {
   applyControlEdit,
+  controlReplacement,
   controlText,
   shiftControls,
   sliderBounds,
   sliderText,
   CONTROL_LIMITS,
 } from "../../src/controls.js";
+import { alignOrgTable } from "../../src/formats/org/table-align.js";
 import { readURL, writeURL } from "../../src/url-state.js";
 import { HashBinDocuments } from "../../src/hashbin.js";
 
@@ -112,8 +114,9 @@ test("invalid controls report source-line diagnostics and render nothing", () =>
     ["unknown kind", "#+SHEETS_CONTROL: price dial", /Unsupported control kind dial/],
     ["date on number", "#+SHEETS_CONTROL: price date", /needs an Org timestamp/],
     ["range on date", "#+SHEETS_CONTROL: price date 1..2", /Date controls take no range/],
-    ["field", "#+SHEETS_CONTROL: @2$1 text", /Table-field controls are not supported yet/],
+    ["field", "#+SHEETS_CONTROL: @2$1 text", /must follow its table/],
     ["shared", "#+SHEETS_CONTROL: base.price text", /Shared inputs are read-only/],
+    ["shared dollar", "#+SHEETS_CONTROL: $base.price text", /Shared inputs are read-only/],
     ["undefined", "#+SHEETS_CONTROL: missing text", /No file constant \$missing/],
     ["range on text", "#+SHEETS_CONTROL: price text 0..1", /Text controls take no range/],
     ["bad option", "#+SHEETS_CONTROL: price slider 0..9 width 3", /Unexpected control option width/],
@@ -210,6 +213,145 @@ test("date controls match Emacs, preserve bracket style and update dependent dat
   assert.equal(saved.src, src);
   assert.equal(control(renderOrg(saved.src), "start").value, "2026-12-01");
   assert.equal(control(renderOrg(saved.src), "review").value, "2026-12-20");
+});
+
+test("table field controls match Emacs, style inputs inline, realign only their table and validate edits", async () => {
+  const fieldFixture = await readFile(new URL("../fixtures/org/controls-fields.org", import.meta.url), "utf8"),
+    reference = JSON.parse(await readFile(new URL("../fixtures/org/reference.json", import.meta.url), "utf8")),
+    stripped = fieldFixture.split("\n").filter((line) => !/^#\+SHEETS_CONTROL:/i.test(line)).join("\n");
+  for (const profile of [undefined, "org-emacs-v1"]) {
+    const result = recalculateOrg(fieldFixture, { profile });
+    assert.deepEqual(rows(result), reference["controls-fields.org"]);
+    assert.deepEqual(rows(result), rows(recalculateOrg(stripped, { profile })));
+    assert.deepEqual(result.diagnostics, []);
+  }
+
+  let src = fieldFixture;
+  const first = renderOrg(src);
+  assert.deepEqual(
+    first.controls.map(({ id, kind, label, value }) => [id, kind, label, value]),
+    [
+      ["org-field:1:2:2", "slider", "Pro users", "120"],
+      ["org-field:1:2:3", "text", "Pro, Price", "25"],
+      ["org-field:1:3:3", "text", "Starter, Price", "10"],
+      ["org-field:1:2:4", "checkbox", "Pro annual", "1"],
+      ["org-field:1:2:5", "date", "Pro launch", "2026-11-01"],
+      ["org-field:1:3:1", "text", "Second tier", "Starter"],
+      ["org-field:2:3:3", "slider", "$base", "20"],
+      ["org-field:2:4:4", "text", "Plus, Unit", "30"],
+    ],
+  );
+  assert.equal((first.html.match(/org-input-cell/g) || []).length, 8);
+  assert.equal((first.html.match(/data-control="/g) || []).length, 8);
+  assert.ok(!first.html.includes("SHEETS_CONTROL"));
+  assert.match(first.html, /<td class="org-right org-input-cell"><span class="org-cell-slider"><input class="org-cell-input" type="range" data-control="org-field:1:2:2"/);
+  assert.match(first.html, /<td class="org-left org-input-cell"><input class="org-cell-input" type="date" data-control="org-field:1:2:5" value="2026-11-01"/);
+
+  // Validation: numeric text cells require decimal numbers; non-numeric cells allow spaces but forbid |.
+  const numericCell = first.controls.find((c) => c.id === "org-field:1:2:3"),
+    textCell = first.controls.find((c) => c.id === "org-field:1:3:1");
+  assert.throws(() => controlText(numericCell, "abc"), /decimal number/);
+  assert.throws(() => controlText(numericCell, "10|20"), /decimal number/);
+  assert.equal(controlText(textCell, "Enterprise Plan"), "Enterprise Plan");
+  assert.throws(() => controlText(textCell, "Pro|Max"), /cannot contain \|/);
+
+  // Sequential edits across both tables shift cleanly and realign only the edited table.
+  let controls = first.controls;
+  const writeField = (id, value) => {
+    const item = controls.find((entry) => entry.id === id),
+      val = controlText(item, value),
+      rep = controlReplacement(item, val);
+    src = applyControlEdit(src, item.edit, rep);
+    controls = shiftControls(controls, item.edit, rep, val);
+  };
+  const table2Before = src.slice(src.indexOf("| ! |"));
+  writeField("org-field:1:2:2", "950");
+  writeField("org-field:1:2:3", "1250.5");
+  writeField("org-field:1:2:4", false);
+  writeField("org-field:1:2:5", "2026-12-01");
+  writeField("org-field:1:3:1", "Enterprise Plan");
+  // Table 2 bytes were not touched by edits to Table 1.
+  assert.equal(src.slice(src.indexOf("| ! |")), table2Before);
+  assert.ok(src.includes("| Pro             |   950 | 1250.5 |      0 | <2026-12-01 Tue> |       0 |           0 |"));
+  assert.ok(src.includes("| Enterprise Plan |    50 |     10 |      0 | [2026-11-15 Sun] |       0 |           0 |"));
+  writeField("org-field:2:3:3", "125");
+  writeField("org-field:2:4:4", "45.5");
+  const recalculated = recalculateOrg(src);
+  assert.deepEqual(recalculated.diagnostics, []);
+  assert.deepEqual(recalculated.tables[0].table.rows[1], [
+    "Pro", "950", "1250.5", "0", "<2026-12-01 Tue>", "1187975.", "[2026-12-31 Thu]",
+  ]);
+  assert.deepEqual(recalculated.tables[1].table.rows[2], ["#", "Team", "125", "15", "1875"]);
+  assert.deepEqual(recalculated.tables[1].table.rows[3], ["#", "Plus", "10", "45.5", "455."]);
+
+  // Alignment matches Emacs org-table-align (indentation, cookies, center odd slack, column fraction).
+  assert.deepEqual(
+    alignOrgTable({
+      indent: "  ",
+      columns: 3,
+      layout: [0, null, 1, 2],
+      hlines: [1],
+      rows: [
+        ["<c>", "<r>", "<l>"],
+        ["a", "1", "2"],
+        ["abcd", "12345", "12345"],
+      ],
+    }),
+    [
+      "  | <c>  |   <r> | <l>   |",
+      "  |------+-------+-------|",
+      "  |  a   |     1 | 2     |",
+      "  | abcd | 12345 | 12345 |",
+    ],
+  );
+
+  // BOM/CRLF, URL and HashBin round-trip preserve realigned table edits.
+  const crlf = "﻿" + fieldFixture.replaceAll("\n", "\r\n"),
+    crlfFirst = renderOrg(crlf),
+    item = crlfFirst.controls.find((c) => c.id === "org-field:1:2:2"),
+    val = controlText(item, "200"),
+    rep = controlReplacement(item, val),
+    crlfNext = applyControlEdit(crlf, item.edit, rep);
+  assert.ok(crlfNext.startsWith("﻿#+TITLE:"));
+  assert.ok(crlfNext.includes("| Pro     |   200 |    25 |\r\n") || crlfNext.includes("| Pro     |   200 |    25 |      1 | <2026-11-01 Sun> |       0 |           0 |\r\n"));
+  assert.equal(readURL(writeURL("https://curtcox.github.io/sheets/", { src, format: "org" })).src, src);
+  const saved = HashBinDocuments.parse(HashBinDocuments.serialize({ src, type: "org", view: "preview" }));
+  assert.equal(saved.src, src);
+});
+
+test("invalid field controls report source-line diagnostics and protect formulas and special rows", () => {
+  const baseTable = "| ! | Item | Qty | Total |\n|---+------+-----+-------|\n| _ |      | q   |       |\n| # | Box  |  10 |     0 |\n| # | Bag  |  20 |     0 |\n#+TBLFM: $4=$3*2\n";
+  const cases = [
+    ["formula target", "#+SHEETS_CONTROL: @4$4 text", /assigned by a formula/],
+    ["formula in range", "#+SHEETS_CONTROL: @4$3..@4$4 text", /assigned by a formula/],
+    ["non-text range", "#+SHEETS_CONTROL: @4$3..@5$3 slider 0..50", /Range controls only support the text kind/],
+    ["unknown column", "#+SHEETS_CONTROL: @4$Missing text", /Unknown column name \$Missing/],
+    ["column as field", "#+SHEETS_CONTROL: $Qty text", /is a column name; use @row\$Qty/],
+    ["unknown field", "#+SHEETS_CONTROL: $nope text", /Unknown named table field \$nope/],
+    ["out of range", "#+SHEETS_CONTROL: @9$3 text", /outside the table/],
+    ["relative ref", "#+SHEETS_CONTROL: @+1$3 text", /absolute cell address/],
+    ["special row", "#+SHEETS_CONTROL: @1$3 text", /special Org table row/],
+    ["marker col", "#+SHEETS_CONTROL: @4$1 text", /marker column/],
+    ["date on number", "#+SHEETS_CONTROL: @4$3 date", /needs an Org timestamp/],
+    ["checkbox bad", "#+SHEETS_CONTROL: @4$3 checkbox", /needs the value 0 or 1/],
+    ["slider on text", "#+SHEETS_CONTROL: @4$2 slider 0..10", /needs a numeric cell value/],
+  ];
+  for (const [name, line, pattern] of cases) {
+    const result = renderOrg(`${baseTable}${line}\n`);
+    assert.equal(result.controls.length, 0, name);
+    assert.equal(result.diagnostics.length, 1, name);
+    assert.equal(result.diagnostics[0].line, 7, name);
+    assert.match(result.diagnostics[0].message, pattern, name);
+  }
+  const detached = renderOrg(`${baseTable}\n#+SHEETS_CONTROL: @4$3 text\n`);
+  assert.match(detached.diagnostics[0].message, /must follow its table/);
+  const dupNamed = renderOrg(`${baseTable}#+SHEETS_CONTROL: $q text\n#+SHEETS_CONTROL: @3$3 text\n`);
+  assert.equal(dupNamed.controls.length, 1);
+  assert.match(dupNamed.diagnostics[0].message, /Duplicate control for @3\$3/);
+  const cookie = renderOrg("| A | B |\n| <l> | <r> |\n| 1 | 2 |\n#+SHEETS_CONTROL: @2$1 text\n");
+  assert.match(cookie.diagnostics[0].message, /alignment cookie row/);
+  const constHint = renderOrg("#+CONSTANTS: rate=5\n| A |\n| 1 |\n#+SHEETS_CONTROL: $rate text\n");
+  assert.match(constHint.diagnostics[0].message, /omit \$ to control file constant \$rate/);
 });
 
 test("controls obey AST ownership, last-declaration precedence and the control limit", () => {
