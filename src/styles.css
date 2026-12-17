@@ -681,6 +681,9 @@ li > code {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.document .sheet-sweep {
+  margin: 18px 0;
+}
 .document blockquote,
 .markdown-alert,
 .callout {

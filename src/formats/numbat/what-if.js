@@ -1,5 +1,5 @@
 import { CONTROL_LIMITS, controlText } from "../../controls.js";
-import { WHATIF_LIMITS } from "../../what-if.js";
+import { sweepPoints, WHATIF_LIMITS } from "../../what-if.js";
 import {
   decimalText,
   firstDiagnosticLine,
@@ -97,15 +97,17 @@ function coerceNumbatScenarioValue(control, rawValue, context) {
   return decimalText(num);
 }
 
-/** Parse and validate `#: watch` and `#: scenario` lines against the evaluated context. */
+/** Parse and validate `#: watch`, `#: scenario` and `#: sweep` lines against the evaluated context. */
 export function numbatWhatIfDeclarations(src, controls, context, diagnostics) {
   const rawLines = src.split("\n"),
     watches = [],
     scenarios = [],
+    sweeps = [],
     seenWatches = new Set(),
     seenScenarios = new Set(),
     byName = new Map(controls.map((c) => [c.id.replace(/^numbat:/, ""), c]));
-  let inString = false;
+  let inString = false,
+    totalSweepPoints = 0;
 
   for (let i = 0; i < rawLines.length; i++) {
     const lineNum = i + 1,
@@ -173,9 +175,101 @@ export function numbatWhatIfDeclarations(src, controls, context, diagnostics) {
       } catch (error) {
         diagnostics.push({ line: lineNum, message: `Scenario: ${error.message}` });
       }
+    } else if (keyword === "sweep") {
+      try {
+        if (sweeps.length >= WHATIF_LIMITS.sweeps)
+          throw new Error(`A document can declare at most ${WHATIF_LIMITS.sweeps} sweeps.`);
+        let body = rest.trim(),
+          label;
+        const labelMatch = /(?:^|\s)label\s+("([^"]*)"|("[^"]*)$)/i.exec(body);
+        if (labelMatch) {
+          if (labelMatch[3] !== undefined) throw new Error("Close the quoted label.");
+          label = labelMatch[2];
+          if (label.length > CONTROL_LIMITS.label)
+            throw new Error(`Labels are limited to ${CONTROL_LIMITS.label} characters.`);
+          body = (body.slice(0, labelMatch.index) + " " + body.slice(labelMatch.index + labelMatch[0].length)).trim();
+        }
+        const watchSplit = /\bwatch\b/i.exec(body);
+        if (!watchSplit)
+          throw new Error('Use #: sweep <var> <min> .. <max> [step n] watch <name> ... [chart|nochart].');
+        const left = body.slice(0, watchSplit.index).trim(),
+          right = body.slice(watchSplit.index + watchSplit[0].length).trim();
+        const varMatch = /^([A-Za-z_\p{L}][\w\p{L}]*)\s+([\s\S]+)$/u.exec(left);
+        if (!varMatch) throw new Error("Sweep needs a control variable and a range.");
+        const varName = varMatch[1],
+          rangeSpec = varMatch[2].trim(),
+          control = byName.get(varName);
+        if (!control)
+          throw new Error(`No control declared for "${varName}"; add a #: control comment on let ${varName} first.`);
+        if (control.kind !== "slider" && !(control.kind === "text" && control.inputMode === "decimal"))
+          throw new Error(`Sweep target "${varName}" must be a slider or numeric text control.`);
+        const dots = rangeSpec.indexOf("..");
+        if (dots < 0 || rangeSpec.indexOf("..", dots + 2) >= 0)
+          throw new Error("Sweep needs a range such as 5 USD .. 100 USD.");
+        const minExpr = rangeSpec.slice(0, dots).trim(),
+          afterDots = rangeSpec.slice(dots + 2).trim();
+        let maxExpr = afterDots,
+          stepExpr = null;
+        const stepMatch = /(?:^|\s)step(?:\s+([\s\S]+))?$/i.exec(afterDots);
+        if (stepMatch) {
+          maxExpr = afterDots.slice(0, stepMatch.index).trim();
+          stepExpr = (stepMatch[1] || "").trim();
+          if (!stepExpr) throw new Error("Sweep step needs a value after step.");
+        }
+        if (!minExpr || !maxExpr) throw new Error("Sweep needs both minimum and maximum bounds.");
+        const convert = (expr, role) => {
+          const res = probe(context, `value_of((${expr}) -> unit_of(${varName}))`);
+          if (res.isError)
+            throw new Error(`Incompatible sweep ${role} "${expr}" for ${varName}: ${firstDiagnosticLine(res.text)}`);
+          const num = parsePlainNumber(res.text);
+          if (!num) throw new Error(`Sweep ${role} "${expr}" did not evaluate to a finite number.`);
+          return decimalText(num);
+        };
+        const min = convert(minExpr, "minimum"),
+          max = convert(maxExpr, "maximum"),
+          step = stepExpr ? convert(stepExpr, "step") : "1";
+        let chart = true;
+        const watchList = [];
+        for (const tok of right.split(/\s+/).filter(Boolean)) {
+          const low = tok.toLowerCase();
+          if (low === "chart") chart = true;
+          else if (low === "nochart") chart = false;
+          else {
+            if (!seenWatches.has(tok))
+              throw new Error(`Unknown watch "${tok}"; declare it with #: watch first.`);
+            if (!watchList.includes(tok)) watchList.push(tok);
+          }
+        }
+        if (!watchList.length) throw new Error("Sweep needs at least one watched output after watch.");
+        const pts = sweepPoints({
+          min,
+          max,
+          step,
+          suffix: control.suffix || "",
+          maxPoints: WHATIF_LIMITS.sweepPoints,
+        });
+        if (totalSweepPoints + pts.length > WHATIF_LIMITS.sweepPoints)
+          throw new Error(`Total sweep points cannot exceed ${WHATIF_LIMITS.sweepPoints}.`);
+        totalSweepPoints += pts.length;
+        sweeps.push({
+          controlId: control.id,
+          target: varName,
+          inputLabel: control.label,
+          min,
+          max,
+          step,
+          suffix: control.suffix || "",
+          watches: watchList,
+          chart,
+          label,
+          line: lineNum,
+        });
+      } catch (error) {
+        diagnostics.push({ line: lineNum, message: `Sweep: ${error.message}` });
+      }
     }
   }
-  return { watches, scenarios };
+  return { watches, scenarios, sweeps };
 }
 
 function parseWatchDisplay(text) {

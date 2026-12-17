@@ -4,7 +4,7 @@ import {
 } from "../../../vendor/numbat@1.24.0/numbat_wasm.js";
 import { resultRows } from "../../util.js";
 import { controlHTML } from "../../controls.js";
-import { applyAssignments, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
+import { applyAssignments, sweepHTML, sweepPoints, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
 import { statements } from "./statements.js";
 import { numbatControls } from "./controls.js";
 import { numbatWhatIfDeclarations, resolveNumbatWatchValues } from "./what-if.js";
@@ -83,6 +83,7 @@ export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
   let controls = [],
     watches = [],
     scenarios = [],
+    sweeps = [],
     currentWatchValues = null;
   try {
     if (xml) context.set_exchange_rates(xml);
@@ -153,6 +154,7 @@ export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
       const declared = numbatWhatIfDeclarations(src, controls, context, diagnostics);
       watches = declared.watches;
       scenarios = declared.scenarios;
+      sweeps = declared.sweeps;
       if (watches.length) currentWatchValues = resolveNumbatWatchValues(context, watches);
     }
   } finally {
@@ -160,7 +162,8 @@ export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
   }
   let comparison = null,
     whatIfMarkup = "";
-  if (!skipScenarios && (watches.length || scenarios.length)) {
+  const sweepResults = [];
+  if (!skipScenarios && (watches.length || scenarios.length || sweeps.length)) {
     const deadline = Date.now() + WHATIF_LIMITS.deadlineMs,
       columns = [];
     if (watches.length) {
@@ -176,8 +179,40 @@ export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
         });
       }
     }
-    comparison = { watches, columns };
-    whatIfMarkup = whatIfHTML({ watches, scenarios, columns });
+    if (watches.length || scenarios.length) {
+      comparison = { watches, columns };
+      whatIfMarkup += whatIfHTML({ watches, scenarios, columns });
+    }
+    for (const sweep of sweeps) {
+      const selected = sweep.watches.map((name) => watches.find((w) => w.name === name)).filter(Boolean);
+      const points = sweepPoints({
+        min: sweep.min,
+        max: sweep.max,
+        step: sweep.step,
+        suffix: sweep.suffix,
+        maxPoints: WHATIF_LIMITS.sweepPoints,
+      });
+      const sweepRows = [];
+      for (const point of points) {
+        if (Date.now() > deadline) throw new Error("What-if evaluation exceeded its time limit.");
+        const evaluated = evaluateNumbatWhatIf(
+          src,
+          [{ controlId: sweep.controlId, value: point.value }],
+          selected,
+          { xml, controls },
+        );
+        sweepRows.push({
+          input: point.value,
+          inputDisplay: point.inputDisplay,
+          number: point.number,
+          values: evaluated.values,
+          diagnostics: evaluated.diagnostics,
+        });
+      }
+      const sweepResult = { sweep, watches: selected, rows: sweepRows };
+      sweepResults.push(sweepResult);
+      whatIfMarkup += sweepHTML(sweepResult);
+    }
   }
   const controlsMarkup = controls.length
     ? `<section class="sheet-controls" aria-label="Preview controls">${controls.map(controlHTML).join("")}</section>`
@@ -189,6 +224,8 @@ export function evaluateNumbat(src, { xml, skipScenarios = false } = {}) {
     controls,
     watches,
     scenarios,
+    sweeps,
     comparison,
+    sweepResults,
   };
 }

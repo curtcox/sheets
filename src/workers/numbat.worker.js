@@ -10,9 +10,19 @@ self.onmessage = async ({ data: { id, mode, src, xml, assignments, watches } }) 
       self.postMessage({ id, ...result });
       return;
     }
-    const { html, diagnostics, controls, watches: declaredWatches, scenarios, comparison } =
+    const { html, diagnostics, controls, watches: declaredWatches, scenarios, sweeps, comparison, sweepResults } =
       evaluateNumbat(src, { xml });
-    self.postMessage({ id, html, diagnostics, controls, watches: declaredWatches, scenarios, comparison });
+    self.postMessage({
+      id,
+      html,
+      diagnostics,
+      controls,
+      watches: declaredWatches,
+      scenarios,
+      sweeps,
+      comparison,
+      sweepResults,
+    });
   } catch (error) {
     self.postMessage({ id, error: error.message || String(error) });
   }

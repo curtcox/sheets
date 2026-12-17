@@ -8,7 +8,7 @@ import { renderFileConstants } from "./constants-html.js";
 import { loadOrgInputs } from "./inputs.js";
 import { renderSharedInputs } from "./inputs-html.js";
 import { controlHTML } from "../../controls.js";
-import { applyAssignments, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
+import { applyAssignments, sweepHTML, sweepPoints, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
 import { resolveOrgWatchValues } from "./what-if.js";
 import { orgCharts } from "./plot.js";
 // `context.control(line)` renders a SHEETS_CONTROL keyword at its slice-relative line.
@@ -211,9 +211,11 @@ export function renderOrg(src, options = {}) {
       result.formulaHints.map(({ line, message }) => `<li>Line ${line}: ${escapeHTML(message)}</li>`).join("") +
       "</ul></aside>");
   const watches = result.watches || [],
-    scenarios = result.scenarios || [];
+    scenarios = result.scenarios || [],
+    sweeps = result.sweeps || [];
   let comparison = null;
-  if (watches.length || scenarios.length) {
+  const sweepResults = [];
+  if (watches.length || scenarios.length || sweeps.length) {
     const deadline = Date.now() + WHATIF_LIMITS.deadlineMs;
     const columns = [];
     if (watches.length) {
@@ -236,8 +238,36 @@ export function renderOrg(src, options = {}) {
         });
       }
     }
-    comparison = { watches, columns };
-    parts.push(whatIfHTML({ watches, scenarios, columns }));
+    if (watches.length || scenarios.length) {
+      comparison = { watches, columns };
+      parts.push(whatIfHTML({ watches, scenarios, columns }));
+    }
+    for (const sweep of sweeps) {
+      const selected = sweep.watches.map((name) => watches.find((w) => w.name === name)).filter(Boolean);
+      const points = sweepPoints({
+        min: sweep.min,
+        max: sweep.max,
+        step: sweep.step,
+        maxPoints: WHATIF_LIMITS.sweepPoints,
+      });
+      const rows = [];
+      for (const point of points) {
+        options.signal?.throwIfAborted();
+        if (Date.now() > deadline) throw new Error("What-if evaluation exceeded its time limit.");
+        const applied = applyAssignments(rawSrc, controls, [{ controlId: sweep.controlId, value: point.value }]),
+          evaluated = recalculateOrg(orgParserSource(applied.src), options);
+        rows.push({
+          input: point.value,
+          inputDisplay: point.inputDisplay,
+          number: point.number,
+          values: resolveOrgWatchValues(evaluated, selected),
+          diagnostics: evaluated.diagnostics,
+        });
+      }
+      const sweepResult = { sweep, watches: selected, rows };
+      sweepResults.push(sweepResult);
+      parts.push(sweepHTML(sweepResult));
+    }
   }
   return {
     html:
@@ -247,7 +277,9 @@ export function renderOrg(src, options = {}) {
     controls,
     watches,
     scenarios,
+    sweeps,
     comparison,
+    sweepResults,
     workbook: result.workbook,
     recalculatedSource: result.source,
     inputsReady: !result.sharedInputs.some((input) => input.error),

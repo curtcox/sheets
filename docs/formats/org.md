@@ -370,23 +370,27 @@ HTML exports show controls disabled at their current values; exported files run
 no script. Printing shows the current values. This is a Sheets extension, not
 native Org behavior.
 
-### Watches and scenarios
+### Watches, scenarios and sweeps
 
 Add `#+SHEETS_WATCH:` to name key outputs (cell addresses `@row$col`,
-`@row$column`, `table:@row$col`, named fields `$field` or constants) and
-`#+SHEETS_SCENARIO:` to define up to 8 named sets of control values:
+`@row$column`, `table:@row$col`, named fields `$field` or constants),
+`#+SHEETS_SCENARIO:` to define up to 8 named sets of control values, and
+`#+SHEETS_SWEEP:` to evaluate up to 200 points across one numeric control with
+a table and optional SVG line chart:
 
 ```org
 #+SHEETS_WATCH: revenue=$rev reserve=@>$3
 #+SHEETS_SCENARIO: Low price=10 users=500 annual=0
 #+SHEETS_SCENARIO: High price=40 users=200 annual=1
+#+SHEETS_SWEEP: price 5..100 step 5 watch revenue reserve
 ```
 
-The preview shows scenario buttons and a side-by-side comparison table across
-**Current** and every scenario. Clicking a scenario writes all of its control
-values into the source as one undo step; standalone HTML exports keep the static
-comparison table without buttons or scripts. Parameter sweeps and goal seek are
-planned; see the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
+The preview shows scenario buttons, a side-by-side comparison table across
+**Current** and every scenario, and each sweep's line chart (omit with
+`nochart`) and table. Clicking a scenario writes all of its control values into
+the source as one undo step; standalone HTML exports keep the static comparison
+and sweep tables and charts without buttons or scripts. Goal seek is planned;
+see the [design](https://github.com/curtcox/sheets/blob/main/design/what-if-controls.md).
 
 ## Charts
 
@@ -641,10 +645,10 @@ share and save those bytes and never fetch a missing replacement.
   grouped currency display in the preview and document exports (ORG-20).
 - [Preview controls](#preview-controls) edit file constants and marked table
   cells directly in the preview (realigning only the edited table), and
-  `#+SHEETS_WATCH:` / `#+SHEETS_SCENARIO:` compare and apply named scenarios,
-  but per-cell notes, parameter sweeps and goal seek are not yet implemented
-  (ORG-04). Put source notes in the document; Calca's scalar solver works in its
-  own format.
+  `#+SHEETS_WATCH:` / `#+SHEETS_SCENARIO:` / `#+SHEETS_SWEEP:` compare scenarios
+  and sweep one input with SVG line charts, but per-cell notes and goal seek are
+  not yet implemented (ORG-04). Put source notes in the document; Calca's scalar
+  solver works in its own format.
 - Generated long source links use fragments to avoid the host’s request-line
   limit on reload (SHARED-05). Other apps can still truncate complete links;
   download source or save to HashBin for a separate copy. Offline app files are
@@ -835,7 +839,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 | ORG-01 | Known gap | Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser |
 | ORG-02 | Known gap | Remaining Org target syntax, numeric modes, iteration and native layout are incomplete |
 | ORG-03 | Intentional | Surrounding Org prose renders a documented basic subset, not the full Org exporter |
-| ORG-04 | Known gap | Parameter sweeps, goal seek and per-cell notes remain open |
+| ORG-04 | Known gap | Goal seek and per-cell notes remain open |
 | ORG-05 | Resolved | Numeric named bindings and marked-row selection match Emacs fixtures |
 | ORG-06 | Resolved | Literal Org blocks do not run formulas or install constants |
 | ORG-07 | Resolved | Explicit Emacs order matches supported native scheduling and duplicate-target rejection |

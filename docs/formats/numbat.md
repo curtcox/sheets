@@ -102,11 +102,12 @@ interpreter; non-literal right-hand sides, type mismatches and incompatible
 units report line diagnostics. Because `#` starts an ordinary Numbat comment,
 annotated files run identically in the Numbat CLI.
 
-Add `#: watch <var> ...` and `#: scenario <name> <var>=<value> ...` lines (up to
-8 scenarios) to compare watched outputs side by side and apply a scenario to the
-source in one undo step; unit values in scenarios convert through the pinned
-interpreter just like slider bounds. This is a Sheets extension, not native
-Numbat syntax.
+Add `#: watch <var> ...`, `#: scenario <name> <var>=<value> ...` (up to 8
+scenarios) and `#: sweep <var> <min> .. <max> [step <n>] watch <w> ...` (up to
+200 points, with an optional SVG line chart; add `nochart` for table only) to
+compare scenarios, apply a scenario in one undo step, or sweep an input across
+unit-aware bounds converted through the pinned interpreter. This is a Sheets
+extension, not native Numbat syntax.
 
 Currency documents request cached ECB XML and pass it to `set_exchange_rates`.
 The shared service obtains decimal data from the browser-accessible official ECB

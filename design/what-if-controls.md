@@ -1,9 +1,9 @@
 # What-if controls and tools (CTRL-1 → WHATIF-3)
 
-Status: **in progress**. CTRL-1–3, ORG-DATE-1 and WHATIF-1 (watches, named
-scenarios with one-undo apply and side-by-side comparison, plus `whatIf.evaluate`
-for Org and Numbat) are implemented; WHATIF-2–3 are proposed. See the Org and
-Numbat guides' *Preview controls* sections.
+Status: **in progress**. CTRL-1–3, ORG-DATE-1 and WHATIF-1–2 (watches, named
+scenarios and declarative one-input sweeps with CHART-1 SVG line charts) are
+implemented; WHATIF-3 (goal seek) is proposed. See the Org and Numbat guides'
+*Preview controls* sections.
 
 Interactive checkboxes, sliders, date pickers and text fields let a reader change
 a model's inputs in the preview and see every dependent result recalculate. On

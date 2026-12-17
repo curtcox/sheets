@@ -5,7 +5,7 @@ import init, { Numbat, FormatType } from "../../vendor/numbat@1.24.0/numbat_wasm
 import { renderOrg, orgWhatIf } from "../../src/formats/org/index.js";
 import { recalculateOrg } from "../../src/formats/org/engine.js";
 import { evaluateNumbat, evaluateNumbatWhatIf } from "../../src/formats/numbat/engine.js";
-import { applyAssignments, evaluateScenarios, WHATIF_LIMITS } from "../../src/what-if.js";
+import { applyAssignments, evaluateScenarios, evaluateSweep, sweepPoints, WHATIF_LIMITS } from "../../src/what-if.js";
 import { loadFormat } from "../../src/formats/registry.js";
 
 await init({
@@ -216,4 +216,105 @@ test("invalid Org and Numbat watches and scenarios report line diagnostics and e
   assert.equal(nbtBad.scenarios.length, 0);
   assert.ok(nbtBad.diagnostics.some((d) => /Cannot watch missing_var/.test(d.message)));
   assert.ok(nbtBad.diagnostics.some((d) => /Incompatible value "5 s"/.test(d.message)));
+});
+
+test("Org declarative sweeps match separate renders per point, draw SVG line charts and honor nochart", () => {
+  const src = [
+    "#+CONSTANTS: price=25 users=120",
+    '#+SHEETS_CONTROL: price slider 10..50 step 10 label "Price ($)"',
+    "| Revenue | Margin |",
+    "|---------+--------|",
+    "|       0 |      0 |",
+    "#+TBLFM: @2$1=$price*$users::@2$2=$price*$users*0.25;%.2f",
+    "#+SHEETS_WATCH: revenue=@2$1 margin=@2$2",
+    '#+SHEETS_SWEEP: price 10..50 step 10 watch revenue margin label "Price sensitivity"',
+  ].join("\n") + "\n";
+  const rendered = renderOrg(src);
+  assert.deepEqual(rendered.diagnostics, []);
+  assert.equal(rendered.sweepResults.length, 1);
+  const sweepRes = rendered.sweepResults[0];
+  assert.deepEqual(sweepRes.rows.map((r) => r.input), ["10", "20", "30", "40", "50"]);
+  for (const row of sweepRes.rows) {
+    const separate = renderOrg(
+      applyAssignments(src, rendered.controls, [{ controlId: "org-constant:price", value: row.input }]).src,
+    );
+    assert.deepEqual(row.values, separate.comparison.columns[0].values, row.input);
+  }
+  assert.match(rendered.html, /<svg class="chart-svg chart-kind-line"/);
+  assert.match(rendered.html, /<table class="sheet-comparison sheet-sweep-table">/);
+
+  const noChart = renderOrg(src.replace('label "Price sensitivity"', "nochart"));
+  assert.deepEqual(noChart.diagnostics, []);
+  assert.ok(!noChart.html.includes("<svg"));
+  assert.match(noChart.html, /sheet-sweep-table/);
+});
+
+test("Numbat #: sweep converts unit bounds via pinned interpreter and matches separate renders", () => {
+  const src = [
+    'let distance = 100 km #: slider 50 km .. 250 km step 50 km label "Distance"',
+    "let speed = 100 km/h",
+    "let duration = distance / speed -> h",
+    "#: watch duration",
+    "#: sweep distance 50000 m .. 200 km step 50 km watch duration",
+  ].join("\n") + "\n";
+  const rendered = evaluateNumbat(src);
+  assert.deepEqual(rendered.diagnostics, []);
+  assert.equal(rendered.sweepResults.length, 1);
+  const sweepRes = rendered.sweepResults[0];
+  assert.deepEqual(sweepRes.rows.map((r) => r.inputDisplay), ["50 km", "100 km", "150 km", "200 km"]);
+  for (const row of sweepRes.rows) {
+    const separate = evaluateNumbat(
+      applyAssignments(src, rendered.controls, [{ controlId: "numbat:distance", value: row.input }]).src,
+    );
+    assert.deepEqual(row.values, separate.comparison.columns[0].values, row.inputDisplay);
+  }
+  assert.match(rendered.html, /<svg class="chart-svg chart-kind-line"/);
+  assert.match(rendered.html, /sheet-sweep-table/);
+});
+
+test("sweeps enforce the 200-point limit, deadline, cancellation and validation diagnostics", async () => {
+  assert.throws(() => sweepPoints({ min: "0", max: "200", step: "1" }), /at most 200 points/);
+  assert.equal(sweepPoints({ min: "0", max: "199", step: "1" }).length, 200);
+  assert.deepEqual(
+    sweepPoints({ min: "0", max: "0.1", step: "0.025" }).map((p) => p.value),
+    ["0.000", "0.025", "0.050", "0.075", "0.100"],
+  );
+
+  const ac = new AbortController();
+  ac.abort();
+  await assert.rejects(
+    evaluateSweep("x", {
+      sweep: { controlId: "c", min: "1", max: "5", step: "1", watches: ["w"], inputLabel: "c" },
+      watches: [{ name: "w" }],
+      evaluate: async () => ({ values: { w: { raw: "1", display: "1", number: 1 } } }),
+      signal: ac.signal,
+    }),
+    /cancelled|AbortError/i,
+  );
+  await assert.rejects(
+    evaluateSweep("x", {
+      sweep: { controlId: "c", min: "1", max: "5", step: "1", watches: ["w"], inputLabel: "c" },
+      watches: [{ name: "w" }],
+      deadlineMs: -1,
+      evaluate: async () => ({ values: { w: { raw: "1", display: "1", number: 1 } } }),
+    }),
+    /time limit/,
+  );
+
+  const orgOver = renderOrg(
+    "#+CONSTANTS: p=10\n#+SHEETS_CONTROL: p slider 0..500\n| 0 |\n#+TBLFM: @1$1=$p\n#+SHEETS_WATCH: out=@1$1\n#+SHEETS_SWEEP: p 0..300 step 1 watch out\n",
+  );
+  assert.equal(orgOver.sweeps.length, 0);
+  assert.match(orgOver.diagnostics[0].message, /at most 200 points/);
+
+  const orgCheckbox = renderOrg(
+    "#+CONSTANTS: flag=1\n#+SHEETS_CONTROL: flag checkbox\n| 0 |\n#+TBLFM: @1$1=$flag\n#+SHEETS_WATCH: out=@1$1\n#+SHEETS_SWEEP: flag 0..1 watch out\n",
+  );
+  assert.match(orgCheckbox.diagnostics[0].message, /must be a slider or numeric text control/);
+
+  const nbtBadUnit = evaluateNumbat(
+    "let dist = 10 km #: slider 1 km .. 50 km\n#: watch dist\n#: sweep dist 1 s .. 10 s watch dist\n",
+  );
+  assert.equal(nbtBadUnit.sweeps.length, 0);
+  assert.ok(nbtBadUnit.diagnostics.some((d) => /Incompatible sweep minimum/.test(d.message)));
 });
