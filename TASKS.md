@@ -52,7 +52,8 @@ Take tasks in order. A delivered slice does not close its whole format.
     Implemented Org constant date controls (<input type=date>) with active/inactive bracket preservation, proleptic Gregorian weekday serialization, extracted src/control-ui.js, Emacs-verified controls-date.org fixture, unit and Chromium/WebKit browser tests.
   - [x] CTRL-2 ^CTRL-2 after:CTRL-1D who:claude done:2026-12-16
     Implemented Org table-field controls (@r$c, @r$name, $field, @r$c..@r$c text ranges), inline input cell styling, formula/special-row/shared-input diagnostics, and Emacs org-table-align realignment on write; updated ORG-04 disclosure; 35 Emacs fixtures, check, unit, conformance and 8/8 Chromium/WebKit browser tests pass.
-  - [/] CTRL-3 ^CTRL-3 after:CTRL-2 who:claude
+  - [x] CTRL-3 ^CTRL-3 after:CTRL-2 who:claude done:2026-12-16
+    Implemented Numbat #: controls (slider with unit conversion via value_of(bound -> unit_of(x)), checkbox, date, string/numeric text) validated by pinned Numbat 1.24.0 WASM and warm reusable worker (runWarmWorker) preserving fresh contexts and abort termination; measured 6-step drag latency 723 ms Chromium / 938 ms WebKit (10/10 browser tests, 48/48 unit tests, check and conformance pass).
   - [ ] WHATIF-1 ^WHATIF-1 after:CTRL-3
   - [ ] WHATIF-2 ^WHATIF-2 after:WHATIF-1
   - [ ] WHATIF-3 ^WHATIF-3 after:WHATIF-2

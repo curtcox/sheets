@@ -71,7 +71,37 @@ The editor reports `missing_reading` on line 4; the final statement still produc
 
 The upstream prelude, units, functions, declarations, and dimensional checking are available. `let`, `fn`, `unit`, `dimension`, and `->` are Auto detection signals. Some short names, such as `g`, are already units and cannot be redefined.
 
-A render has a 20-second deadline. Editing or cancelling terminates the worker, and the next render starts a fresh context. A lexical error, such as an unterminated string or an unexpected character, prevents the upstream tokenizer from finding statement boundaries. Sheets then submits the complete document as one input and reports the error; it does not execute apparent statements inside the broken text. Fix that lexical error before expecting partial results. Terminal commands and an interactive REPL are outside this editor.
+A render has a 20-second deadline. Sheets keeps one warm worker with the WASM
+module compiled and creates a fresh `Numbat` interpreter context for every
+render, so definitions never persist between renders; editing, cancellation, or
+timeouts terminate the worker immediately. A lexical error, such as an unterminated string or an unexpected character, prevents the upstream tokenizer from finding statement boundaries. Sheets then submits the complete document as one input and reports the error; it does not execute apparent statements inside the broken text. Fix that lexical error before expecting partial results. Terminal commands and an interactive REPL are outside this editor.
+
+## Preview controls
+
+Add a trailing `#:` comment to a `let` declaration whose right-hand side is a
+literal to put interactive controls above the Numbat rows:
+
+```text
+let distance = 120 km #: slider 500 m .. 300 km step 500 m label "Trip distance"
+let highway = true #: checkbox label "Highway speed"
+let departure = datetime("2026-11-01 09:00:00 UTC") #: date label "Departure"
+let route_name = "North" #: text label "Route"
+let speed = if highway then 100 km/h else 60 km/h
+distance / speed -> h
+```
+
+| Kind | Literal | Behavior |
+| --- | --- | --- |
+| `slider <min> .. <max> [step <n>]` | Numeric or quantity literal | Converts bounds into the value's own unit via the pinned interpreter (`value_of(bound -> unit_of(x))`) and preserves the unit on write-back. |
+| `checkbox` | `true` or `false` (`Bool`) | Writes `true` or `false`. |
+| `date` | `datetime("YYYY-MM-DD …")` (`DateTime`) | Rewrites the ISO date while preserving the time and timezone suffix. |
+| `text` | Plain `String` literal (no `{…}` interpolation) or numeric/quantity literal | Escapes `\` and `"` on strings, or validates decimals and keeps the unit on quantities. |
+
+Every type and dimension check runs through the pinned Numbat 1.24.0
+interpreter; non-literal right-hand sides, type mismatches and incompatible
+units report line diagnostics. Because `#` starts an ordinary Numbat comment,
+annotated files run identically in the Numbat CLI. This is a Sheets extension,
+not native Numbat syntax.
 
 Currency documents request cached ECB XML and pass it to `set_exchange_rates`.
 The shared service obtains decimal data from the browser-accessible official ECB
@@ -101,7 +131,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 | --- | --- | --- |
 | NUM-01 | Resolved | Statement boundaries and source diagnostics use the pinned upstream parser |
 | NUM-02 | Known gap | Numbat WASM commands (info, list, help), plot viewer and persistent REPL are not exposed |
-| NUM-03 | Intentional | A fresh worker starts for every render, with a 20-second deadline |
+| NUM-03 | Intentional | A fresh interpreter context runs for every render on a warm worker, with a 20-second deadline |
 | NUM-04 | Known gap | ECB currency rate loading only triggers for five currency codes instead of all supported Numbat currencies |
 | NUM-05 | Intentional | Lexical errors stop partial evaluation; formatted engine reports use input-local lines |
 | NUM-06 | Intentional | Numbat preview displays source/result rows rather than Markdown prose |

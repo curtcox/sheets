@@ -48,13 +48,18 @@ export function sliderText({ min, max, step }, value) {
   return (low + n * size).toFixed(digits).replace(/^-(0(?:\.0*)?)$/, "$1");
 }
 
+function unescapeNumbatString(literal) {
+  if (!literal.startsWith('"') || !literal.endsWith('"')) return literal;
+  return literal.slice(1, -1).replace(/\\(["\\])/g, "$1");
+}
+
 /** Convert an input's state to source text, or throw a message for the reader. */
 export function controlText(control, value) {
   switch (control.kind) {
     case "checkbox":
       return value ? control.on : control.off;
     case "slider":
-      return sliderText(control, value);
+      return `${sliderText(control, value)}${control.suffix || ""}`;
     case "date": {
       const text = String(value ?? "").trim(),
         match = isoDatePattern.exec(text);
@@ -66,13 +71,22 @@ export function controlText(control, value) {
       return `${control.prefix ?? ""}${body}${control.suffix ?? ""}`;
     }
     case "text": {
+      if (control.format === "numbat-string") {
+        const raw = String(value ?? "");
+        if (raw.length > CONTROL_LIMITS.text)
+          throw new Error(`Values are limited to ${CONTROL_LIMITS.text} characters.`);
+        if (/[\r\n]/.test(raw)) throw new Error("Values must fit on one line.");
+        if (/[{}]/.test(raw))
+          throw new Error("Numbat strings cannot contain { or } in a text control.");
+        return `"${raw.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+      }
       const text = String(value).trim();
       if (!text) throw new Error("Enter a value.");
       if (text.length > CONTROL_LIMITS.text) throw new Error(`Values are limited to ${CONTROL_LIMITS.text} characters.`);
       if (/[\r\n]/.test(text)) throw new Error("Values must fit on one line.");
       if (control.pattern && !new RegExp(control.pattern, control.patternFlags || "").test(text))
         throw new Error(control.patternMessage || "Unsupported value.");
-      return text;
+      return `${text}${control.suffix || ""}`;
     }
     default:
       throw new Error(`Unsupported control kind ${control.kind}.`);
@@ -160,7 +174,11 @@ export function shiftControls(controls, edit, text, valueText = text) {
   return controls.map((control) => {
     const other = control.edit;
     if (other.line === edit.line && other.column === edit.column && other.endLine === undefined) {
-      const value = control.kind === "date" ? (/\d{4}-\d{2}-\d{2}/.exec(text)?.[0] ?? text) : text;
+      let value = text;
+      if (control.kind === "date") value = /\d{4}-\d{2}-\d{2}/.exec(text)?.[0] ?? text;
+      else if (control.format === "numbat-string") value = unescapeNumbatString(text);
+      else if (control.suffix && text.endsWith(control.suffix))
+        value = text.slice(0, -control.suffix.length);
       return { ...control, value, edit: { ...other, length: text.length, text } };
     }
     if (other.line === edit.line && other.column > edit.column && other.endLine === undefined)
@@ -176,10 +194,11 @@ export function controlHTML(control) {
   if (control.kind === "checkbox")
     return `<div class="sheet-control sheet-control-checkbox"><label><input type="checkbox" data-control="${id}"${control.value === control.on ? " checked" : ""}> ${label}</label>${error}</div>`;
   if (control.kind === "slider")
-    return `<div class="sheet-control sheet-control-slider"><label>${label} <input type="range" data-control="${id}" min="${escapeHTML(control.min)}" max="${escapeHTML(control.max)}" step="${escapeHTML(control.step)}" value="${escapeHTML(control.value)}"></label> <output data-control-output="${id}">${escapeHTML(control.value)}</output>${error}</div>`;
+    return `<div class="sheet-control sheet-control-slider"><label>${label} <input type="range" data-control="${id}" min="${escapeHTML(control.min)}" max="${escapeHTML(control.max)}" step="${escapeHTML(control.step)}" value="${escapeHTML(control.value)}"></label> <output data-control-output="${id}">${escapeHTML(control.value + (control.suffix || ""))}</output>${error}</div>`;
   if (control.kind === "date")
     return `<div class="sheet-control sheet-control-date"><label>${label} <input type="date" data-control="${id}" value="${escapeHTML(control.value)}"></label>${error}</div>`;
-  return `<div class="sheet-control sheet-control-text"><label>${label} <input type="text" data-control="${id}" value="${escapeHTML(control.value)}" spellcheck="false" autocomplete="off"${control.inputMode ? ` inputmode="${escapeHTML(control.inputMode)}"` : ""}></label>${error}</div>`;
+  const unitHint = control.suffix ? ` <span class="sheet-control-unit">${escapeHTML(control.suffix.trim())}</span>` : "";
+  return `<div class="sheet-control sheet-control-text"><label>${label} <input type="text" data-control="${id}" value="${escapeHTML(control.value)}" spellcheck="false" autocomplete="off"${control.inputMode ? ` inputmode="${escapeHTML(control.inputMode)}"` : ""}>${unitHint}</label>${error}</div>`;
 }
 
 /** Inline control HTML for a table cell, without a visible repeated label. */

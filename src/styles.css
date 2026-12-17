@@ -537,6 +537,11 @@ li > code {
   font-weight: 600;
   padding-bottom: 8px;
 }
+.document .sheet-controls {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
 .document .sheet-control {
   margin: 10px 0;
 }

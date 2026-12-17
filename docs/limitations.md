@@ -56,7 +56,7 @@ See the [Numbat guide](formats/numbat.md). Compatibility target: Numbat 1.24.0.
 
 - **NUM-02 — Numbat WASM commands (info, list, help), plot viewer and persistent REPL are not exposed** (Known gap). The adapter calls Numbat's interpret() per statement and does not yet route Numbat WASM commands (such as info, list and help via try_run_command) or render a plot viewer. A persistent interactive REPL is scoped separately to RUN-1 and UI-1. The source/result row display policy is tracked in NUM-06.
 
-- **NUM-03 — A fresh worker starts for every render, with a 20-second deadline** (Intentional). A fresh worker starts for every render, with a **20-second deadline**. Editing or cancellation terminates it; definitions do not persist between renders.
+- **NUM-03 — A fresh interpreter context runs for every render on a warm worker, with a 20-second deadline** (Intentional). A fresh `Numbat` interpreter context runs for every render inside a reusable warm WASM worker, with a **20-second deadline**. Editing, cancellation, or timeouts terminate the worker immediately; definitions do not persist between renders.
 
 - **NUM-04 — ECB currency rate loading only triggers for five currency codes instead of all supported Numbat currencies** (Known gap). The Numbat adapter currently fetches ECB exchange rates only when source text matches a narrow regex (USD, EUR, GBP, JPY, CHF, currencies, or $, €, £, ¥). Other ECB currencies and full currency unit names supported by Numbat 1.24.0 (such as 100 CAD -> AUD or 100 dollar -> euro) do not trigger rate loading and fail unless a matched symbol also appears. Predefined unit names are tracked in NUM-07 and ECB network/cache behavior in NUM-08.
 

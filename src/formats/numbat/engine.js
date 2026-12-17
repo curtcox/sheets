@@ -3,7 +3,9 @@ import {
   FormatType,
 } from "../../../vendor/numbat@1.24.0/numbat_wasm.js";
 import { resultRows } from "../../util.js";
+import { controlHTML } from "../../controls.js";
 import { statements } from "./statements.js";
+import { numbatControls } from "./controls.js";
 
 // init() belongs to the caller (worker or native-WASM test harness).
 export function evaluateNumbat(src, { xml } = {}) {
@@ -41,6 +43,7 @@ export function evaluateNumbat(src, { xml } = {}) {
       last = position(end);
     return { ...first, endLine: last.line, endColumn: last.column, start, end };
   }
+  let controls = [];
   try {
     if (xml) context.set_exchange_rates(xml);
     let inputIndex = 0;
@@ -105,8 +108,12 @@ export function evaluateNumbat(src, { xml } = {}) {
         result.free();
       }
     }
+    controls = numbatControls(src, context, diagnostics);
   } finally {
     context.free();
   }
-  return { html: resultRows(rows), diagnostics, rows };
+  const controlsMarkup = controls.length
+    ? `<section class="sheet-controls" aria-label="Preview controls">${controls.map(controlHTML).join("")}</section>`
+    : "";
+  return { html: controlsMarkup + resultRows(rows), diagnostics, rows, controls };
 }

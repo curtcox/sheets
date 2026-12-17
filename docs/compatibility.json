@@ -347,14 +347,14 @@
     {
       "id": "NUM-03",
       "format": "numbat",
-      "title": "A fresh worker starts for every render, with a 20-second deadline",
+      "title": "A fresh interpreter context runs for every render on a warm worker, with a 20-second deadline",
       "kind": "policy",
       "status": "retained",
       "priority": "P1",
       "milestone": "NUM-1",
       "dependsOn": [],
       "expected": "Verify each behavior against Numbat 1.24.0; separate deliberate policy from unsupported upstream capabilities.",
-      "disclosure": "A fresh worker starts for every render, with a **20-second deadline**. Editing or cancellation terminates it; definitions do not persist between renders.",
+      "disclosure": "A fresh `Numbat` interpreter context runs for every render inside a reusable warm WASM worker, with a **20-second deadline**. Editing, cancellation, or timeouts terminate the worker immediately; definitions do not persist between renders.",
       "baselineDisclosure": "A fresh worker starts for every render, with a **20-second deadline**. Editing or cancellation terminates it; definitions do not persist between renders.",
       "reproducer": null,
       "evidence": []
