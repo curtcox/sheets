@@ -45,6 +45,19 @@ test("dates.org and durations.org match committed Emacs 31.1 references in both 
   }
 });
 
+// Emacs 31.1 floors fractional seconds in format-seconds; Emacs 29 (Ubuntu's, used by
+// the CI oracle) rounds them. durations.org avoids halves that the two print differently.
+test("duration modes truncate fractional seconds as Emacs 31.1 does", () => {
+  for (const [seconds, expected] of [
+    ["3661.9", "00:30:30"],
+    ["-3661.9", "-00:30:30"],
+  ]) {
+    const result = recalculateOrg(`| ${seconds} | 0 |\n#+TBLFM: $2=$1/2;T`);
+    assert.deepEqual(result.diagnostics, []);
+    assert.equal(result.tables[0].table.rows[0][1], expected);
+  }
+});
+
 test("unsupported date arithmetic, comparisons, range bounds and duration combinations are diagnosed", () => {
   const run = (cellA, cellB, formula) =>
     recalculateOrg(`| ${cellA} | ${cellB} | keep |\n#+TBLFM: @1$3=${formula}`);
