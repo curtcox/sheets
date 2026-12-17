@@ -58,7 +58,7 @@ Take tasks in order. A delivered slice does not close its whole format.
     Implemented shared src/what-if.js, whatIf.evaluate on Org and Numbat plugins, #+SHEETS_WATCH:/#+SHEETS_SCENARIO: and #: watch/#: scenario with side-by-side comparison tables, one-undo-step scenario apply, static HTML export, limits and AbortSignal cancellation; 36 Emacs fixtures, check, all unit tests, conformance and 4/4 Chromium/WebKit browser tests pass.
   - [x] WHATIF-2 ^WHATIF-2 after:WHATIF-1 who:claude done:2026-12-16
     Implemented declarative one-input sweeps (#+SHEETS_SWEEP: for Org, #: sweep for Numbat with unit conversion) using shared CHART-1 SVG line charts and tables, enforcing 200-point limit, deadline and AbortSignal; check, all unit tests, conformance, 36 Emacs fixtures and 6/6 Chromium/WebKit browser tests pass.
-  - [ ] WHATIF-3 ^WHATIF-3 after:WHATIF-2
+  - [/] WHATIF-3 ^WHATIF-3 after:WHATIF-2 who:claude
 - [ ] CALCA-3A: multiline definitions, named arguments and local bindings ^CALCA-3A #P1
   Ledger: CALCA-07, CALCA-01. Size M. Indented multiline definitions, named arguments, multiple statements per line, calls to later functions, local bindings, safe indexing and ranges.
   Done when: public reference cases (plus CALCA-V results) pass in a new profile; existing profiles unchanged.
