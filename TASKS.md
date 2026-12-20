@@ -146,3 +146,38 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
   Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
+
+## Architecture
+
+From a review on 2026-12-20: knowledge of individual formats has leaked out of the registry
+catalog into core modules, as repeated lists of format ids and per-format branches, and
+nothing checks for it. Fix the leaks, then add checks so they cannot return.
+
+- [ ] Derive every list of formats from the registry catalog ^format-catalog-source #P1
+  The ids are repeated in src/fragment-config.js:8 and src/sheets-document.js:9-19, and the file extensions in scripts/file-size-limits.mjs:35; derive all of them from catalog in src/formats/registry.js.
+  Done when: adding a format to the catalog is the only list edit; a unit test fails if any copy differs; the AGENTS.md line asking to register a format in several places is rewritten to match.
+- [ ] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source
+  confidence() in src/formats/registry.js is one switch kept apart from the catalog, and each plugin's detect calls back into it. Make detection declarative per entry (patterns and scores), still dependency-free.
+  Done when: detection results are unchanged on every example and fixture, and confidence() has no per-format branch.
+- [ ] Allow working Excel formulas only for formats that declare them ^workbook-allowlist #P1
+  src/exports/workbook.js:72 blocks a fixed list of formats, so a format missing from the list is not blocked. Check whether that is a wrong result today, then switch to an allow-list (or the workbookFormulas field from ^format-capabilities).
+  Done when: a test shows a format outside the allow-list gets the values-only error.
+- [ ] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source
+  Fields such as inserts {table, picture}, workbookFormulas, customEditorMode, needsVerifiedInputs. Replace the lists and branches in app.js:132,167,358, insert-content.js:45,126, import-table.js:33, project-state.js:7, picture-import.js, editor-modes.js:129, exports/workbook.js:72, exports/ui.js:128, downloads.js:33, compatibility-profiles.js:50,57.
+  Done when: no module outside src/formats/ compares a format id with a string literal, and messages such as 'Choose Org or Markdown' are built from the catalog.
+- [ ] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities
+  Org and Markdown markup is written in src/picture-import.js (pictureSource) and src/import-table.js. Add plugin hooks (e.g. pictureSource, tableSource) and call them from those modules.
+  Done when: those modules have no per-format branch and inserted source is byte-identical on the existing tests.
+- [ ] Add an architecture check to npm run check and CI ^arch-check #P1
+  Fail on: format-id string literals outside src/formats/; DOM globals (document, window, querySelector) in src/formats/ and src/workers/; HTML insertion (innerHTML, insertAdjacentHTML, outerHTML) outside an allow-list of modules. Use a ratchet baseline like scripts/check-file-sizes.mjs so it can land before the fixes.
+  Done when: npm run check runs it, CI fails on a new violation, the baseline only shrinks, and AGENTS.md points to the check instead of restating the rules.
+- [ ] Pick tools that would have flagged repeated knowledge and boundary crossings ^tool-survey #P2
+  Evaluate, against this repo as it is now: ESLint rules (no-restricted-syntax, no-restricted-globals, no-restricted-imports), dependency-cruiser or eslint-plugin-boundaries for module rules, jscpd for copied code, a repeated-literal check, and knip for unused exports. Each must run buildless as a pinned devDependency and stay out of scripts/public-assets.mjs.
+  Done when: a short decision note in plan/ lists for each tool what it would have caught here (the format lists, the org/gfm checks, the workbook block-list), its noise, and adopt or reject; follow-up tasks exist for the adopted ones.
+- [ ] Enforce module boundaries with the tool chosen in the survey ^module-boundaries #P2 after:tool-survey
+  Rules to encode: engines in src/formats/ and src/workers/ import no app or UI module; core modules reach a format only through the registry; generated HTML reaches the page only through src/sanitize.js.
+  Done when: the rules run in npm run check and CI with a baseline that only shrinks.
+- [ ] Add copied-code and repeated-literal detection with a baseline ^duplication-check #P3 after:tool-survey
+  Done when: the chosen tool runs in npm run check and CI, with thresholds and a shrinking baseline, and it reports the format lists if they are put back.
+- [ ] Make the architecture checks part of the release checklist ^release-arch-gate #P2 after:arch-check
+  Add to the release checklist in plan/compatibility-roadmap.md: the architecture check, and the boundary and duplication checks once they land, pass with no baseline growth, and a new format touches only its folder and its catalog entry. Owner reviews the checklist change.
