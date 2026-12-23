@@ -70,6 +70,12 @@ Python loads Pyodide and imported packages from jsDelivr on first use; R loads w
 
 All generated HTML, MathML, and SVG pass through DOMPurify. Source in a shared link is untrusted. Numbat, Hurmet, Python, and R execute in disposable workers with deadlines, and Python and R additionally run in opaque-origin HashBin SDK sandboxes; a new render gets a fresh interpreter. Quarto cells within a single render share the interpreter for their language; Python and R have independent state.
 
+## Report a problem
+
+**Report this problem** beside an error, or the report buttons under **More**, tell the people who run the
+site what went wrong. Nothing is sent until you have seen it and choose to send it. See
+[what a report holds](problem-reports.md).
+
 ## Work offline
 
 Choose **More → Download → Offline access → Download offline files** while connected. The app

@@ -197,7 +197,7 @@ test("redirect saves restore the document after approval or cancellation", async
   outcome = "cancel";
   assert.deepEqual(
     await store.published("#hashbin_publish=s&error=access_denied"),
-    { error: "The save was cancelled on HashBin.", snapshot },
+    { error: "The save was cancelled on HashBin.", expected: true, snapshot },
   );
   assert.equal(transactionStorage.data.size, 0);
 });

@@ -12,6 +12,7 @@ const pages = [
   ["format-comparison", "Compare formats & glossary"],
   ["function-comparison", "Built-in & custom functions"],
   ["limitations", "Limitations & compatibility"],
+  ["problem-reports", "Reporting a problem"],
   ...catalog.map((f) => [`formats/${f.id}`, f.label]),
 ];
 const selected = new URL(location.href).searchParams.get("page") || "index";

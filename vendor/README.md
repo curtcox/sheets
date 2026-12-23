@@ -50,7 +50,7 @@ own worker directly, so cancellation also stops its initial CDN download.
 
 ## Fragment Kit
 
-`fragment-kit-v0.8.1/` is the published Fragment Kit 0.8.1 (MIT) from
+`fragment-kit-v0.12.0/` is the published Fragment Kit 0.12.0 (MIT) from
 [curtcox/Tools-for-pages-with-state-in-URL-fragments](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments),
 synced with its `tools/vendor-sync.mjs` and verified against `manifest.json` file
 hashes by `npm run check`. Its `docs/`, `testing/`, `tools/`, `package.json` and

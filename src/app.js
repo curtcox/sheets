@@ -22,7 +22,7 @@ import { setupViews } from "./view-modes.js";
 import { HashBinDocuments, HashBinStore, publishRedirectUri } from "./hashbin.js";
 import { HashBinPanel } from "./hashbin-panel.js";
 import {config,urlState,type,toDocument} from './fragment-config.js';
-import {LocalDrafts,createStorage,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog,openLibrary,createLibraryPanel} from '../vendor/fragment-kit-v0.8.1/src/index.js';
+import {LocalDrafts,createStorage,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog,openLibrary,createLibraryPanel,showFailure,reportButton,recordStep} from '../vendor/fragment-kit-v0.12.0/src/index.js';
 import { loadExample, starter } from "./examples.js";
 import { setupPreviewNavigation } from "./preview-navigation.js";
 import { setupOffline } from "./offline.js";
@@ -46,7 +46,10 @@ const qrButton=document.createElement('button');qrButton.id='qr';qrButton.textCo
 shareButton.textContent='Share';shell.toolbar.append(shareButton,qrButton,document.querySelector('.format-control'));
 shell.drawer.body.append(document.querySelector('.view-toggle'),byId('download-menu'),byId('hashbin-panel'));document.querySelector('.view-toggle').hidden=true;
 oldHeader.remove();document.querySelector('.toolbar').remove();
-byId('render-status').setAttribute('data-fk-primary-status','');compactShell({header:shell.header,status:document.querySelector('.statusbar')});
+byId('render-status').setAttribute('data-fk-primary-status','');document.querySelector('.statusbar').append(shell.offlineStatus);shell.status.remove();compactShell({header:shell.header,status:document.querySelector('.statusbar')});
+// The kit's bar stays one slim line; the sheet's own controls have the row below it.
+const actionBar=document.createElement('div');actionBar.className='fk-compact action-bar';shell.toolbar.hidden=false;actionBar.append(shell.toolbar);shell.header.after(actionBar);
+shell.toolbar.append(document.getElementById('cancel-render'));
 for(const id of ['hashbin-cid','hashbin-load','hashbin-save','hashbin-status','hashbin-dialog','share-dialog','offline-dialog'])byId(id)?.remove();
 byId('hashbin-panel').hidden=false;byId('hashbin-panel-close').remove();
 const drafts=new LocalDrafts({storage:createStorage({prefix:config.storagePrefix}),key:'draft',serialize:value=>JSON.stringify(toDocument(value)),parse:text=>type.normalize(JSON.parse(text))});
@@ -257,6 +260,10 @@ const scheduler = new RenderScheduler({
     $("cancel-render").hidden = !busy;
     if (status === "error") {
       $("render-status").textContent = `Error: ${detail.message}`;
+      recordStep("could not render", { format: currentType, name: detail.name });
+      // Only an engine's own failure: an ordinary Error is about the reader's formulas.
+      const report = /^(?:Type|Range|Reference)Error$/.test(detail.name) && reportButton(detail, { doing: "Rendering" });
+      if (report) $("render-status").append(" ", report);
       setPreview(preview, `<p class="error"></p>`);
       preview.firstElementChild.textContent = detail.message;
     } else
@@ -360,6 +367,7 @@ format.onchange = () => {
     currentAttachments = undefined;
   }
   currentProfile = undefined;
+  recordStep("chose a format", { format: selectedType() });
   updateProfileControls();
   changed();
 };
@@ -482,7 +490,7 @@ qrButton.onclick=()=>qr.open(urlState.build(snapshot(),{run:autoRun&&!aiHold}).h
 renderButton.onclick=()=>{aiHold=false;renderButton.hidden=autoRun;scheduler.schedule(getSource(),{},true);};
 mobileTabs=mountMobileTabs({desktop:true,container:document.querySelector('.fk-toolbar'),panels:[{label:'Code',panel:$('source-pane')},{label:'Preview',panel:$('preview-pane')}],onChange:index=>{const next=index===-1?'split':index===1?'preview':'source';if(next!==view.getView())view.setView(next,workspaceReady);editor?.resize();}});
 mobileTabs.select(view.getView()==='split'?'split':view.getView()==='preview'?1:0);
-const library=await openLibrary({config,type}).catch(error=>{$('render-status').textContent=error.message;return null;});
+const library=await openLibrary({config,type}).catch(error=>{showFailure($('render-status'),error,{doing:'Opening the library'});return null;});
 async function applyStoredDoc(doc){
  const checked=type.normalize(doc),state=checked.sheets,revision=sourceRevision;if(state.inputSnapshot)await verifyInputSnapshot(state.inputSnapshot,checked.src);await verifyAttachments(state.attachments);if(revision!==sourceRevision)throw Error('Document changed while checking this document. Open it again.');panel.cancelLoad();scheduler.cancel();renderController?.abort();sourceRevision++;
  currentCID=null;currentProfile=state.profile;currentInputSnapshot=state.inputSnapshot;currentAttachments=state.attachments;format.value=state.format;setSource(checked.src);setting=true;applyView(state.view,false);setting=false;
@@ -536,6 +544,7 @@ async function restore() {
       return;
     }
     const state = readURL(location.href);
+    recordStep("opened a sheet", { from: state.kind, format: state.format });
     format.value = state.format;
     currentProfile = state.profile;
     currentInputSnapshot = state.inputSnapshot;
@@ -574,7 +583,7 @@ async function restore() {
     else if(state.kind==='url')$('render-status').textContent='Remote source loaded — press Render once in More.';
   } catch (error) {
     if (revision === sourceRevision) {
-      $("render-status").textContent = error.message;$("hashbin-status").textContent=error.message;
+      showFailure($("render-status"), error, { doing: "Opening the link" });$("hashbin-status").textContent=error.message;
       preview.textContent = error.message;
     }
   }

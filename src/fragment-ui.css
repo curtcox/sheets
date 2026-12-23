@@ -14,3 +14,5 @@
 #workspace[data-fk-view="single"]{grid-template-columns:1fr!important;grid-template-rows:1fr!important}
 
 @media(max-width:767px){#workspace[data-fk-view="split"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}#workspace[data-fk-view="split"]>.fk-view-panel{grid-row:1;height:100%;grid-column:auto}}
+.action-bar{flex-shrink:0;padding:4px 8px;border-bottom:1px solid var(--fk-border)}
+@media print{.action-bar{display:none!important}}

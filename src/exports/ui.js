@@ -6,6 +6,7 @@ import { sourceDownload, projectDownload } from "../downloads.js";
 import { SheetShareClient, knownShortLink } from "../share-links.js";
 import { fileName } from "../downloads.js";
 import { pagesLink } from "./pages.js";
+import { showFailure, recordStep } from "../../vendor/fragment-kit-v0.12.0/src/index.js";
 import { prepareWordMedia } from "./media.js";
 import {
   loadGoogleIdentity,
@@ -253,6 +254,7 @@ export function setupExports({
     let printFrame;
     try {
       const state = getState(), result = getResult(), id = target.value, dest = destination.value;
+      recordStep("exported", { as: id, to: dest });
       const check = () => {
         signal.throwIfAborted();
         if (!ready || before !== identity())
@@ -354,9 +356,8 @@ export function setupExports({
       }
     } catch (e) {
       printFrame?.remove();
-      status.textContent = signal.aborted
-        ? "Export cancelled or timed out. If an upload had started, check Drive before retrying."
-        : e.message;
+      if (signal.aborted) status.textContent = "Export cancelled or timed out. If an upload had started, check Drive before retrying.";
+      else showFailure(status, e, { doing: "Exporting", instructions: true });
     } finally {
       finish();
     }
