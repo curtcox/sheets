@@ -1,5 +1,5 @@
 // Sheets keeps offline downloads opt-in; the kit owns verification and atomic updates.
-import{OfflineClient,showFailure}from'../vendor/fragment-kit-v0.12.0/src/index.js';
+import{OfflineClient,showFailure}from'../vendor/fragment-kit-v0.12.1/src/index.js';
 const base=new URL('../',import.meta.url),workerURL=new URL('sw.js',base);
 let watching=false;
 export function watchOfflineUpdates(beforeReload=()=>{}){

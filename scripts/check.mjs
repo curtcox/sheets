@@ -29,9 +29,9 @@ const tasks = spawnSync(process.execPath, ["node_modules/todo/scripts/tasklines.
 if (tasks.status) process.exitCode = 1;
 
 if(!process.exitCode){
- const{verifyManifest}=await import('../vendor/fragment-kit-v0.12.0/tools/vendor-sync.mjs');
+ const{verifyManifest}=await import('../vendor/fragment-kit-v0.12.1/tools/vendor-sync.mjs');
  const{offlineManifest}=await import('./offline-assets.mjs');
- const{renderGallery}=await import('../vendor/fragment-kit-v0.12.0/tools/render-gallery.mjs');
- await verifyManifest('vendor/fragment-kit-v0.12.0');await offlineManifest('.',true);await renderGallery('gallery.config.mjs',true);
+ const{renderGallery}=await import('../vendor/fragment-kit-v0.12.1/tools/render-gallery.mjs');
+ await verifyManifest('vendor/fragment-kit-v0.12.1');await offlineManifest('.',true);await renderGallery('gallery.config.mjs',true);
  const catalog=spawnSync(process.execPath,['scripts/gallery-catalog.mjs','--check'],{stdio:'inherit'});if(catalog.status)process.exitCode=1;
 }

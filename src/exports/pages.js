@@ -1,4 +1,4 @@
-import { compress } from "../../vendor/fragment-kit-v0.12.0/src/index.js";
+import { compress } from "../../vendor/fragment-kit-v0.12.1/src/index.js";
 // Match Pages' legacy envelope, accepted by its current Fragment Kit reader.
 export function pagesLink(snapshot) {
   const text = snapshot.html;

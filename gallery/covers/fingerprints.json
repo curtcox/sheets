@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "src/fragment-config.js": "9dfd69254deafb05107777d37416b9c2afe3192a837abc083d017932095b223e",
-    "src/sheets-document.js": "799c6d0c412a1876ce7438ad0f4ebe2adf13e529710d5938d6b2ae4b08e1cb3c",
+    "src/fragment-config.js": "38e8cc4e03644bc1c9790e5a18f0ef9d1854a7d288f0f1dde5d83607504c5516",
+    "src/sheets-document.js": "cd8a9d1fe56633270b2ed5842f0eee75d57f2f70521b55673fcc7ffc4c9109c7",
     "scripts/render-gallery.mjs": "25adf5f39c3d4b80a900dcc2067290f51a1da50ba361e4c5b36a1e08e1dc766f",
     "examples/catalog.json": "d762151fd6de393c630d0a84970aa84af29ff26d4ff7cb0a2b28d37994cb069d",
     "examples/gfm/basic.md": "819a01622ca86c3f10b64f4cf6a30883d7ef51db5598c572684f882ed1fc827d",
