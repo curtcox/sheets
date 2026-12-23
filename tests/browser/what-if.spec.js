@@ -78,7 +78,7 @@ test("Numbat scenarios compare watched outputs and apply in one undo step", asyn
 
   await page.locator('#preview button[data-action="apply-scenario"][data-scenario="Long local"]').click();
   await expect(table.locator("tbody tr:nth-child(1) td").first()).toHaveText("4 h");
-  await expect(page.locator('#preview input[data-control="numbat:distance"]')).toHaveValue("240");
+  await expect(page.locator('#preview input[data-control="numbat:distance"]')).toHaveJSProperty("valueAsNumber", 240);
   await expect(page.locator('#preview input[data-control="numbat:highway"]')).not.toBeChecked();
 
   await page.evaluate(() => ace.edit("editor").undo());
