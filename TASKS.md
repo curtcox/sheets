@@ -181,3 +181,10 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Done when: the chosen tool runs in npm run check and CI, with thresholds and a shrinking baseline, and it reports the format lists if they are put back.
 - [ ] Make the architecture checks part of the release checklist ^release-arch-gate #P2 after:arch-check
   Add to the release checklist in plan/compatibility-roadmap.md: the architecture check, and the boundary and duplication checks once they land, pass with no baseline growth, and a new format touches only its folder and its catalog entry. Owner reviews the checklist change.
+
+## Diagnostics
+
+- [ ] Fragment Kit releases "Report a problem" (its ^diag-kit) ^diag-ready who:fragmentkit #external
+- [ ] "Report a problem": send a diagnostic log through SubEtha ^diagnostics needs:tests who:claude after:diag-ready
+  Owner decisions 2026-12-22. An app sends a log only when the person agrees: they press "Report a problem", or accept the offer made after an error. They see exactly what will be sent first. Tokens, keys and message contents are always removed. Reports are encrypted on the sender's device; only the topic's owner, and agents the owner gives a read-only key, can read them. Everyone can report, signed in or not. An unpaid user can send 5 reports an hour and 20 a day from one device; a report sent in parts counts once.
+  Take it from the pinned Fragment Kit release, set this app's topic in its configuration (none in a fork until its owner sets one), and record this app's own steps and errors. Leave out cell contents and formulas unless the person adds them. Test that reporting works signed out, that planted secrets are removed, and that nothing is sent without agreement. Disclose it where the app says what it sends.
