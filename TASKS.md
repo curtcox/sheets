@@ -169,9 +169,10 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
 - [/] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source who:claude
   Fields such as inserts {table, picture}, workbookFormulas, customEditorMode, needsVerifiedInputs. Replace the lists and branches in app.js:132,167,358, insert-content.js:45,126, import-table.js:33, project-state.js:7, picture-import.js, editor-modes.js:129, exports/workbook.js:72, exports/ui.js:128, downloads.js:33, compatibility-profiles.js:50,57.
   Done when: no module outside src/formats/ compares a format id with a string literal, and messages such as 'Choose Org or Markdown' are built from the catalog.
-- [ ] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities
+- [/] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities who:claude
   Org and Markdown markup is written in src/picture-import.js (pictureSource) and src/import-table.js. Add plugin hooks (e.g. pictureSource, tableSource) and call them from those modules.
   Done when: those modules have no per-format branch and inserted source is byte-identical on the existing tests.
+  Claimed with --force before ^format-capabilities is ticked: both change the same insert modules, so they land together
 - [ ] Add an architecture check to npm run check and CI ^arch-check #P1
   Fail on: format-id string literals outside src/formats/; DOM globals (document, window, querySelector) in src/formats/ and src/workers/; HTML insertion (innerHTML, insertAdjacentHTML, outerHTML) outside an allow-list of modules. Use a ratchet baseline like scripts/check-file-sizes.mjs so it can land before the fixes.
   Done when: npm run check runs it, CI fails on a new violation, the baseline only shrinks, and AGENTS.md points to the check instead of restating the rules.
