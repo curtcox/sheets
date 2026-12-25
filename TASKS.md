@@ -153,7 +153,7 @@ From a review on 2026-12-20: knowledge of individual formats has leaked out of t
 catalog into core modules, as repeated lists of format ids and per-format branches, and
 nothing checks for it. Fix the leaks, then add checks so they cannot return.
 
-- [ ] Derive every list of formats from the registry catalog ^format-catalog-source #P1
+- [/] Derive every list of formats from the registry catalog ^format-catalog-source #P1 who:claude
   The ids are repeated in src/fragment-config.js:8 and src/sheets-document.js:9-19, and the file extensions in scripts/file-size-limits.mjs:35; derive all of them from catalog in src/formats/registry.js.
   Done when: adding a format to the catalog is the only list edit; a unit test fails if any copy differs; the AGENTS.md line asking to register a format in several places is rewritten to match.
 - [ ] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source
