@@ -102,8 +102,9 @@ Take tasks in order. A delivered slice does not close its whole format.
   Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
   Upgraded DOMPurify 3.4.17 -> 3.5.1 (npm audit: 0 vulnerabilities), rebuilt vendor bundles including Mermaid, updated offline manifest; check, 464 unit tests, CSP and 672 GFM browser DOM tests pass.
 - [ ] List the desktop-only tools from NATIVE-1 as unsupported in the docs ^native-unsupported needs:docs
-- [/] Upgrade es-toolkit past 1.53.0, which npm audit reports as high severity ^es-toolkit #P0 who:claude
+- [x] Upgrade es-toolkit past 1.53.0, which npm audit reports as high severity ^es-toolkit #P0 who:claude done:2026-12-24
   GHSA-mc5p-3gj7-h877 (compat template injection), through Mermaid 12.2.0. Found 2026-12-24. Rebuild the vendored Mermaid if its bundle contains the affected code.
+  es-toolkit 1.52.0 -> 1.54.0 (npm audit: 0 vulnerabilities); Mermaid bundle rebuilt, and the vendor script now clears old hashed chunks and licences. The bundle never contained the affected template code. 13 Chromium diagram, example and export tests pass.
 
 ## Not queued
 
