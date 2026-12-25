@@ -102,7 +102,7 @@ Take tasks in order. A delivered slice does not close its whole format.
   Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
   Upgraded DOMPurify 3.4.17 -> 3.5.1 (npm audit: 0 vulnerabilities), rebuilt vendor bundles including Mermaid, updated offline manifest; check, 464 unit tests, CSP and 672 GFM browser DOM tests pass.
 - [ ] List the desktop-only tools from NATIVE-1 as unsupported in the docs ^native-unsupported needs:docs
-- [ ] Upgrade es-toolkit past 1.53.0, which npm audit reports as high severity ^es-toolkit #P0
+- [/] Upgrade es-toolkit past 1.53.0, which npm audit reports as high severity ^es-toolkit #P0 who:claude
   GHSA-mc5p-3gj7-h877 (compat template injection), through Mermaid 12.2.0. Found 2026-12-24. Rebuild the vendored Mermaid if its bundle contains the affected code.
 
 ## Not queued
@@ -159,13 +159,13 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   The ids are repeated in src/fragment-config.js:8 and src/sheets-document.js:9-19, and the file extensions in scripts/file-size-limits.mjs:35; derive all of them from catalog in src/formats/registry.js.
   Done when: adding a format to the catalog is the only list edit; a unit test fails if any copy differs; the AGENTS.md line asking to register a format in several places is rewritten to match.
   URL state, saved documents and size limits read the ids and extensions from catalog; tests/unit/format-catalog.test.js compares folders, guides, guide examples, docs/url-format.md, links, saved documents and size rules with it; AGENTS.md rewritten.
-- [ ] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source
+- [/] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source who:claude
   confidence() in src/formats/registry.js is one switch kept apart from the catalog, and each plugin's detect calls back into it. Make detection declarative per entry (patterns and scores), still dependency-free.
   Done when: detection results are unchanged on every example and fixture, and confidence() has no per-format branch.
-- [ ] Allow working Excel formulas only for formats that declare them ^workbook-allowlist #P1
+- [/] Allow working Excel formulas only for formats that declare them ^workbook-allowlist #P1 who:claude
   src/exports/workbook.js:72 blocks a fixed list of formats, so a format missing from the list is not blocked. Check whether that is a wrong result today, then switch to an allow-list (or the workbookFormulas field from ^format-capabilities).
   Done when: a test shows a format outside the allow-list gets the values-only error.
-- [ ] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source
+- [/] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source who:claude
   Fields such as inserts {table, picture}, workbookFormulas, customEditorMode, needsVerifiedInputs. Replace the lists and branches in app.js:132,167,358, insert-content.js:45,126, import-table.js:33, project-state.js:7, picture-import.js, editor-modes.js:129, exports/workbook.js:72, exports/ui.js:128, downloads.js:33, compatibility-profiles.js:50,57.
   Done when: no module outside src/formats/ compares a format id with a string literal, and messages such as 'Choose Org or Markdown' are built from the catalog.
 - [ ] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities
