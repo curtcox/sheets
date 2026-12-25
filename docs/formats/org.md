@@ -836,7 +836,7 @@ These entries share the [central limitations ledger](../limitations.md). Each it
 
 | ID | Status | Area |
 | --- | --- | --- |
-| ORG-01 | Known gap | Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser |
+| ORG-01 | Intentional | Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser |
 | ORG-02 | Known gap | Remaining Org target syntax, numeric modes, iteration and native layout are incomplete |
 | ORG-03 | Intentional | Surrounding Org prose renders a documented basic subset, not the full Org exporter |
 | ORG-04 | Known gap | Goal seek and per-cell notes remain open |

@@ -244,7 +244,7 @@ Sheets is registered with public client ID
 exactly: the production `/index.html` URI is not registered. Saving is enabled through the toolbar panel.
 
 Public CIDs load without sign-in and are verified against their CID. Saves use
-HashBin Publish through the pinned SDK (`/sdk/v0.4.0/`): hashbin.org shows the
+HashBin Publish through the SDK vendored with Fragment Kit: hashbin.org shows the
 retention, exact price and balance and takes the approval, so Sheets never holds a
 HashBin credential on the shared `curtcox.github.io` origin. A blocked popup falls
 back to a redirect that restores source, format, view and inputs. A

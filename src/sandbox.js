@@ -1,12 +1,13 @@
 // Python and R cells run in HashBin SDK sandboxes: a worker inside an opaque-origin iframe,
 // so code from a shared document cannot reach this origin's storage, service worker or pages.
 // The frame inherits its parent's Content-Security-Policy, so that lists the bootstrap's hash.
-/** Pinned so a later SDK change cannot reach this app; upgrade deliberately. */
-export const HASHBIN_SDK_URL = "https://hashbin.org/sdk/v0.4.0/hashbin.js";
+// The kit's vendored SDK copy is pinned and integrity-checked; upgrade deliberately, since the
+// policy's hash must match this version's bootstrap.
+const SDK = "../vendor/fragment-kit-v0.12.1/vendor/hashbin-sdk-v0.4.0.mjs";
 
 let sdk;
 export function loadHashBinSDK() {
-  sdk ||= import(HASHBIN_SDK_URL);
+  sdk ||= import(SDK);
   sdk.catch(() => (sdk = null));
   return sdk;
 }

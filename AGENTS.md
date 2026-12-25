@@ -89,9 +89,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§8.3.2, §12.1.1** `src/sandbox.js` imports `https://hashbin.org/sdk/v0.4.0/hashbin.js` at runtime,
-  without SRI, although kit 0.8.1 vendors that SDK. Plan: import the kit's vendored,
-  integrity-tracked copy. Task: `^vendored-sdk`.
 - **§5.1, §5.2** `legacyWriter` writes new links with the document in the query (`?compressed=` or
   `?doc=`) instead of the `#v1.` fragment. Plan: remove `legacyWriter`, since the fleet's 0.8.1
   readers accept `#v1.` (docs/contracts.md "legacyWriter").
@@ -106,7 +103,7 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
   move the module into the kit, or retire it when the migration window ends (owner to decide). Task:
   `^domain-migration`.
 - **§10.5, §8.3.3** The Google Docs export holds a Google Drive OAuth access token on the app origin.
-  Plan: owner to decide. Either declare this as allowed optional Google integration (§3.1.3), or
-  move token handling to a separate origin. Task: `^google-token`.
+  Approved by the owner on 2026-12-16 as an optional Google integration (§3.1.3): a token is
+  requested only when the reader starts that export, and nothing else in the app needs it.
 
 Not yet audited: §5.5 (format parsers), §6.2, §7.6 (export losses), §10.1 (CDN destinations), §11.

@@ -4,6 +4,17 @@ This page is generated from the shared [compatibility ledger](compatibility.json
 
 See the [feature comparison and glossary](format-comparison.md) for capability definitions. The same ledger supplies the status summaries in each format guide.
 
+## Desktop-only tools
+
+Sheets runs entirely in the browser. These need software installed on a computer, so they are unsupported and are not planned:
+
+- Emacs Lisp formulas and Org Babel blocks (ORG-01)
+- Python Beancount plugins (BEAN-01)
+- The Quarto command line, and Pandoc with its filters and output formats (QT-01)
+- Julia cells (QT-03)
+- Python packages with native code outside the Pyodide distribution (QT-04)
+- R packages without a webR build, and R features that need the operating system (QT-14)
+
 ## GitHub Markdown
 
 See the [GitHub Markdown guide](formats/gfm.md). Compatibility target: cmark-gfm 0.29.0.gfm.13 / markdown-it 15.0.3.
@@ -92,7 +103,7 @@ See the [CalcFile guide](formats/calcfile.md). Compatibility target: CalcFile b1
 
 See the [Org tables guide](formats/org.md). Compatibility target: Emacs numeric fixture oracle; documented Calc subset.
 
-- **ORG-01 — Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser** (Known gap). Sheets runs a JavaScript Org spreadsheet subset rather than Emacs. Arbitrary Emacs Lisp formulas produce explicit diagnostics instead of executing, except the three in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17). Org Babel source blocks display as literal code without executing. Remaining Calc numeric/target/iteration gaps are tracked separately in ORG-02; desktop Emacs execution is scoped to NATIVE-1.
+- **ORG-01 — Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser** (Intentional). Sheets runs a JavaScript Org spreadsheet subset rather than Emacs. Arbitrary Emacs Lisp formulas produce explicit diagnostics instead of executing, except the three in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17). Org Babel source blocks display as literal code without executing. Remaining Calc numeric/target/iteration gaps are tracked separately in ORG-02; desktop Emacs will not be added.
 
 - **ORG-02 — Remaining Org target syntax, numeric modes, iteration and native layout are incomplete** (Known gap). Numeric named bindings, same-document remote cells/ranges, Org timestamps, duration modes (;T/;t/;U) and Emacs Calc default/explicit numeric modes work (ORG-09, ORG-21). The explicit Emacs-order profile supplies row-major sorted columns, protected fields, sorted field formulas and duplicate-target rejection; Legacy retains source-order links. Target ranges, relative targets in Emacs order, dynamic remote indirection, A1 remote notation, cross-file/ID references, iteration, native property/external or nonnumeric bindings, Calc symbolic/complex/unit results and exact Emacs display-width/full export layout remain unsupported. Header groups and numeric column alignment are supported (ORG-12); rich table-cell markup, captions, column groups, native width handling and export omission of calculation marker rows/columns remain incomplete. Remote and Calc failure diagnostics retain the affected cell instead of native symbolic or #ERROR text. Numeric conditional formulas and comparisons are supported (ORG-10), while vector/symbolic conditions and comparisons, logical operators and ternary syntax remain unsupported. Opt-in thousands grouping and grouped currency display are supported in preview and document exports via #+SHEETS_FORMAT: without changing ;%.2f values or feeding decorated text back into calculation (ORG-20). Versioned SHEETS_INPUT declarations import verified CID-pinned numeric Org constants under explicit scalar namespaces (ORG-14). Portable Org snapshots retain verified numeric input bytes (FILE-1B); general cross-file tables, recursive imports and multi-format bundles remain FILE-1 work. UTF-8 BOM and CRLF files parse through normalized input; shared/editor source remains exact, while recalculated source uses LF without a BOM.
 
@@ -186,7 +197,7 @@ See the [Hurmet guide](formats/hurmet.md). Compatibility target: Hurmet 24abefda
 
 See the [Beancount guide](formats/beancount.md). Compatibility target: Beancount 3.2.0 / beanquery 0.2.0.
 
-- **BEAN-01 — Includes, Python plugins, push/pop directives and BQL queries are unsupported** (Known gap). Sheets runs a project-owned core JavaScript Beancount engine rather than Python Beancount or a full BQL query environment. include, plugin, pushtag/poptag, pushmeta/popmeta, document, custom and query directives report explicit diagnostics. Multi-file includes are scoped to FILE-1, Python plugins to NATIVE-1, remaining cost/lot syntax to BEAN-09, multi-posting inference to BEAN-02 and remaining rounding options to BEAN-06. Per-unit/total costs, date/label selectors and six booking methods are resolved in BEAN-07/08.
+- **BEAN-01 — Includes, Python plugins, push/pop directives and BQL queries are unsupported** (Known gap). Sheets runs a project-owned core JavaScript Beancount engine rather than Python Beancount or a full BQL query environment. include, plugin, pushtag/poptag, pushmeta/popmeta, document, custom and query directives report explicit diagnostics. Python plugins need desktop Python and will not be added. Multi-file includes are scoped to FILE-1, remaining cost/lot syntax to BEAN-09, multi-posting inference to BEAN-02 and remaining rounding options to BEAN-06. Per-unit/total costs, date/label selectors and six booking methods are resolved in BEAN-07/08.
 
 - **BEAN-02 — Transactions infer at most one missing posting amount** (Known gap). Transactions currently infer at most **one missing posting amount**, and cost transactions with a missing posting require one known weight commodity. Multi-posting inference across independent commodities remains open for BEAN-2B. Native cost/price weight balancing and unvalued holdings display are tracked separately in BEAN-11.
 
@@ -220,7 +231,7 @@ See the [Quarto guide](formats/quarto.md). Compatibility target: Quarto 1.10.19 
 
 - **QT-02 — Broader notebook metadata, output modes and native execution policies remain incomplete** (Known gap). Include, warning, explicit error controls, plot alt text, document figure dimensions and R cell figure sizes are supported. Typed invalid/unsupported keys retain source locations. Structured authors, independent message controls, raw output modes, broader metadata, per-plot alt/caption arrays and full image attributes remain unsupported. Sheets retains continue-after-error by default instead of the CLI stop default, stops the rest of a failed cell, and provides partial previews; error:false halts only later cells in the affected independent language session. Plot formats, DPI/retina, exact cropping/font/pixel parity and full native engine recovery remain incomplete.
 
-- **QT-03 — OJS and Julia cells display source without executing in the browser** (Known gap). **Python and R execute; OJS and Julia cells display source with a notice without executing.** Observable JS is scoped to the OJS-1 sandbox experiment and Julia to NATIVE-1. Upstream braced-vs-plain fence rules are tracked separately in QT-13.
+- **QT-03 — OJS and Julia cells display source without executing in the browser** (Known gap). **Python and R execute; OJS and Julia cells display source with a notice without executing.** Observable JS is scoped to the OJS-1 sandbox experiment. Julia needs a desktop installation and will not be added. Upstream braced-vs-plain fence rules are tracked separately in QT-13.
 
 - **QT-04 — Python runs in pinned Pyodide 0.27.7 without native desktop packages or OS access** (Known gap). Python runs in pinned Pyodide 0.27.7 inside an opaque-origin sandbox. Imports load packages through Pyodide's supported import mechanism; packages outside its distribution, unsupported native extensions and system-level access are unavailable in the browser.
 

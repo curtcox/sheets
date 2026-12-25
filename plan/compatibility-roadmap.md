@@ -85,11 +85,9 @@ for CF-05 (FORMAT-1) and task toggles for GFM-04 (UI-1).
 - **OJS-1 — reactive cells:** a time-boxed Observable runtime experiment in a
   separate sandbox with a bounded output protocol; widgets never reach editor
   storage or insert unsanitized HTML.
-- **NATIVE-1 — local companion:** an optional service that runs pinned upstream
-  tools against an explicitly supplied project and returns diagnostics and
-  artifacts, with cancellation, resource limits and authenticated origin-bound
-  communication. The static editor stays independently usable. A generic native
-  backend cannot provide Calca's proprietary engine.
+- **NATIVE-1 — local companion:** declined on 2026-12-16. Sheets stays
+  browser-only; the [ledger](../docs/limitations.md#desktop-only-tools) lists the
+  desktop-only tools this leaves unsupported.
 
 Browser package, memory and storage limits cannot be made unbounded. Publish a
 measured support matrix and a usable alternative rather than raising global

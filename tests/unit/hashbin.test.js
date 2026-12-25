@@ -155,10 +155,15 @@ test("saves go through HashBin Publish with the pinned SDK and verify the CID", 
   store.client.publish = async () => ({ cid: "not-valid" });
   await assert.rejects(store.publish(payload, snapshot), /CID/);
   await assert.rejects(new HashBinStore().init(), /registered client ID/);
-  assert.match(
-    readFileSync(new URL("../../src/sandbox.js", import.meta.url), "utf8"),
-    /hashbin\.org\/sdk\/v0\.4\.0\/hashbin\.js/,
-  );
+});
+test("every page policy allows the sandbox SDK's bootstrap and no remote SDK", async () => {
+  const read = (path) => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
+  const sdk = read("src/sandbox.js").match(/const SDK = "\.\.\/([^"]+)"/)[1];
+  const { SANDBOX_BOOTSTRAP_HASH } = await import("../../" + sdk);
+  for (const page of ["index.html", "docs.html", "gallery.html", "src/workers/sandbox-host.html"]) {
+    assert.ok(read(page).includes(`'${SANDBOX_BOOTSTRAP_HASH}'`), `${page} needs ${SANDBOX_BOOTSTRAP_HASH}`);
+    assert.doesNotMatch(read(page), /hashbin\.org\/sdk/, page);
+  }
 });
 test("redirect saves restore the document after approval or cancellation", async () => {
   const transactionStorage = memory(),

@@ -71,6 +71,14 @@
       "guide": null
     }
   },
+  "desktopOnly": [
+    { "tool": "Emacs Lisp formulas and Org Babel blocks", "id": "ORG-01" },
+    { "tool": "Python Beancount plugins", "id": "BEAN-01" },
+    { "tool": "The Quarto command line, and Pandoc with its filters and output formats", "id": "QT-01" },
+    { "tool": "Julia cells", "id": "QT-03" },
+    { "tool": "Python packages with native code outside the Pyodide distribution", "id": "QT-04" },
+    { "tool": "R packages without a webR build, and R features that need the operating system", "id": "QT-14" }
+  ],
   "items": [
     {
       "id": "GFM-01",
@@ -495,12 +503,12 @@
       "format": "org",
       "title": "Arbitrary Emacs Lisp formulas and Org Babel blocks do not execute in the browser",
       "kind": "environment",
-      "status": "open",
+      "status": "retained",
       "priority": "P3",
       "milestone": "NATIVE-1",
       "dependsOn": [],
-      "expected": "Keep arbitrary Emacs Lisp formulas (outside ORG-17 drawing functions) and Org Babel blocks diagnosed and non-executing in the static browser; evaluate an optional local Emacs companion under NATIVE-1 only after a trust/architecture decision.",
-      "disclosure": "Sheets runs a JavaScript Org spreadsheet subset rather than Emacs. Arbitrary Emacs Lisp formulas produce explicit diagnostics instead of executing, except the three in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17). Org Babel source blocks display as literal code without executing. Remaining Calc numeric/target/iteration gaps are tracked separately in ORG-02; desktop Emacs execution is scoped to NATIVE-1.",
+      "expected": "Keep arbitrary Emacs Lisp formulas (outside ORG-17 drawing functions) and Org Babel blocks diagnosed and non-executing in the static browser. Sheets stays browser-only: the local companion (NATIVE-1) was declined on 2026-12-16.",
+      "disclosure": "Sheets runs a JavaScript Org spreadsheet subset rather than Emacs. Arbitrary Emacs Lisp formulas produce explicit diagnostics instead of executing, except the three in-cell bar functions orgtbl-ascii-draw, orgtbl-uc-draw-grid and orgtbl-uc-draw-cont (ORG-17). Org Babel source blocks display as literal code without executing. Remaining Calc numeric/target/iteration gaps are tracked separately in ORG-02; desktop Emacs will not be added.",
       "baselineDisclosure": "This is a JavaScript spreadsheet subset, not Emacs Org, Babel, or the complete Emacs Calc language. Emacs Lisp formulas are explicitly unsupported.",
       "reproducer": {
         "path": "examples/org/error.org"
@@ -903,8 +911,8 @@
       "priority": "P2",
       "milestone": "FILE-1",
       "dependsOn": [],
-      "expected": "Support user-selected include manifests under FILE-1 with cycle/size bounds, evaluate optional native plugin/BQL execution under NATIVE-1, and keep unsupported directives diagnosed at their source lines.",
-      "disclosure": "Sheets runs a project-owned core JavaScript Beancount engine rather than Python Beancount or a full BQL query environment. include, plugin, pushtag/poptag, pushmeta/popmeta, document, custom and query directives report explicit diagnostics. Multi-file includes are scoped to FILE-1, Python plugins to NATIVE-1, remaining cost/lot syntax to BEAN-09, multi-posting inference to BEAN-02 and remaining rounding options to BEAN-06. Per-unit/total costs, date/label selectors and six booking methods are resolved in BEAN-07/08.",
+      "expected": "Support user-selected include manifests under FILE-1 with cycle/size bounds, and keep Python plugins, BQL and other unsupported directives diagnosed at their source lines.",
+      "disclosure": "Sheets runs a project-owned core JavaScript Beancount engine rather than Python Beancount or a full BQL query environment. include, plugin, pushtag/poptag, pushmeta/popmeta, document, custom and query directives report explicit diagnostics. Python plugins need desktop Python and will not be added. Multi-file includes are scoped to FILE-1, remaining cost/lot syntax to BEAN-09, multi-posting inference to BEAN-02 and remaining rounding options to BEAN-06. Per-unit/total costs, date/label selectors and six booking methods are resolved in BEAN-07/08.",
       "baselineDisclosure": "This is a project-owned core JavaScript engine, not Python Beancount or a full query environment. Includes, plugins, advanced options, advanced booking methods, lot selectors, total-cost syntax, and multi-commodity interpolation across multiple missing amounts are unsupported.",
       "reproducer": {
         "path": "tests/unit/beancount.test.js"
@@ -1064,8 +1072,8 @@
       "priority": "P3",
       "milestone": "OJS-1",
       "dependsOn": [],
-      "expected": "Evaluate a bounded sandboxed Observable runtime in OJS-1 and desktop Julia via NATIVE-1; keep unsupported executable languages visibly disclosed without execution.",
-      "disclosure": "**Python and R execute; OJS and Julia cells display source with a notice without executing.** Observable JS is scoped to the OJS-1 sandbox experiment and Julia to NATIVE-1. Upstream braced-vs-plain fence rules are tracked separately in QT-13.",
+      "expected": "Evaluate a bounded sandboxed Observable runtime in OJS-1; keep unsupported executable languages visibly disclosed without execution.",
+      "disclosure": "**Python and R execute; OJS and Julia cells display source with a notice without executing.** Observable JS is scoped to the OJS-1 sandbox experiment. Julia needs a desktop installation and will not be added. Upstream braced-vs-plain fence rules are tracked separately in QT-13.",
       "baselineDisclosure": "**Python and R execute; OJS and Julia are displayed without execution.** Ordinary language fences only display source; executable fences require braces.",
       "reproducer": {
         "path": "tests/fixtures/quarto/edge.qmd"
@@ -1085,7 +1093,7 @@
       "priority": "P2",
       "milestone": "OFFLINE-1",
       "dependsOn": [],
-      "expected": "Keep Pyodide 0.27.7 package loading bounded and sandboxed; evaluate an optional self-hosted package bundle in OFFLINE-1 and desktop Python packages in NATIVE-1.",
+      "expected": "Keep Pyodide 0.27.7 package loading bounded and sandboxed; evaluate an optional self-hosted package bundle in OFFLINE-1. Desktop-only packages stay unsupported.",
       "disclosure": "Python runs in pinned Pyodide 0.27.7 inside an opaque-origin sandbox. Imports load packages through Pyodide's supported import mechanism; packages outside its distribution, unsupported native extensions and system-level access are unavailable in the browser.",
       "baselineDisclosure": "Python uses pinned Pyodide 0.27.7. Packages outside its distribution, unsupported native extensions, and system-level access are unavailable. Imports load packages through Pyodide's supported import mechanism.",
       "reproducer": {
@@ -2211,7 +2219,7 @@
       "priority": "P2",
       "milestone": "OFFLINE-1",
       "dependsOn": [],
-      "expected": "Keep webR 0.6.0 sandboxed in the browser; evaluate optional self-hosted R packages in OFFLINE-1, session reuse in RUN-1 and native R in NATIVE-1.",
+      "expected": "Keep webR 0.6.0 sandboxed in the browser; evaluate optional self-hosted R packages in OFFLINE-1 and session reuse in RUN-1. Native R stays unsupported.",
       "disclosure": "R runs in pinned webR 0.6.0 inside an opaque-origin sandbox. Bundled or explicitly installed webR-compatible packages are available; desktop-only packages, OS access, interactive input, debugging prompts and live widgets are unavailable, and extra packages re-download on each fresh render.",
       "baselineDisclosure": "Split from QT-05 to separate webR browser-runtime bounds from missing inline R and rich knitr output.",
       "reproducer": {

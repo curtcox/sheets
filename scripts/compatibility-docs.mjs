@@ -39,6 +39,8 @@ export function validateLedger(ledger) {
         `Resolved item ${item.id} needs a reproducer and evidence.`,
       );
   }
+  for (const { tool, id } of ledger.desktopOnly ?? [])
+    if (!tool || !ids.has(id)) throw new Error(`Desktop-only tool "${tool}" names no ledger item.`);
 }
 function heading(item) {
   return `**${item.id} — ${item.title}** (${status[item.status]}).`;
@@ -52,6 +54,12 @@ export function centralPage(ledger) {
       : "This page is generated from the shared [compatibility ledger](compatibility.json). Every entry is classified as an intentional policy/upstream behavior, an open gap with a reproducer, or a resolved gap with evidence. No full-compatibility claim is implied.",
     "See the [feature comparison and glossary](format-comparison.md) for capability definitions. The same ledger supplies the status summaries in each format guide.",
   ];
+  if (ledger.desktopOnly?.length)
+    parts.push(
+      "## Desktop-only tools",
+      "Sheets runs entirely in the browser. These need software installed on a computer, so they are unsupported and are not planned:",
+      ledger.desktopOnly.map(({ tool, id }) => `- ${tool} (${id})`).join("\n"),
+    );
   for (const [format, target] of Object.entries(ledger.targets)) {
     const items = ledger.items.filter((item) => item.format === format);
     parts.push(`## ${target.label}`);
