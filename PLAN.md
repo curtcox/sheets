@@ -54,7 +54,7 @@ design/                  feature designs and decisions
 plan/                    roadmap and open work
 src/
   app.js                 wiring: editor, toolbar, URL state, scheduler, views, sharing, HashBin
-  url-state.js           query/fragment source, format, view, profile, CID
+  url-state.js           fragment document, view flag, older links, CID
   project-state.js       portable project fragments and inputs
   sheets-document.js     HashBin saved-document envelopes (versions 1–4)
   render-scheduler.js    debounce, revision counter, cancellation
@@ -95,11 +95,11 @@ one-based and appear as ACE gutter annotations and in the status bar.
 
 ### URL state
 
-[Sharing links](docs/url-format.md) is the contract: `?format`, `?view`,
-`?profile`, `?compressed` / `#src=` (fragments above 7,000 characters), project
-fragments, `#<cid>` and `?example`. Loading precedence is CID → project fragment →
-fragment source → query source → example → starter. Shares preserve the complete
-source, format, view and profile; decoding is bounded to 5 MiB.
+[Sharing links](docs/url-format.md) is the contract: `#v1.` holds the whole document,
+`#<cid>` names a saved one, and `?format`, `?view` and `?profile` override either.
+Loading precedence is CID → document fragment → query source → `?url=` → example →
+starter. Older `?compressed`, `#src=` and `#project=` links still open. Source is
+bounded to 5 MiB.
 
 ### Saved documents
 

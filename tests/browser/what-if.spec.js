@@ -1,4 +1,4 @@
-import { openMore } from "./ui.js";
+import { openMore, openSheet} from "./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -13,7 +13,7 @@ test("Org scenarios compare watched outputs, apply in one undo step and export a
   context,
 }) => {
   const src = await readFile(new URL("../fixtures/org/what-if.org", import.meta.url), "utf8");
-  await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+  await openSheet(page,writeURL(base, { src, format: "org", view: "split" }));
   await ready(page);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
 
@@ -67,7 +67,7 @@ test("Numbat scenarios compare watched outputs and apply in one undo step", asyn
     "#: scenario Short distance=500 m highway=true",
     '#: scenario "Long local" distance=240 km highway=false',
   ].join("\n") + "\n";
-  await page.goto(writeURL(base, { src, format: "numbat", view: "split" }));
+  await openSheet(page,writeURL(base, { src, format: "numbat", view: "split" }));
   await ready(page);
   await expect(page.locator("#render-status")).toContainText("Ready");
 
@@ -101,7 +101,7 @@ test("Org and Numbat sweeps render SVG line charts and tables that export withou
     "#+SHEETS_WATCH: revenue=@2$1",
     '#+SHEETS_SWEEP: price 10..50 step 10 watch revenue label "Price sweep"',
   ].join("\n") + "\n";
-  await page.goto(writeURL(base, { src: orgSweep, format: "org", view: "split" }));
+  await openSheet(page,writeURL(base, { src: orgSweep, format: "org", view: "split" }));
   await ready(page);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   await expect(page.locator("#preview .sheet-sweep svg.chart-svg.chart-kind-line")).toHaveCount(1);
@@ -128,7 +128,7 @@ test("Org and Numbat sweeps render SVG line charts and tables that export withou
     "#: watch duration",
     "#: sweep distance 50 km .. 200 km step 50 km watch duration",
   ].join("\n") + "\n";
-  await page.goto(writeURL(base, { src: numbatSweep, format: "numbat", view: "split" }));
+  await openSheet(page,writeURL(base, { src: numbatSweep, format: "numbat", view: "split" }));
   await ready(page);
   await expect(page.locator("#render-status")).toContainText("Ready");
   await expect(page.locator("#preview .sheet-sweep svg.chart-svg.chart-kind-line")).toHaveCount(1);

@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { readExamples } from "../../scripts/conformance.mjs";
@@ -66,7 +66,7 @@ for (const format of ["gfm", "asciimath", "calca", "quarto"])
   test(`${format}: shared Markdown preserves alignment, links, text and safety`, async ({
     page,
   }) => {
-    await page.goto(
+    await openSheet(page,
       writeURL("http://127.0.0.1:4173/", { src: source, format }),
     );
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
@@ -136,7 +136,7 @@ test("GFM alignment and filtered text survive rendered HTML export", async ({
   page,
   context,
 }) => {
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "gfm" }),
   );
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);

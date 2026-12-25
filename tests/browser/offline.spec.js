@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { once } from "node:events";
 import { createHash } from "node:crypto";
@@ -107,7 +107,7 @@ test("opt-in offline files support new source links, vendored workers, docs and 
     );
   }, ratesXML);
   await context.setOffline(true);
-  await page.goto(
+  await openSheet(page,
     writeURL(base, { src: "200 EUR in USD", format: "calcfile" }),
   );
   await ready(page);
@@ -116,7 +116,7 @@ test("opt-in offline files support new source links, vendored workers, docs and 
   await expect(page.locator("[data-exchange-rates]")).toContainText(
     "Using cached ECB rates",
   );
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       src: source + "\n\nA fresh offline URL.",
       format: "gfm",
@@ -149,7 +149,7 @@ test("opt-in offline files support new source links, vendored workers, docs and 
   await ready(page);
   await expect(page.locator("#preview figure.chart svg .chart-bar")).toHaveCount(3);
   for (const profile of [ASCIIMATH_FORMULAS, ASCIIMATH_PROSE]) {
-    await page.goto(
+    await openSheet(page,
       writeURL(base, { src: "sqrt(9)", format: "asciimath", profile }),
     );
     await ready(page);
@@ -160,7 +160,7 @@ test("opt-in offline files support new source links, vendored workers, docs and 
       profile === ASCIIMATH_FORMULAS ? 1 : 0,
     );
   }
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       src: "# Parent\n\n```calca\nvalue=3\n```\n\n## Child\n\nvalue =>\n\n# Sibling\n\nvalue =>\n2+2 =>",
       format: "calca",
@@ -175,7 +175,7 @@ test("opt-in offline files support new source links, vendored workers, docs and 
   await expect(page.locator("#profile")).toHaveValue(CALCA_SCOPES);
   await expect(page.locator("#preview")).toContainText("value => 3");
   await expect(page.locator("#preview")).toContainText("value => value");
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       src: "#+SHEETS_INPUT: v1 prices AAAAAAAXIytDT05TVEFOVFM6IHByaWNlPTAuMDM\n#+SHEETS_HINTS: precedence\n#+SHEETS_CONSTANTS: table\n#+CONSTANTS: price=0.03\n#+NAME: data\n| 1 | 0 | 0 |\n#+TBLFM: $3=$2+1::$2=$1+10\n\n| 0 |\n#+TBLFM: $1=remote(data,@1$3)*($prices.price==0.03)/1*1\n",
       format: "org",
@@ -195,13 +195,13 @@ test("opt-in offline files support new source links, vendored workers, docs and 
     bytes = Buffer.from(dependency), length = Buffer.alloc(6);
   length.writeUIntBE(bytes.length, 0, 6);
   const cid = length.toString("base64url") + createHash("sha512").update(bytes).digest("base64url");
-  await page.goto(writeURL(base, { src: `#+SHEETS_INPUT: v1 prices ${cid}\n| 99 |\n#+TBLFM: $1=$prices.price\n`, format: "org" }));
+  await openSheet(page,writeURL(base, { src: `#+SHEETS_INPUT: v1 prices ${cid}\n| 99 |\n#+TBLFM: $1=$prices.price\n`, format: "org" }));
   await ready(page);
   await expect(page.locator("#render-status")).toHaveText(/^2 diagnostics/);
   await expect(page.locator("#preview table:not(.org-inputs)")).toHaveText("99");
   await expect(page.locator("#preview .org-shared-inputs .error")).toBeVisible();
   const project = parseProjectFile(await readFile(new URL("../fixtures/projects/v1.sheets.json", import.meta.url), "utf8"));
-  await page.goto(writeURL(base, { ...project, format: "org" })); await ready(page);
+  await openSheet(page,writeURL(base, { ...project, format: "org" })); await ready(page);
   await page.reload(); await ready(page);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   await expect(page.locator("#profile")).toHaveValue("org-emacs-v1");
@@ -329,7 +329,7 @@ test("updates wait for activation, preserve source, and replace the old release 
   await expect(page.locator("#commit")).toHaveText("offline2");
   await ready(page);
   expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(latest);
-  expect(new URL(page.url()).hash.startsWith("#src=")).toBe(true);
+  expect(new URL(page.url()).hash.startsWith("#v1.")).toBe(true);
   await context.setOffline(true);
   await page.reload();
   await ready(page);

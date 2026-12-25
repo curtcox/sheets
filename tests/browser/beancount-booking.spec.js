@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { readURL, writeURL } from "../../src/url-state.js";
@@ -10,7 +10,7 @@ test("total costs and FIFO reductions survive reports, exports and shares", asyn
   context,
 }) => {
   const source = await fixture("fifo.bean");
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "beancount" }),
   );
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
@@ -30,7 +30,7 @@ test("total costs and FIFO reductions survive reports, exports and shares", asyn
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.locator("#share-link").inputValue();
   expect(readURL(shared)).toMatchObject({ src: source, format: "beancount" });
-  await page.goto(shared);
+  await openSheet(page, shared);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(source);
   await page.getByRole("tab", { name: "Trial balance", exact: true }).click();
@@ -48,7 +48,7 @@ test("an ambiguous default booking rejects its group; explicitly choosing FIFO f
   page,
 }) => {
   const source = await fixture("strict-ambiguous.bean");
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "beancount" }),
   );
   await expect(page.locator("#render-status")).toHaveText(/diagnostic/);

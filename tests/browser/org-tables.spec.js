@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -61,7 +61,7 @@ test("Org money values stay on one line at 800 px Split and mobile; wide tables 
 }) => {
   for (const profile of [undefined, "org-emacs-v1"]) {
     await page.setViewportSize({ width: 800, height: 800 });
-    await page.goto(writeURL("http://127.0.0.1:4173/", { src: source, format: "org", profile }));
+    await openSheet(page,writeURL("http://127.0.0.1:4173/", { src: source, format: "org", profile }));
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     const table = page.locator("#preview table");
     await readable(page, table);
@@ -91,7 +91,7 @@ test("exported Org money tables retain readable values and local scrolling witho
   page,
   context,
 }) => {
-  await page.goto(writeURL("http://127.0.0.1:4173/", { src: source, format: "org" }));
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { src: source, format: "org" }));
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   await openMore(page);await page.locator("#download-menu summary").click();
   const download = page.waitForEvent("download");

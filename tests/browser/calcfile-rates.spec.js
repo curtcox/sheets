@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
 import { ECB_URL } from "../../src/exchange-rates.js";
@@ -30,7 +31,7 @@ test("CalcFile fetches only for conversions, preserves source/sharing and reuses
     requests++;
     return route.fulfill({ body: csv, contentType: "text/csv" });
   });
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       format: "calcfile",
       src: "100 EUR+20 EUR\n100 EUR in EUR\n// 100 EUR in USD",
@@ -92,7 +93,7 @@ test("stale fallback, unavailable rates and corrupt cache entries are disclosed 
       },
       { key, cached },
     );
-    await page.goto(
+    await openSheet(page,
       writeURL(base, {
         format: "calcfile",
         src: "# Trip\n100 EUR in USD\n2+2",
@@ -137,7 +138,7 @@ test("cancelling or editing during a rate request prevents late output and cache
     await new Promise((resolve) => releases.push(resolve));
     await route.fulfill({ body: csv, contentType: "text/csv" }).catch(() => {});
   });
-  await page.goto(
+  await openSheet(page,
     writeURL(base, { format: "calcfile", src: "100 EUR in USD" }),
   );
   await expect.poll(() => releases.length).toBe(1);
@@ -164,7 +165,7 @@ test("the pinned engine reports unsupported non-EUR pairs and unsupported curren
     requests++;
     return route.fulfill({ body: csv, contentType: "text/csv" });
   });
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       format: "calcfile",
       src: "100 USD in GBP\n100 EUR in CHF\n2+2",
@@ -198,7 +199,7 @@ test("the shared ECB cache still feeds the Numbat XML and Hurmet decimal-string 
     ["numbat", "100 EUR -> USD"],
     ["hurmet", "¢`100 'EUR' = ?? USD`"],
   ]) {
-    await page.goto(writeURL(base, { format, src }));
+    await openSheet(page,writeURL(base, { format, src }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     await expect(page.locator("#preview")).toContainText("112.53");

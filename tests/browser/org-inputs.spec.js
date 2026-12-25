@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -26,7 +26,7 @@ test("verified CID constants work in both modes, with visible provenance, sharin
       expect(route.request().headers()["authorization"]).toBeUndefined();
       return route.fulfill({ body: payload, contentType: "application/json" });
     });
-    await page.goto(writeURL(base, { src: source, format: "org", profile, view: "preview" }));
+    await openSheet(page,writeURL(base, { src: source, format: "org", profile, view: "preview" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     await expect(page.locator("#preview table:not(.org-inputs) td")).toHaveText(["100", "3.00"]);
@@ -64,7 +64,7 @@ test("CID verification, missing content and malformed inputs retain cells and sh
   const original = "#+CONSTANTS: price=0.03\n#+COMMENT: " + "x".repeat(80), cid = cidFor(original);
   for (const [body, status, error] of [[original.replace("0.03", "0.04"), 200, "hash"], ["", 404, "404"]]) {
     await page.route("https://256t.us/" + cid, (route) => route.fulfill({ body, status, contentType: "text/plain" }));
-    await page.goto(writeURL(base, { src: model(cid), format: "org", profile: "org-emacs-v1" }));
+    await openSheet(page,writeURL(base, { src: model(cid), format: "org", profile: "org-emacs-v1" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^2 diagnostics/);
     await expect(page.locator("#preview table:not(.org-inputs) td")).toHaveText(["100", "99"]);
@@ -73,7 +73,7 @@ test("CID verification, missing content and malformed inputs retain cells and sh
   }
   const bad = "#+CONSTANTS: price=<img/src=x/onerror=globalThis.orgBad=1>", badCID = cidFor(bad);
   await page.route("https://256t.us/" + badCID, (route) => route.fulfill({ body: bad, contentType: "text/plain" }));
-  await page.goto(writeURL(base, { src: model(badCID), format: "org" }));
+  await openSheet(page,writeURL(base, { src: model(badCID), format: "org" }));
   await ready(page);
   await expect(page.locator("#preview .org-shared-inputs .error")).toContainText("invalid numeric");
   await expect(page.locator("#preview img,#preview script")).toHaveCount(0);
@@ -88,7 +88,7 @@ test("editing or cancelling an in-flight input fetch cannot install a stale resu
     started = true; await gate;
     await route.fulfill({ body: payload, contentType: "text/plain" }).catch(() => {});
   });
-  await page.goto(writeURL(base, { src: "#+TITLE: Before load\n| 2 | 0 |\n#+TBLFM: $2=$1*3\n", format: "org" }));
+  await openSheet(page,writeURL(base, { src: "#+TITLE: Before load\n| 2 | 0 |\n#+TBLFM: $2=$1*3\n", format: "org" }));
   await ready(page);
   await expect(page.getByRole("button", { name: "Copy recalculated source" })).toBeEnabled();
   await page.evaluate((src) => ace.edit("editor").setValue(src, -1), model(cid));
@@ -107,7 +107,7 @@ test("editing or cancelling an in-flight input fetch cannot install a stale resu
     started = true; await cancelGate;
     await route.fulfill({ body: payload, contentType: "text/plain" }).catch(() => {});
   });
-  await page.goto(writeURL(base, { src: model(cid), format: "org" }));
+  await openSheet(page,writeURL(base, { src: model(cid), format: "org" }));
   await expect.poll(() => started).toBe(true);
   await page.locator("#cancel-render").click();
   releaseCancel();

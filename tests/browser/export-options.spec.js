@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { writeURL } from '../../src/url-state.js';
-import { openMore } from './ui.js';
+import { openMore, openSheet} from './ui.js';
 import { mockHashBin } from './hashbin-mock.js';
 import { unzipSync, strFromU8 } from '../../vendor/fflate.js';
 const source = '# Export options\n\n| Name | Value |\n|---|---|\n| A | 12 |\n| B | 24 |\n\n<script>bad()</script>';
 async function open(page) {
-  await page.goto(writeURL('http://127.0.0.1:4173/', {src:source, format:'gfm'}));
+  await openSheet(page,writeURL('http://127.0.0.1:4173/', {src:source, format:'gfm'}));
   await expect(page.locator('#render-status')).toHaveText(/^(Ready|\d+ diagnostic)/);
   await openMore(page);
   await page.locator('#download-menu summary').click();
@@ -124,7 +124,7 @@ test('HashBin save returns to export with a QR that reloads the saved sheet', as
   const href = await decode(page, (await download(page)).toString());
   expect(new URL(href).hash).toBe('#'+hashbin.last.cid);
   await page.getByRole('button', {name:'Close exports'}).click();
-  await page.goto(href);
+  await openSheet(page, href);
   await expect(page.locator('#render-status')).toHaveText(/^(Ready|\d+ diagnostic)/);
   expect(await page.evaluate(() => ace.edit('editor').getValue())).toBe(source);
   await page.evaluate(() => ace.edit('editor').setValue('# Changed', -1));

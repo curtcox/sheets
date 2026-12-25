@@ -42,7 +42,7 @@ test("version-1 project fixture retains exact source, bytes, mode and view and c
 
 test("project fragments preserve complete state, clear stale parameters and honor explicit view/profile overrides", async () => {
   const document = parseProjectFile(await fixture()), url = writeURL(base + "?example=old&code=secret&keep=yes", { ...document, format: "org" }), state = readURL(url);
-  assert.ok(new URL(url).hash.startsWith("#project="));
+  assert.ok(new URL(url).hash.startsWith("#v1."));
   assert.ok(!url.includes("secret")); assert.equal(new URL(url).searchParams.get("keep"), "yes");
   assert.deepEqual(state, { src: document.src, format: "org", view: "preview", profile: document.profile, inputSnapshot: document.inputSnapshot, kind: "project" });
   const changed = new URL(url); changed.searchParams.set("view", "source"); changed.searchParams.set("compressed", LZString.compressToEncodedURIComponent("stale"));
@@ -51,6 +51,8 @@ test("project fragments preserve complete state, clear stale parameters and hono
   const cid = cidFor("stored");
   assert.equal(readURL(writeURL(url, { ...document, format: "org", cid })).kind, "hashbin");
   assert.equal(readURL(writeURL(url, { src: "plain", format: "org" })).kind, "source");
+  const older = base + "#project=" + LZString.compressToEncodedURIComponent(await fixture());
+  assert.deepEqual(readURL(older), state);
   assert.throws(() => readURL(base + "#project=" + "x".repeat(1_000_001)), /too large/);
   assert.throws(() => readURL(base + "#project=invalid!"), /decompressed/);
   assert.throws(() => readURL(base + "#project=" + LZString.compressToEncodedURIComponent('{"format":"sheets-project","version":99}')), /version/);

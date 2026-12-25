@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -46,13 +46,13 @@ test("the Charts tab draws the default ledger charts, sanitized and exported", a
 test("ledger charts fit a phone, report left-out commodities and handle an empty ledger", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const src = await readFile(new URL("../fixtures/beancount/charts-single-day.bean", import.meta.url), "utf8");
-  await page.goto(writeURL(base, { src, format: "beancount", view: "preview" }));
+  await openSheet(page,writeURL(base, { src, format: "beancount", view: "preview" }));
   await ready(page);
   await page.getByRole("tab", { name: "Charts", exact: true }).click();
   await expect(charts(page)).toHaveCount(3);
   await expect(page.locator("#report-charts .chart-omitted")).toContainText("GBP only; USD postings are left out");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.goto(writeURL(base, { src: '2025-01-01 open Assets:Bank USD\n', format: "beancount", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: '2025-01-01 open Assets:Bank USD\n', format: "beancount", view: "preview" }));
   await ready(page);
   await page.getByRole("tab", { name: "Charts", exact: true }).click();
   await expect(page.locator("#report-charts")).toContainText("There are no dated postings to chart yet.");

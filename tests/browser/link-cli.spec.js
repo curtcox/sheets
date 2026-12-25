@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,12 +23,12 @@ test("CLI-generated short and long links open exact profiled source snapshots in
       ]);
       const url = stdout.trimEnd();
       expect(stdout.split("\n")).toHaveLength(2);
-      expect(new URL(url).hash.startsWith("#src=")).toBe(source.length > 10000);
+      expect(new URL(url).hash.startsWith("#v1.")).toBe(true);
       if (source.length > 10000) expect(stderr).toContain("Warning: Long link");
       else expect(stderr).toBe("");
       // The generated URL embeds a snapshot, independently of subsequent edits.
       await writeFile(filename, "Changed after creating the link.");
-      await page.goto(url);
+      await openSheet(page, url);
       await expect(page.locator("#render-status")).toHaveText(/^Ready/);
       expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(source);
       await expect(page.locator("#profile")).toHaveValue("org-emacs-v1");

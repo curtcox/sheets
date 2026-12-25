@@ -1,7 +1,7 @@
 import{openMore,closeMore}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { writeURL } from "../../src/url-state.js";
+import { readURL, writeURL } from "../../src/url-state.js";
 import { HashBinDocuments } from "../../src/hashbin.js";
 import { mockHashBin } from "./hashbin-mock.js";
 import { ORG_EMACS as profile } from "../../src/compatibility-profiles.js";
@@ -58,7 +58,7 @@ test("Emacs mode migration preserves exact source, copy, exports, views and shar
   await closeMore(page);await page.getByRole("tab", { name: "Preview", exact: true }).click();
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.locator("#share-link").inputValue();
-  expect(new URL(shared).searchParams.get("profile")).toBe(profile);
+  expect(readURL(shared).profile).toBe(profile);
   const fresh = await context.newPage();
   await fresh.goto(shared);
   await ready(fresh);
@@ -78,7 +78,7 @@ test("Emacs mode migration preserves exact source, copy, exports, views and shar
   await fresh.locator("#format").selectOption("gfm");
   await ready(fresh);
   await expect(fresh.locator("#profile-controls")).toBeHidden();
-  expect(new URL(fresh.url()).searchParams.has("profile")).toBe(false);
+  expect("profile" in readURL(fresh.url())).toBe(false);
 });
 
 test("Emacs scheduling and remote-reference DOM match native fixtures; duplicate targets retain cells", async ({
@@ -124,7 +124,7 @@ test("Org saved documents preserve the explicit mode and migrate from version 1 
   expect(await rows(page)).toEqual([["1", "11", "1"]]);
   await page.locator("#profile").selectOption(profile);
   await ready(page);
-  expect(new URL(page.url()).hash).toBe("");
+  expect(new URL(page.url()).hash).toMatch(/^#v1\./);
   await page.locator("#more-toggle").click();
   await page.locator("#hashbin-save").click();
   await expect(page.locator("#hashbin-confirm")).toBeEnabled();
@@ -144,7 +144,7 @@ test("Org saved documents preserve the explicit mode and migrate from version 1 
   await page.goto(base + "?format=gfm&view=source#" + cid);
   await ready(page);
   await expect(page.locator("#profile-controls")).toBeHidden();
-  expect(new URL(page.url()).searchParams.has("profile")).toBe(false);
+  expect("profile" in readURL(page.url())).toBe(false);
 });
 
 test("Org mode and remote documentation examples load into the editor and gallery summary calculates", async ({

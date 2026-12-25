@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -200,7 +200,7 @@ test("Org conditional pricing works in both modes, shares exact source, and keep
 }) => {
   const source = "#+CONSTANTS: limit=50000\n| Users | Cost |\n|-------+------|\n| 50001 | 0 |\n#+TBLFM: $2=if($1>$limit,25,0);%.2f\n";
   for (const profile of [undefined, "org-emacs-v1"]) {
-    await page.goto(writeURL("http://127.0.0.1:4173/", {
+    await openSheet(page,writeURL("http://127.0.0.1:4173/", {
       src: source, format: "org", profile,
     }));
     await ready(page);

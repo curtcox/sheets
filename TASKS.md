@@ -139,8 +139,9 @@ its deviation from AGENTS.md in the same commit.
 - [x] Import the kit's vendored HashBin SDK in the sandbox ^vendored-sdk who:claude done:2026-12-24
   §8.3.2, §12.1.1. src/sandbox.js imports https://hashbin.org/sdk/v0.4.0/hashbin.js at runtime, without SRI, although kit 0.8.1 vendors that SDK and tracks its integrity.
   src/sandbox.js imports the kit copy of SDK v0.4.0 (byte-identical to the old URL), and no page policy allows hashbin.org scripts any more. Deviation removed. Python, R, CSP and HashBin tests pass in Chromium.
-- [/] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer who:claude
+- [x] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer who:claude done:2026-12-24
   §5.1, §5.2. legacyWriter puts the document in the query (?compressed= or ?doc=), with format and profile, and moves source to #src= only above 7,000 characters. The fleet's 0.8.1 readers accept #v1. (kit docs/contracts.md "legacyWriter").
+  New links are #v1. with the whole document; format and profile are in the query only beside a CID. ?compressed=, #src= and #project= still open and are rewritten. Following a link in the same tab now closes open dialogs. 509 unit, 177 Chromium, 21 WebKit link tests and the kit contracts pass; Firefox does not launch on this machine, so CI covers it.
 - [ ] Take the 256t provider from config ^provider-config
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
 - [ ] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin
@@ -152,6 +153,7 @@ its deviation from AGENTS.md in the same commit.
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
   Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
   Recorded in AGENTS.md as an owner-approved deviation (optional Google integration, §3.1.3). No code change.
+- [ ] Delete the unused Fragment Kit 0.7.0 and 0.8.1 copies ^old-kits #P2
 
 ## Architecture
 

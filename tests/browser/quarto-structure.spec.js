@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -15,7 +15,7 @@ test("Quarto nested callouts and forward figures survive sharing, reload and exp
 }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/index.html", {
       format: "quarto",
       src: source,
@@ -69,7 +69,7 @@ test("Quarto diagnostic annotations retain source locations and figure targets s
 }) => {
   const src =
     '---\nexecute: false\ntoc: true\n---\nSee @fig-absent.\n\n![First](src/icon.svg){#fig-same}\n\n![Second](src/icon.svg){#fig-same}\n\n::: {.callout-note collapse=true}\n<script>globalThis.quartoUnsafe=1</script>\n<img src="data:," onerror="globalThis.quartoUnsafe=1">\n\n:::\n';
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { format: "quarto", src }),
   );
   await ready(page);

@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -15,7 +15,7 @@ const setSource = (page, src) => page.evaluate((src) => ace.edit("editor").setVa
 test("precedence hints preserve arithmetic, source, modes, sharing, reload and exported explanations", async ({ page, context }) => {
   for (const profile of [undefined, "org-emacs-v1"]) {
     const src = profile ? "\uFEFF" + original.replaceAll("\n", "\r\n") : original;
-    await page.goto(writeURL(base, { src, format: "org", profile, view: "preview" }));
+    await openSheet(page,writeURL(base, { src, format: "org", profile, view: "preview" }));
     await ready(page);
     await expect(page.locator("#preview td")).toHaveText(["1.25", "5.", "1.25"]);
     await expect(page.locator('#preview aside[aria-label="Formula hints"] li')).toHaveText("Line 4: " + PRECEDENCE_HINT);
@@ -90,7 +90,7 @@ test("guide examples demonstrate opt-in grouping hints while literal blocks and 
   await ready(page);
   await expect(page.locator("#preview aside li")).toContainText(PRECEDENCE_HINT);
   await expect(page.locator("#preview td")).toHaveText(["1.25", "5.", "1.25"]);
-  await page.goto(writeURL(base, { src: "#+BEGIN_SRC org\n" + original + "#+END_SRC\n| 0 |\n#+TBLFM: $1=10/4*2\n", format: "org" }));
+  await openSheet(page,writeURL(base, { src: "#+BEGIN_SRC org\n" + original + "#+END_SRC\n| 0 |\n#+TBLFM: $1=10/4*2\n", format: "org" }));
   await ready(page);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   await expect(page.locator("#preview aside")).toHaveCount(0);

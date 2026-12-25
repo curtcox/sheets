@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -15,7 +15,7 @@ test("controls recalculate live, write exact source, undo per gesture and surviv
   for (const variant of ["plain", "bom-crlf"]) {
     const original = await fixture(),
       src = variant === "plain" ? original : "﻿" + original.replaceAll("\n", "\r\n");
-    await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+    await openSheet(page,writeURL(base, { src, format: "org", view: "split" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     await expect(results(page)).toHaveText(["36000", "1260.00"]);
@@ -91,7 +91,7 @@ test("controls recalculate live, write exact source, undo per gesture and surviv
 
 test("controls fit phone width and spoofed control markup cannot write source", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(writeURL(base, { src: await fixture(), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture(), format: "org", view: "preview" }));
   await ready(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await control(page, "price").focus();
@@ -100,7 +100,7 @@ test("controls fit phone width and spoofed control markup cannot write source", 
 
   // Markdown raw HTML cannot borrow a control id: there is no descriptor behind it.
   const markdown = '<input type="range" data-control="org-constant:price" min="0" max="9">\n<input type="password" data-control="x">\n';
-  await page.goto(writeURL(base, { src: markdown, format: "gfm", view: "split" }));
+  await openSheet(page,writeURL(base, { src: markdown, format: "gfm", view: "split" }));
   await ready(page);
   await expect(page.locator("#preview input[type=password]")).not.toHaveAttribute("data-control");
   await page.locator("#preview input[type=range]").focus();
@@ -113,7 +113,7 @@ test("date controls write timestamps, recalculate dependent dates, undo and expo
   const dateFixture = await readFile(new URL("../fixtures/org/controls-date.org", import.meta.url), "utf8");
   for (const variant of ["plain", "bom-crlf"]) {
     const src = variant === "plain" ? dateFixture : "﻿" + dateFixture.replaceAll("\n", "\r\n");
-    await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+    await openSheet(page,writeURL(base, { src, format: "org", view: "split" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     const start = control(page, "start"),
@@ -175,7 +175,7 @@ test("table field controls edit inline, realign only their table, undo and expor
   const fieldFixture = await readFile(new URL("../fixtures/org/controls-fields.org", import.meta.url), "utf8");
   for (const variant of ["plain", "bom-crlf"]) {
     const src = variant === "plain" ? fieldFixture : "﻿" + fieldFixture.replaceAll("\n", "\r\n");
-    await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+    await openSheet(page,writeURL(base, { src, format: "org", view: "split" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     const field = (id) => page.locator(`#preview input[data-control="${id}"]`),

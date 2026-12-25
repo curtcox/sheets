@@ -1,4 +1,4 @@
-import { openMore } from "./ui.js";
+import { openMore, openSheet} from "./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -25,7 +25,7 @@ test("Numbat #: controls drive all four kinds, undo per drag, export and stay re
   page,
   context,
 }) => {
-  await page.goto(writeURL(base, { src: sample, format: "numbat", view: "split" }));
+  await openSheet(page,writeURL(base, { src: sample, format: "numbat", view: "split" }));
   await ready(page);
   await expect(page.locator("#render-status")).toContainText("Ready");
   await expect(page.locator('#preview output[data-control-output="numbat:distance"]')).toHaveText("120 km");

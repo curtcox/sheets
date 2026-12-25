@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
 const { cases } = JSON.parse(
@@ -16,7 +17,8 @@ async function open(page, source) {
     format: "numbat",
     view: "split",
   });
-  await page.goto(new URL(url).pathname + new URL(url).search);
+  const { pathname, search, hash } = new URL(url);
+  await openSheet(page, pathname + search + hash);
   await ready(page);
 }
 const annotations = (page) =>

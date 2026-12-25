@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { catalog } from "../../src/formats/registry.js";
-import { readURL, SOURCE_FRAGMENT_THRESHOLD } from "../../src/url-state.js";
+import { readURL, LONG_LINK_LENGTH } from "../../src/url-state.js";
 import { linkFromFile } from "../../scripts/link.mjs";
 import { longSource } from "../fixtures/long-source.js";
 import { compressibleText } from "./compressible-text.js";
@@ -60,13 +60,13 @@ test("link CLI infers registered extensions and permits explicit format/profile 
   assert.equal(readURL(emitted(run([path, "--format=text"]))).format, "text");
 });
 
-test("long CLI links use the shared fragment fallback and warn only on stderr", async () => {
+test("long CLI links keep the document in the fragment and warn only on stderr", async () => {
   const path = await file("long.org", longSource),
     base = "https://example.com/editor/?campaign=keep&example=old&code=secret&state=old#AAAAAAAA",
     result = run(["--base", base, "--view=preview", "--profile=org-emacs-v1", path]),
     url = emitted(result);
-  assert.ok(new URL(url).hash.startsWith("#src="));
-  assert.ok(url.split("#")[0].length < SOURCE_FRAGMENT_THRESHOLD);
+  assert.ok(new URL(url).hash.startsWith("#v1."));
+  assert.ok(url.split("#")[0].length < LONG_LINK_LENGTH);
   assert.equal(new URL(url).searchParams.get("campaign"), "keep");
   assert.ok(!url.includes("secret"));
   assert.deepEqual(readURL(url), {

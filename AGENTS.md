@@ -21,8 +21,8 @@ TASKS.md for open work, and README.md for commands. Keep served code browser-nat
   old copies, shrink its baseline with `npm run check:copies -- --update-baseline`.
 - Worker jobs have an AbortSignal and deadline. Terminate cancelled jobs; never
   apply a stale result. Keep shared interpreter state within one render only.
-- URL precedence: CID, project fragment, source fragment, query source, example,
-  starter. Preserve complete source/format/view/profile on shares. Compression
+- URL precedence: CID, document fragment (`#v1.`, then the older `#project=` and `#src=`),
+  query source, `?url=`, example, starter. Preserve complete source/format/view/profile on shares. Compression
   decoding is size-bounded.
 - Vendored files are generated. Change the scripts, pin versions/commits, rebuild,
   retain licenses, and update documentation rather than editing bundles by hand.
@@ -89,11 +89,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§5.1, §5.2** `legacyWriter` writes new links with the document in the query (`?compressed=` or
-  `?doc=`) instead of the `#v1.` fragment. Plan: remove `legacyWriter`, since the fleet's 0.8.1
-  readers accept `#v1.` (docs/contracts.md "legacyWriter").
-  Here the writer also puts `format` and `profile` in the query, and moves source to `#src=` only
-  above 7,000 characters. Task: `^drop-legacy-writer`.
 - **§6.4** The 256t provider is hard-coded in `src/formats/org/inputs.js`, `src/attachments.js` and
   `src/pictures.js` (reads are verified). Plan: take it from config, which needs kit support. Task: `^provider-config`.
 - **§3.2.1** `src/exports/pages.js` hard-codes `https://pages.hashbin.page/` for "Open in Pages".

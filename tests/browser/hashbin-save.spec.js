@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { writeURL } from "../../src/url-state.js";
 import { longSource } from "../fixtures/long-source.js";
 import { readFile } from "node:fs/promises";
@@ -21,7 +22,7 @@ test("canonical host uses its registered root callback for popup and redirect sa
   try {
     const hashbin = await mockHashBin(page);
     for (const mode of ["approve", "redirect", "redirect-cancel"]) {
-      await page.goto(writeURL("https://sheets.hashbin.page/", {src:"3+4 =>",format:"calca",view:"preview"}));
+      await openSheet(page,writeURL("https://sheets.hashbin.page/", {src:"3+4 =>",format:"calca",view:"preview"}));
       await ready(page);
       await hashbin.mode(mode);
       await page.locator("#more-toggle").click();
@@ -44,7 +45,7 @@ test("canonical host uses its registered root callback for popup and redirect sa
 test("portable projects are approved as version 3 and reload with bundled inputs", async ({ page }) => {
   const document = parseProjectFile(await readFile(new URL("../fixtures/projects/v1.sheets.json", import.meta.url), "utf8")),
     hashbin = await mockHashBin(page);
-  await page.goto(writeURL("http://127.0.0.1:4173/", { ...document, format: "org" })); await ready(page);
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { ...document, format: "org" })); await ready(page);
   await page.locator("#more-toggle").click(); await page.locator("#hashbin-save").click();
   await expect(page.locator("#hashbin-confirm")).toBeEnabled();
   await expect(page.locator("#hashbin-message")).toContainText("approve the save on hashbin.org"); expect(hashbin.saves.length).toBe(0);
@@ -70,7 +71,7 @@ test("HashBin Publish saves only after approval, re-prepares after edits, revoke
     format: "calca",
     view: "preview",
   });
-  await page.goto(url);
+  await openSheet(page, url);
   await ready(page);
   // Tokens from the earlier OAuth flow are revoked server-side on the next load.
   await page.evaluate((id) => localStorage.setItem("hashbin:tokens:" + id, '{"refreshToken":"old"}'), clientId);
@@ -105,7 +106,6 @@ test("HashBin Publish saves only after approval, re-prepares after edits, revoke
     sheets:{format:"calca"},
   });
   expect(new URL(page.url()).hash).toBe("#" + hashbin.last.cid);
-  expect(new URL(page.url()).searchParams.has("compressed")).toBe(false);
   await page.reload();
   await ready(page);
   expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(edited);

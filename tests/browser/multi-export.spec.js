@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
-import { openMore } from "./ui.js";
+import { openMore, openSheet} from "./ui.js";
 import * as XLSX from "../../vendor/xlsx.js";
 const source =
   "#+TITLE: Export model\n#+CONSTANTS: rate=2\n\nEditable report.\n\n| Item | Qty | Price | Total |\n|---+---+---+---|\n| A | 3 | 4 | 0 |\n| B | 5 | 6 | 0 |\n#+TBLFM: $4=$2*$3*$rate\n";
 async function open(page, src = source, format = "org") {
-  await page.goto(writeURL("http://127.0.0.1:4173/", { src, format }));
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { src, format }));
   await expect(page.locator("#render-status")).toHaveText(
     /^(Ready|\d+ diagnostic)/,
   );

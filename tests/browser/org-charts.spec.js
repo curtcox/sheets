@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -9,7 +9,7 @@ const fixture = (name) => readFile(new URL(`../fixtures/org-plot/${name}`, impor
 const bars = (page) => page.locator("#preview figure.chart rect.chart-bar");
 
 test("charts survive sanitizing unchanged and pass through standalone export", async ({ page, context }) => {
-  await page.goto(writeURL(base, { src: await fixture("explicit.org"), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture("explicit.org"), format: "org", view: "preview" }));
   await ready(page);
   await expect(page.locator("#preview figure.chart")).toHaveCount(12);
   await expect(page.locator("#preview figure.chart svg[role=img] > title").first()).toHaveText("Revenue by quarter");
@@ -97,7 +97,7 @@ test("charts scroll inside their own region on a phone and fit an 800 px split",
 });
 
 test("inference is reported in the caption and as an editor annotation", async ({ page }) => {
-  await page.goto(writeURL(base, { src: await fixture("inferred.org"), format: "org", view: "split" }));
+  await openSheet(page,writeURL(base, { src: await fixture("inferred.org"), format: "org", view: "split" }));
   await ready(page);
   await expect(page.locator("#preview figure.chart figcaption .chart-note").first()).toHaveText("Inferred: ind:1 deps:(2 3 4) with:histograms; summary row @4 excluded.");
   const annotation = await page.evaluate(() => ace.edit("editor").session.getAnnotations().find((a) => a.row === 3 && /Inferred/.test(a.text)));
@@ -105,16 +105,16 @@ test("inference is reported in the caption and as an editor annotation", async (
 });
 
 test("radar, heatmap and file: charts render from the option fixtures", async ({ page }) => {
-  await page.goto(writeURL(base, { src: await fixture("radar.org"), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture("radar.org"), format: "org", view: "preview" }));
   await ready(page);
   await expect(page.locator("#preview figure.chart svg.chart-kind-radar")).toHaveCount(3);
   await expect(page.locator("#preview svg.chart-kind-radar").first().locator(".chart-series")).toHaveCount(5);
-  await page.goto(writeURL(base, { src: await fixture("grid.org"), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture("grid.org"), format: "org", view: "preview" }));
   await ready(page);
   await expect(page.locator("#preview svg.chart-kind-heatmap").first().locator("rect.chart-cell")).toHaveCount(12);
   const dark = await page.locator("#preview svg.chart-kind-heatmap rect.chart-q9").first().evaluate((node) => getComputedStyle(node).fill);
   expect(dark).toBe("rgb(19, 56, 104)");
-  await page.goto(writeURL(base, { src: await fixture("options.org"), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture("options.org"), format: "org", view: "preview" }));
   await ready(page);
   // The Rates chart sits where the document links rates.svg, after the paragraph.
   const order = await page.evaluate(() => {
@@ -124,7 +124,7 @@ test("radar, heatmap and file: charts render from the option fixtures", async ({
   });
   expect(order).toBeTruthy();
   await expect(page.locator('#preview a[href$="rates.svg"]')).toHaveCount(0);
-  await page.goto(writeURL(base, { src: await fixture("sheets.org"), format: "org", view: "preview" }));
+  await openSheet(page,writeURL(base, { src: await fixture("sheets.org"), format: "org", view: "preview" }));
   await ready(page);
   await expect(page.locator("#preview svg.chart-kind-pie path.chart-slice")).toHaveCount(4);
   await expect(page.locator("#preview svg.chart-kind-donut path.chart-slice")).toHaveCount(3);
@@ -145,7 +145,7 @@ test("in-cell bars match Emacs text, follow a control and explain #ERROR", async
     "| 5 |  |",
     "#+TBLFM: $2='(orgtbl-ascii-draw $1 5 5)",
   ].join("\n");
-  await page.goto(writeURL(base, { src, format: "org", view: "split" }));
+  await openSheet(page,writeURL(base, { src, format: "org", view: "split" }));
   await ready(page);
   const row = (n) => page.locator("#preview table").first().locator("tbody tr").nth(n).locator("td");
   await expect(row(0).nth(2)).toHaveText("WW");

@@ -51,7 +51,7 @@ test("long documents reload and reopen from a shared link under a real request-l
   await ready(page);
   await page.evaluate((src) => ace.edit("editor").setValue(src, -1), longSource);
   await expect
-    .poll(() => new URL(page.url()).hash.startsWith("#src="))
+    .poll(() => new URL(page.url()).hash.startsWith("#v1."))
     .toBe(true);
   await ready(page);
   await expect(page.locator("#preview table")).toHaveText("31314");
@@ -127,10 +127,26 @@ test("reachable legacy query links migrate; preview references preserve fragment
   await page.goto(legacy.href);
   await ready(page);
   const migrated = page.url();
-  expect(new URL(migrated).hash.startsWith("#src=")).toBe(true);
+  expect(new URL(migrated).hash.startsWith("#v1.")).toBe(true);
   await page.locator('#preview a[href="#note"]').click();
   expect(page.url()).toBe(migrated);
   await page.reload();
   await ready(page);
   expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(src);
+});
+
+test("opening another sheet in the same tab closes dialogs about the previous one", async ({ page }) => {
+  await page.goto(writeURL(base, { src: "first", format: "text" }));
+  await ready(page);
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(page.locator("#share-dialog")).toBeVisible();
+  // An edit just before the link is followed must not write the old sheet over the new address.
+  await page.evaluate((url) => {
+    ace.edit("editor").setValue("edited", -1);
+    location.href = url;
+  }, writeURL(base, { src: "second", format: "text" }));
+  await expect(page.locator("#share-dialog")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => ace.edit("editor").getValue())).toBe("second");
+  await page.waitForTimeout(500);
+  expect(readURL(page.url()).src).toBe("second");
 });

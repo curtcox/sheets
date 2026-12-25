@@ -2,28 +2,38 @@
 
 The URL is the document. Typing replaces the current history entry after a 300 ms pause; it does not add an entry for each keystroke.
 
-| Parameter | Meaning |
+A link looks like `https://sheets.hashbin.page/#v1.…`. The part after `#v1.` holds the
+source, format, view and compatibility profile, plus any bundled inputs or pictures,
+compressed with lz-string's URI-safe encoding. Browsers do not send fragments to the
+web server, so the document stays out of requests and its length cannot exceed the
+server's limit.
+
+| Address part | Meaning |
 | --- | --- |
-| `?format=gfm` | Manual format. Omit it for Auto. |
-| `?view=split` | Split, source, or preview. Split is the default and is normally omitted. |
+| `#v1.…` | The document. |
+| `#<cid>` | A HashBin content identifier. |
+| `?view=preview` | Split, source, or preview. Split is the default and is omitted. |
+| `?run=0` | Open without running; press **Render once** in More. |
+| `?format=gfm` | Overrides the format. |
 | `?profile=asciimath-formulas-v1` | AsciiMath Formula list: one formula per nonempty line. |
 | `?profile=asciimath-prose-v1` | AsciiMath Mixed prose: only delimited or fenced formulas are typeset. |
 | `?profile=org-emacs-v1` | Org Emacs order: row-by-row columns, protected field formulas, duplicate-target rejection. Omit for Legacy source order. |
 | `?profile=calca-blocks-v1` | Calca's Structured blocks mode. Omit for Legacy. |
 | `?profile=calca-scopes-v1` | Calca's Scoped definitions mode: immutable definitions and heading scopes. |
-| `?compressed=…` | Source compressed with lz-string's URI-safe encoding. |
-| `#<cid>` | A HashBin content identifier. |
-| `?url=<https-url>` | Fetch one raw UTF-8 source file once, then convert it into an embedded source snapshot. |
-| `?example=<id>` | Load an example once, then replace this parameter with its compressed source. |
+| `?url=<https-url>` | Fetch one raw UTF-8 source file once, then embed it in the link. |
+| `?example=<id>` | Load an example once, then embed it in the link. |
 
-Source in a generated URL longer than 7,000 characters moves to `#src=…`,
-using the same lz-string encoding as `?compressed=…`. Fragments are not sent to
-the web server, so the long source does not trigger its request-line limit when
-you open or reload the document. Short links keep query source.
+`format`, `view` and `profile` in the query override what the link stores. Overriding
+the format drops a stored profile that belongs to another format. Sheets writes
+`format` and `profile` to the query only beside a CID.
 
-Loading precedence is **CID → project fragment → fragment source → query source → `?url=` → example → starter document**. A HashBin document supplies its stored format and view unless query parameters explicitly override them. Unknown formats and views safely default to Auto and Split. Invalid compressed links report an error. Decoding stops at 5 MiB to bound expansion.
+Links from older versions still open: `?compressed=…` and `#src=…` hold compressed
+source with its settings in the query, and `#project=…` holds a portable project.
+Sheets rewrites them as `#v1.…` on the next URL update.
 
-Editing a loaded CID clears the CID and embeds the new source. Changing the view of an unchanged saved document retains the CID; the view query parameter overrides the saved document's view when the link is loaded. Share links clear stale example, source, and OAuth callback parameters. Unrelated query parameters are preserved. A source fragment wins over stale query source; invalid fragment source reports an error. Editing a long document down to a short one returns its source to the query.
+Loading precedence is **CID → document fragment → query source → `?url=` → example → starter document**. A HashBin document supplies its stored format and view unless query parameters explicitly override them. Unknown formats and views safely default to Auto and Split. Invalid compressed links report an error. Source over 5 MiB is rejected, and decoding stops at about 10 MiB to bound expansion.
+
+Editing a loaded CID clears the CID and embeds the new source. Changing the view of an unchanged saved document retains the CID; the view query parameter overrides the saved document's view when the link is loaded. Share links clear stale example, source, and OAuth callback parameters. Unrelated query parameters are preserved. A document fragment wins over stale query source; an invalid fragment reports an error.
 
 Compatibility profiles are format-specific behavior versions. The supported
 `calca-blocks-v1` profile separates calculation blocks from literal code, TeX,
@@ -36,7 +46,7 @@ unprofiled Org links retain Legacy source order. Omitted profiles retain the
 original language rules; unknown or mismatched explicit profiles report an error.
 An explicit profile query overrides a saved profile. A format override to another
 format drops the stored profile; an incompatible explicit profile is rejected.
-Switching a mode creates a compressed source link with the same source,
+Switching a mode creates a link with the same source,
 and removes a previously loaded CID. View changes, sharing, HashBin Publish returns, and
 offline reloads preserve the selected profile.
 
@@ -44,17 +54,12 @@ The supported format IDs are `gfm`, `asciimath`, `numbat`, `calcfile`, `org`, `c
 
 ## Long links and separate copies
 
-Source-fragment links require this version of Sheets. If you use installed offline
-files from an older release, update them before opening a new fragment link.
-
-The fragment protects generated long-source links from the server's request-line
-limit. Browsers, messaging apps and shortening services can still truncate or
-reject complete URLs. The long-link notice recommends **Download → Source** or
+Browsers, messaging apps and shortening services can truncate or reject long URLs.
+Above 7,000 characters, the long-link notice recommends **Download → Source** or
 HashBin for a separate copy; source remains in the URL, without a local draft
 backup. Offline app files do not store documents.
 
-Existing long query links remain readable if the host accepts them, and the app
-moves them to a fragment on its next URL update. A link that receives HTTP 414
+Older long query links remain readable if the host accepts them. A link that receives HTTP 414
 before the app loads cannot migrate itself: paste the original source into a
 reachable editor when available. Unrelated query parameters are preserved; if
 those alone make the request too long, remove them before reloading.
@@ -93,8 +98,7 @@ Files are bounded at 5 MiB, and generated links must pass the app reader's
 1,000,000-character compressed-source limit. Poorly compressing files can exceed
 that encoded limit before reaching 5 MiB.
 
-Links above 7,000 characters use the source-fragment fallback and warn on stderr
-about remaining complete-URL limits. Oversized non-source base parameters get a
+Links above 7,000 characters warn on stderr about complete-URL limits. Oversized non-source base parameters get a
 separate warning. This is a source snapshot: later file edits require generating
 a new link. Keep the source file or use HashBin for a separate copy. The CLI
 provides no storage and remains outside the deployed Pages assets (SHARED-06).
@@ -103,7 +107,7 @@ provides no storage and remains outside the deployed Pages assets (SHARED-06).
 
 Open `https://sheets.hashbin.page/?url=<encoded-https-url>` to fetch one raw UTF-8
 source file (such as a GitHub raw link) and convert it immediately into an embedded
-source snapshot (`?compressed=…` or `#src=…`) (SHARED-07).
+source snapshot (SHARED-07).
 
 - Only `https://` URLs without embedded credentials (up to 2,048 characters) are
   accepted; redirects are followed only to allowed `https://` targets.
@@ -131,7 +135,7 @@ The file contains exact source, calculation mode, view and verified input bytes.
 Choose **Download → Open project snapshot…** to reopen it in the normal Org editor.
 The source stays editable; **Source (.org)** still downloads root text only.
 
-Opened snapshots share complete state in `#project=…` fragments and save through
+Opened snapshots share complete state in the link and save through
 HashBin version 3. They use bundled inputs without a network fallback. Missing or
 altered payloads report errors; changing a CID does not fetch a replacement.
 Org stays selected until **Use live inputs** explicitly detaches the bundle.
@@ -165,7 +169,7 @@ References and footnotes inside the preview scroll to their targets without chan
 
 Version-2 portable projects add `attachments` for Org and Markdown; version-4
 HashBin envelopes preserve the same collection. Each entry is `{id,mime,data}`
-with a content CID and canonical base64url bytes. These project links also use
-`#project=…` and preserve existing precedence and bounds. Existing versions keep
+with a content CID and canonical base64url bytes. Their links keep the same
+precedence and bounds. Existing versions keep
 their behavior. See [outside content](insert-content.md) for image limits, linked
 versus bundled behavior, source-only downloads and offline use.

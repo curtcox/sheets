@@ -118,7 +118,7 @@ test("Emacs mode and exact source persist through URL/share/HashBin overrides an
         url = writeURL(base, state);
       assert.deepEqual(readURL(url), { ...state, kind: "source" });
       assert.equal(
-        new URL(buildShareLink(url, state)).searchParams.get("profile"),
+        readURL(buildShareLink(url, state)).profile,
         profile,
       );
     }

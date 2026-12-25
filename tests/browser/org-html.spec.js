@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -21,7 +21,7 @@ test("Org header groups, scopes and column alignment match independent native HT
   for (const profile of [undefined, "org-emacs-v1"]) {
     for (const [name, expected] of Object.entries(reference)) {
       const src = await file(name);
-      await page.goto(writeURL("http://127.0.0.1:4173/", { src, format: "org", profile }));
+      await openSheet(page,writeURL("http://127.0.0.1:4173/", { src, format: "org", profile }));
       await ready(page);
       expect(await presentation(page.locator("#preview table")), name).toEqual(expected);
       expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(src);
@@ -39,7 +39,7 @@ test("Org header groups, scopes and column alignment match independent native HT
 test("Org headers and alignment survive sanitized HTML download, mobile and print", async ({ page, context }) => {
   const src = await file("cookies.org"),
     expected = JSON.parse(await file("reference.json"))["cookies.org"];
-  await page.goto(writeURL("http://127.0.0.1:4173/", { src, format: "org" }));
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { src, format: "org" }));
   await ready(page);
   await openMore(page);await page.locator("#download-menu summary").click();
   const pending = page.waitForEvent("download");
@@ -61,7 +61,7 @@ test("Org headers and alignment survive sanitized HTML download, mobile and prin
 
 test("Org alignment updates after edits and the guide's currency cookies open as a working example", async ({ page }) => {
   const src = "| Name | Value |\n|------+-------|\n| A | 3 |\n| B | 4 |\n";
-  await page.goto(writeURL("http://127.0.0.1:4173/", { src, format: "org" }));
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { src, format: "org" }));
   await ready(page);
   await expect(page.locator("thead th").nth(1)).toHaveClass("org-right");
   const changed = src.replace("3", "unknown").replace("4", "missing");

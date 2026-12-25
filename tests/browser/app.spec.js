@@ -1,7 +1,7 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { writeURL } from "../../src/url-state.js";
+import { readURL, writeURL } from "../../src/url-state.js";
 import { ECB_URL } from "../../src/exchange-rates.js";
 import { cidFor } from "./hashbin-mock.js";
 const examples = JSON.parse(
@@ -44,7 +44,7 @@ for (const format of [...new Set(examples.map((s) => s.format))])
       await ready(page);
       await expect(page.locator("#format")).toHaveValue(format);
       expect(new URL(page.url()).searchParams.has("example")).toBe(false);
-      expect(sample.path.endsWith(".sheets.json") ? new URL(page.url()).hash.startsWith("#project=") : new URL(page.url()).searchParams.has("compressed")).toBe(true);
+      expect(new URL(page.url()).hash.startsWith("#v1.")).toBe(true);
       await expect(page.locator("#preview")).not.toBeEmpty();
       if (sample.kind === "error" && format !== "gfm")
         await expect(page.locator("#render-status")).toContainText(
@@ -129,7 +129,7 @@ test("unsafe HTML, MathML, SVG, and engine output stay inert", async ({
 }) => {
   const source =
     '# Unsafe\n\n<script>globalThis.sheetsUnsafe=1</script>\n<img src="bad" onerror="globalThis.sheetsUnsafe=2">\n<iframe srcdoc="<script>parent.sheetsUnsafe=3</script>"></iframe>\n<svg onload="globalThis.sheetsUnsafe=4"><foreignObject>bad</foreignObject><a href="javascript:alert(1)">link</a><path style="fill:red;stroke:blue;position:fixed;background:url(https://evil.test)"></path></svg>\n<math><mi onclick="globalThis.sheetsUnsafe=5">x</mi></math>\n<div style="position:fixed">Safe text</div>';
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "gfm" }),
   );
   await ready(page);
@@ -229,8 +229,8 @@ test("share dialog captures a snapshot and shows an unavailable shortening servi
   await ready(page);
   await page.getByRole("button", { name: "Share" }).click();
   const link = await page.locator("#share-link").inputValue();
-  expect(new URL(link).searchParams.get("format")).toBe("calcfile");
-  expect(new URL(link).searchParams.get("compressed")).toBeTruthy();
+  expect(readURL(link).format).toBe("calcfile");
+  expect(readURL(link).src).toBeTruthy();
   await page.route("https://is.gd/**",route=>route.fulfill({status:503,body:"unavailable"}));
   await page.route("https://api.allorigins.win/**", (route) =>
     route.fulfill({ status: 503, body: "unavailable" }),
@@ -279,7 +279,7 @@ test("Python renders pandas tables and matplotlib figures", async ({
 }) => {
   const source =
     '---\ntitle: Data and figures\n---\n\n```{python}\nimport pandas as pd\npd.DataFrame({"x": [1, 2], "y": [3, 4]})\n```\n\nSee @fig-demo.\n\n```{python}\n#| label: fig-demo\n#| fig-cap: A line\nimport matplotlib.pyplot as plt\nplt.plot([1, 2], [3, 4]);\n```';
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "quarto" }),
   );
   await ready(page);
@@ -376,7 +376,7 @@ test("Calca equations recalculate, diagnose unsupported queries, and survive sha
 }) => {
   const source =
     "# Equations\n\n```calca\ntempF=1.8*tempC+32\ntempF=212\ntempC =>\nwidth^2-5*width+6=0\nwidth =>\nunknown^3=8\nunknown =>\n2+2 =>\n```";
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "calca" }),
   );
   await ready(page);

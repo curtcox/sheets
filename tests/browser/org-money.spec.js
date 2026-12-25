@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
 
@@ -10,7 +11,7 @@ test("Org #+SHEETS_FORMAT: groups preview and HTML export while Copy recalculate
     new URL("../fixtures/org/display-format.org", import.meta.url),
     "utf8",
   );
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src, format: "org", profile: "org-emacs-v1" }),
   );
   await expect(page.locator("#render-status")).toHaveText(/^Ready · Org tables/);

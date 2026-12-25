@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { readURL, writeURL } from "../../src/url-state.js";
@@ -11,7 +11,7 @@ test("decimal ledger quantities survive reports, exports and shared links; tiny 
     new URL("../fixtures/beancount/precision.bean", import.meta.url),
     "utf8",
   );
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "beancount" }),
   );
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
@@ -36,7 +36,7 @@ test("decimal ledger quantities survive reports, exports and shared links; tiny 
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.locator("#share-link").inputValue();
   expect(readURL(shared)).toMatchObject({ src: source, format: "beancount" });
-  await page.goto(shared);
+  await openSheet(page, shared);
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(source);
   await page.getByRole("tab", { name: "Trial balance", exact: true }).click();
@@ -48,7 +48,7 @@ test("decimal ledger quantities survive reports, exports and shared links; tiny 
     new URL("../fixtures/beancount/tiny-unbalanced.bean", import.meta.url),
     "utf8",
   );
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", {
       src: unbalanced,
       format: "beancount",

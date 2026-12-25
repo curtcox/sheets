@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -15,7 +15,7 @@ test("constants summary shares exact source and survives reload, recalculated co
   for (const profile of [undefined, "org-emacs-v1"]) {
     const original = await fixture(),
       src = profile ? "\uFEFF" + original.replaceAll("\n", "\r\n") : original;
-    await page.goto(writeURL(base, { src, format: "org", profile, view: "preview" }));
+    await openSheet(page,writeURL(base, { src, format: "org", profile, view: "preview" }));
     await ready(page);
     await expect(page.locator("#render-status")).toHaveText(/^Ready/);
     const table = page.locator("#preview .org-constants");
@@ -71,7 +71,7 @@ test("constants summary shares exact source and survives reload, recalculated co
 
 test("source edits toggle the display and unsupported constants stay escaped with original diagnostics", async ({ page }) => {
   const src = "#+TITLE: Inputs\n#+CONSTANTS: price=0.03\n| 0 |\n#+TBLFM: $1=$price*100;%.2f\n";
-  await page.goto(writeURL(base, { src, format: "org" }));
+  await openSheet(page,writeURL(base, { src, format: "org" }));
   await ready(page);
   await expect(page.locator("#preview .org-constants")).toHaveCount(0);
   await setSource(page, "#+SHEETS_CONSTANTS: table\n" + src);
@@ -89,7 +89,7 @@ test("source edits toggle the display and unsupported constants stay escaped wit
   expect(annotations.map((a) => a.row)).toEqual([1, 3]);
   await expect(page.locator("#preview img,#preview script")).toHaveCount(0);
   expect(await page.evaluate(() => globalThis.orgBad)).toBeUndefined();
-  await page.goto(writeURL(base, { src: "#+SHEETS_CONSTANTS: table\n#+CONSTANTS: rate=3\n" }));
+  await openSheet(page,writeURL(base, { src: "#+SHEETS_CONSTANTS: table\n#+CONSTANTS: rate=3\n" }));
   await ready(page);
   await expect(page.locator("#format")).toHaveValue("auto");
   await expect(page.locator("#detected")).toContainText("Org tables");

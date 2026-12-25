@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
 
@@ -18,7 +19,7 @@ test("R gallery renders under the production host framing policy", async ({ page
 
 test("the reported older gallery link calculates the mean and renders its plot", async ({ page }) => {
   const src = await readFile(new URL("../fixtures/quarto/edge.qmd", import.meta.url), "utf8");
-  await page.goto(writeURL("http://127.0.0.1:4173/", { src, format: "quarto" }));
+  await openSheet(page,writeURL("http://127.0.0.1:4173/", { src, format: "quarto" }));
   await expect(page.locator("#render-status")).toHaveText("Ready · Quarto", { timeout: 100000 });
   await expect(page.locator(".cell-output")).toHaveText("[1] 7");
   await expect(page.locator("#fig-measurements img")).toBeVisible();

@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   readURL,
+  readOverrides,
   writeURL,
   formats,
   views,
-  SOURCE_FRAGMENT_THRESHOLD,
+  LONG_LINK_LENGTH,
 } from "../../src/url-state.js";
 import { HashBinDocuments as doc } from "../../src/hashbin.js";
 import LZString from "../../vendor/lz-string.js";
@@ -49,8 +50,8 @@ test("old document and OAuth parameters are removed", () => {
       { src: "new" },
     ),
   );
-  assert.deepEqual([...url.searchParams.keys()], ["compressed"]);
-  assert.equal(url.hash, "");
+  assert.deepEqual([...url.searchParams.keys()], []);
+  assert.ok(url.hash.startsWith("#v1."));
 });
 test("default and invalid format/view resolve safely", () => {
   assert.deepEqual(readURL(base + "?format=../../bad&view=bad"), {
@@ -71,7 +72,7 @@ test("a CID link drops embedded source", () => {
   assert.equal(new URL(url).searchParams.has("compressed"), false);
   assert.equal(readURL(url).cid, "AAAAAAAA");
 });
-test("long source moves to the fragment, preserving complete state and unrelated query parameters", () => {
+test("the whole document stays in the fragment, beside unrelated query parameters", () => {
   const state = {
     src: longSource,
     format: "org",
@@ -79,18 +80,16 @@ test("long source moves to the fragment, preserving complete state and unrelated
     profile: "org-emacs-v1",
   };
   const url = new URL(writeURL(base + "?campaign=keep", state));
-  assert.ok(url.hash.startsWith("#src="));
-  assert.equal(url.searchParams.has("compressed"), false);
-  assert.equal(url.searchParams.get("campaign"), "keep");
-  assert.ok(url.href.split("#")[0].length < SOURCE_FRAGMENT_THRESHOLD);
+  assert.ok(url.hash.startsWith("#v1."));
+  assert.deepEqual([...url.searchParams], [["campaign", "keep"], ["view", "preview"]]);
+  assert.ok(url.href.split("#")[0].length < LONG_LINK_LENGTH);
   assert.deepEqual(readURL(url), { ...state, kind: "source" });
   const short = new URL(writeURL(url, { src: "small" }));
-  assert.equal(short.hash, "");
-  assert.ok(short.searchParams.has("compressed"));
+  assert.ok(short.hash.startsWith("#v1."));
   assert.equal(readURL(short).src, "small");
   const cid = new URL(writeURL(url, { ...state, cid: "AAAAAAAA" }));
   assert.equal(cid.hash, "#AAAAAAAA");
-  assert.equal(cid.searchParams.has("compressed"), false);
+  assert.deepEqual(readOverrides(cid), { format: "org", view: "preview", profile: "org-emacs-v1" });
   assert.equal(readURL(cid).kind, "hashbin");
 });
 test("fragment source wins over a stale query source and example; CIDs still win over query source", () => {
@@ -116,25 +115,39 @@ test("fragment source keeps query decoding validation and bounds", () => {
   const unicode = LZString.compressToEncodedURIComponent(compressibleText(1_800_000, "語文"));
   assert.throws(() => readURL(base + "#src=" + unicode), /exceeds 5 MiB/);
 });
-test("legacy long query source still decodes and rewrites as a reloadable fragment", () => {
-  const legacy = new URL(base);
-  legacy.searchParams.set(
-    "compressed",
-    LZString.compressToEncodedURIComponent(longSource),
-  );
-  assert.equal(readURL(legacy).src, longSource);
-  assert.ok(
-    new URL(writeURL(legacy, readURL(legacy))).hash.startsWith("#src="),
-  );
+test("older query and fragment links still open and are rewritten as #v1. links", () => {
+  const encoded = LZString.compressToEncodedURIComponent(longSource),
+    settings = "format=org&view=preview&profile=org-emacs-v1",
+    state = { src: longSource, format: "org", view: "preview", profile: "org-emacs-v1", kind: "source" };
+  for (const older of [`?${settings}&compressed=${encoded}`, `?${settings}#src=${encoded}`]) {
+    assert.deepEqual(readURL(base + older), state);
+    const rewritten = writeURL(base + older, readURL(base + older));
+    assert.ok(new URL(rewritten).hash.startsWith("#v1."));
+    assert.deepEqual(readURL(rewritten), state);
+  }
 });
-test("the fragment threshold counts the complete query URL", () => {
-  const state = { src: "small", format: "text" };
-  const length = writeURL(base + "?keep=", state).length;
-  const boundary = base + "?keep=" + "x".repeat(SOURCE_FRAGMENT_THRESHOLD - length);
-  const short = new URL(writeURL(boundary, state));
-  assert.equal(short.href.length, SOURCE_FRAGMENT_THRESHOLD);
-  assert.equal(short.hash, "");
-  assert.ok(new URL(writeURL(boundary + "x", state)).hash.startsWith("#src="));
+test("query settings override the ones stored in a link", () => {
+  const stored = writeURL(base, { src: "| 1 |", format: "org", profile: "org-emacs-v1" });
+  const open = (query) => {
+    const url = new URL(stored);
+    for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+    return readURL(url);
+  };
+  assert.equal(open({ view: "source" }).view, "source");
+  assert.equal(open({ view: "source" }).profile, "org-emacs-v1");
+  assert.equal(open({ format: "org" }).profile, "org-emacs-v1");
+  assert.deepEqual(open({ format: "gfm" }), { src: "| 1 |", format: "gfm", view: "split", kind: "source" });
+  assert.throws(() => open({ format: "gfm", profile: "org-emacs-v1" }), /profile/i);
+});
+test("source of up to 5 MiB fits even when JSON escaping makes its payload larger", () => {
+  // Every "\n" is two characters in the payload, which passes 5 MiB here.
+  const src = compressibleText(3 * 1024 * 1024, '\n"');
+  assert.equal(readURL(writeURL(base, { src, format: "text" })).src, src);
+  assert.throws(() => writeURL(base, { src: "x".repeat(5 * 1024 * 1024 + 1) }), /exceeds 5 MiB/);
+});
+test("a truncated link is an error, not a shorter document", () => {
+  const url = writeURL(base, { src: "one\ntwo\nthree", format: "text" });
+  for (const cut of [1, 5, 20]) assert.throws(() => readURL(url.slice(0, -cut)), /decompressed/);
 });
 test("decompression stops at the size bound", async () => {
   const { default: LZ } = await import("../../vendor/lz-string.js");

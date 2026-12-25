@@ -170,9 +170,7 @@ for (const profile of [formulas, prose])
           kind: "source",
         });
         assert.equal(
-          new URL(
-            buildShareLink(link, { src, format, view, profile }),
-          ).searchParams.get("profile"),
+          readURL(buildShareLink(link, { src, format, view, profile })).profile,
           profile,
         );
       }

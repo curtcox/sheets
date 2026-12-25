@@ -7,7 +7,7 @@ import {
   readURL,
   writeURL,
   readOverrides,
-  SOURCE_FRAGMENT_THRESHOLD,
+  LONG_LINK_LENGTH,
 } from "./url-state.js";
 import {
   profiles,
@@ -191,9 +191,9 @@ function persist() {
   navigationURL = url;
   const backup = currentInputSnapshot || currentAttachments ? "Portable project" : "Source";
   $("url-notice").textContent =
-    url.split("#", 1)[0].length > SOURCE_FRAGMENT_THRESHOLD
+    url.split("#", 1)[0].length > LONG_LINK_LENGTH
       ? `Long address · remove extra query parameters; use Download → ${backup} for a separate copy.`
-      : url.length > SOURCE_FRAGMENT_THRESHOLD
+      : url.length > LONG_LINK_LENGTH
         ? `Long link · some apps may truncate it. Use Download → ${backup} or save to HashBin for a separate copy.`
         : "";
   $("source-size").textContent =
@@ -588,8 +588,11 @@ async function restore() {
 }
 // Document anchors (footnotes and Quarto figures) do not reload interpreters.
 function navigateFromURL() {
-  if(location.hash&&preview.querySelector('a[href="'+CSS.escape(location.hash)+'"]')&&!location.hash.startsWith('#src=')&&!location.hash.startsWith('#project=')&&!HashBinDocuments.cid(location.hash))return;
+  if(location.hash&&preview.querySelector('a[href="'+CSS.escape(location.hash)+'"]')&&!/^#(?:v1\.|src=|project=)/.test(location.hash)&&!HashBinDocuments.cid(location.hash))return;
   if (navigationURL === location.href) return;
+  // The page stays loaded, so leave nothing of the previous sheet pending or open over the next.
+  clearTimeout(persistTimer);
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   panel.cancelLoad();
   libraryPanel?.cancelLoad();
   remoteLoadController?.abort();

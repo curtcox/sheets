@@ -1,4 +1,4 @@
-import{openMore}from"./ui.js";
+import{openMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { writeURL } from "../../src/url-state.js";
@@ -54,7 +54,7 @@ test("HTML exports keep completed math and diagrams, safe links, and embedded st
 }) => {
   const source =
     '# Export & report\n\n$x^2$\n\n```mermaid\ngraph LR\n  Start --> Finish\n```\n\n[Guide](docs.html) [Footnote](#note)\n\n<p id="note">End</p>\n<script>globalThis.unsafeExport=1</script><img src="data:," onerror="globalThis.unsafeExport=2">';
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", { src: source, format: "gfm" }),
   );
   await ready(page);
@@ -117,7 +117,7 @@ test("download menu fits mobile and print shows the full preview from source vie
     "# Printed sheet\n\n" +
     "A paragraph with useful results.\n\n".repeat(60) +
     "Last paragraph.";
-  await page.goto(
+  await openSheet(page,
     writeURL("http://127.0.0.1:4173/", {
       src: source,
       format: "gfm",

@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { openSheet } from "./ui.js";
 import { once } from "node:events";
 import { createStaticServer } from "../../scripts/serve.mjs";
-import { writeURL } from "../../src/url-state.js";
+import { readURL, writeURL } from "../../src/url-state.js";
 
 test("?url= fetches raw source, infers format, converts to an embedded snapshot and survives reload offline from host", async ({
   page,
@@ -27,8 +28,8 @@ test("?url= fetches raw source, infers format, converts to an embedded snapshot 
 
   const snapshotURL = new URL(page.url());
   expect(snapshotURL.searchParams.has("url")).toBe(false);
-  expect(snapshotURL.searchParams.get("format")).toBe("org");
-  expect(snapshotURL.searchParams.has("compressed")).toBe(true);
+  expect(readURL(page.url()).format).toBe("org");
+  expect(snapshotURL.hash.startsWith("#v1.")).toBe(true);
 
   // Replace the remote route with 404 and reload the converted snapshot URL.
   await page.unroute(remoteURL);
@@ -138,7 +139,7 @@ test("?url= respects ?run=0 and leaves existing single-document links unchanged"
     src: "| 7 | 0 |\n#+TBLFM: $2=$1*2\n",
     format: "org",
   });
-  await page.goto(existing);
+  await openSheet(page, existing);
   await expect(page.locator("#render-status")).toHaveText(/Ready · Org tables/);
   await expect(page.locator("#preview")).toContainText("14");
 });

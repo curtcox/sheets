@@ -51,7 +51,7 @@ or include their bytes. HashBin/256t image CIDs are supported. See
 
 ## Save and share
 
-**Share** copies a complete source link. No account or server storage is required. Above 7,000 characters, generated links put source in the fragment so reloading does not send the long source to the server. Browser and messaging limits still vary; the notice recommends **More → Download → Source** or [HashBin](hashbin.md) for a separate copy. The app does not truncate your source. See [Sharing links](url-format.md).
+**Share** copies a complete source link. No account or server storage is required. The document travels in the link’s fragment, which browsers do not send to the server. Browser and messaging limits still vary; the notice recommends **More → Download → Source** or [HashBin](hashbin.md) for a separate copy. The app does not truncate your source. See [Sharing links](url-format.md).
 
 **More → Download → Source** saves the exact current source with the selected or detected
 format’s file extension. **Rendered HTML** saves the finished preview with embedded

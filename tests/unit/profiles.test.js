@@ -29,9 +29,7 @@ for (const profile of [CALCA_BLOCKS, CALCA_SCOPES]) {
           kind: "source",
         });
         assert.equal(
-          new URL(
-            buildShareLink(link, { src, format, view, profile }),
-          ).searchParams.get("profile"),
+          readURL(buildShareLink(link, { src, format, view, profile })).profile,
           profile,
         );
         assert.equal(new URL(link).searchParams.get("unrelated"), "keep");

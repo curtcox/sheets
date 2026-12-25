@@ -3,8 +3,8 @@
 A buildless, single-page editor for calculation-oriented text documents. Source,
 format, and view live in the URL. Optional HashBin storage provides CID links.
 Explicit compatibility profiles also travel with shared links and saved documents.
-Generated links above 7,000 characters keep compressed source in the fragment,
-avoiding host request-line limits on reload; short query links remain readable.
+Links keep the whole document in the fragment, which is never sent to a server;
+older query and fragment links still open.
 
 Supports GitHub Markdown, AsciiMath, Numbat, CalcFile, Org tables, a Calca-compatible
 subset, Hurmet, a Beancount core subset with default ledger charts, Quarto notebooks
@@ -63,7 +63,7 @@ node scripts/link.mjs examples/org/typical.org --view=preview --profile=org-emac
 The command reads a UTF-8 file, infers its format from the extension, and prints
 one URL to stdout. It embeds a snapshot; regenerate the link after editing the
 file. Options include `--format`, `--view`, `--profile` and `--base` for another
-editor address. Long links use source fragments and warn on stderr. See
+editor address. Long links warn on stderr. See
 [file-to-link usage and limits](docs/url-format.md#links-from-source-files).
 
 ## Verify
@@ -288,11 +288,11 @@ deadlines.
 
 Shared editor controls, compact layout, Share/QR, explicit draft recovery, the URL
 codec, HashBin transport, the atomic offline cache, the gallery shell and optional
-AI come from Fragment Kit **v0.7.0** in `vendor/fragment-kit-v0.12.1/`. Its
+AI come from Fragment Kit **v0.12.1** in `vendor/fragment-kit-v0.12.1/`. Its
 contracts are in `vendor/fragment-kit-v0.12.1/docs/contracts.md`; with the dev
 server running, check them with `node scripts/test-contracts.mjs`.
 
-Sheets keeps its own v1–v4 document schemas, compressed/source/project writers,
+Sheets keeps its own v1–v4 document schemas, readers for older links,
 5 MiB source and payload limits, compatibility profiles, verified portable Org
 inputs, calculation engines, sanitization, cancellation and interpreter isolation.
 The original vendored LZ build remains only as a compatibility-test reference and

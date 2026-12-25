@@ -1,7 +1,7 @@
-import{openMore,closeMore}from"./ui.js";
+import{openMore,closeMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { writeURL } from "../../src/url-state.js";
+import { readURL, writeURL } from "../../src/url-state.js";
 import { HashBinDocuments } from "../../src/hashbin.js";
 import { mockHashBin } from "./hashbin-mock.js";
 import {
@@ -22,7 +22,7 @@ test("AsciiMath explicit modes survive edits, sharing, exports, reloads and form
   page,
   context,
 }) => {
-  await page.goto(
+  await openSheet(page,
     writeURL(base, { src: source, format: "asciimath", profile: formulas }),
   );
   await ready(page);
@@ -63,7 +63,7 @@ test("AsciiMath explicit modes survive edits, sharing, exports, reloads and form
   await expect(fresh.locator("#profile")).toHaveValue(prose);
   await fresh.locator("#profile").selectOption("");
   await ready(fresh);
-  expect(new URL(fresh.url()).searchParams.has("profile")).toBe(false);
+  expect("profile" in readURL(fresh.url())).toBe(false);
   await fresh.locator("#format").selectOption("gfm");
   await ready(fresh);
   await expect(fresh.locator("#profile-controls")).toBeHidden();
@@ -78,7 +78,7 @@ test("AsciiMath mixed mode maps warnings and errors while preserving safe math a
 }) => {
   const src =
     '# H\n\n😀 `$x^$` then $x^$\n\n> $x/$\n\n| A | B |\n|-|-|\n| $x^$ | $x^$ |\n\n```asciimath\n\n  root(3)\n```\n\n$twoheadrightarrowtail$\n\n$sqrt(9)$\n\n```mermaid\ngraph LR\n  Math --> Notes\n```\n\n<img src="data:," onerror="globalThis.badAscii=1">';
-  await page.goto(writeURL(base, { src, profile: prose }));
+  await openSheet(page,writeURL(base, { src, profile: prose }));
   await ready(page);
   await expect(page.locator("#profile")).toHaveValue(prose);
   expect(await annotations(page)).toMatchObject([
@@ -98,7 +98,7 @@ test("AsciiMath mixed mode maps warnings and errors while preserving safe math a
   );
   expect(await page.evaluate(() => globalThis.badAscii)).toBeUndefined();
   expect(await text(page)).toBe(src);
-  await page.goto(
+  await openSheet(page,
     writeURL(base, {
       src: "[0,1)\nlim_(x rarr 2^-) f(x)\n{: x :}\nsqrt",
       format: "asciimath",
@@ -125,7 +125,7 @@ test("AsciiMath modes round-trip through mocked saves and CID overrides while le
   await expect(page.locator("#profile")).toHaveValue("");
   await expect(page.locator("#preview math")).toHaveCount(0);
   for (const profile of [formulas, prose]) {
-    await page.goto(
+    await openSheet(page,
       writeURL(base, { src: source, format: "asciimath", profile }),
     );
     await ready(page);
@@ -163,7 +163,7 @@ test("AsciiMath modes round-trip through mocked saves and CID overrides while le
     await page.goto(base + "?format=gfm#" + cid);
     await ready(page);
     await expect(page.locator("#profile-controls")).toBeHidden();
-    expect(new URL(page.url()).searchParams.has("profile")).toBe(false);
+    expect("profile" in readURL(page.url())).toBe(false);
   }
 });
 
@@ -173,7 +173,7 @@ test("AsciiMath redirect saves retain modes and exact source after approval and 
   const hashbin = await mockHashBin(page);
   for (const profile of [formulas, prose])
     for (const outcome of ["redirect", "redirect-cancel"]) {
-      await page.goto(
+      await openSheet(page,
         writeURL(base, {
           src: source,
           format: "asciimath",
@@ -199,7 +199,7 @@ test("AsciiMath redirect saves retain modes and exact source after approval and 
       await expect(page.locator("#profile")).toHaveValue(profile);
       expect(await text(page)).toBe(source);
       await expect(page.locator("#preview-pane")).toBeHidden();
-      expect(new URL(page.url()).searchParams.get("profile")).toBe(profile);
+      expect(readURL(page.url()).profile).toBe(profile);
       expect(page.url()).not.toContain("hashbin_publish");
     }
 });

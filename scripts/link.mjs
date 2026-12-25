@@ -12,7 +12,7 @@ import {
   views,
   readURL,
   writeURL,
-  SOURCE_FRAGMENT_THRESHOLD,
+  LONG_LINK_LENGTH,
 } from "../src/url-state.js";
 
 const defaultBase = "https://sheets.hashbin.page/";
@@ -129,9 +129,9 @@ export async function linkFromFile(filename, options = {}) {
     throw new Error(`Generated link cannot be opened: ${error.message}`);
   }
   const warnings = [];
-  if (url.length > SOURCE_FRAGMENT_THRESHOLD)
-    warnings.push(`Long link (${url.length} characters): source uses a fragment, but browsers and messaging apps may still truncate the complete URL. Keep the source file or use HashBin for a shorter saved link.`);
-  if (url.split("#", 1)[0].length > SOURCE_FRAGMENT_THRESHOLD)
+  if (url.length > LONG_LINK_LENGTH)
+    warnings.push(`Long link (${url.length} characters): browsers and messaging apps may still truncate the complete URL. Keep the source file or use HashBin for a shorter saved link.`);
+  if (url.split("#", 1)[0].length > LONG_LINK_LENGTH)
     warnings.push("The non-source address is still long and may exceed a server's request limit. Remove extra base-URL parameters.");
   return { url, warnings };
 }

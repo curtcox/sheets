@@ -4,12 +4,12 @@ import { writeURL } from '../../src/url-state.js';
 import { parseProjectFile } from '../../src/project-state.js';
 import { unzipSync, strFromU8 } from '../../vendor/fflate.js';
 import * as XLSX from '../../vendor/xlsx.js';
-import { openMore } from './ui.js';
+import { openMore, openSheet} from './ui.js';
 
 const source = '# Export audit 日本語 😀\n\n**Bold result** and [Guide](https://example.com/guide).\n\n- First item\n- Second item\n\n| Label | Value |\n|---|---|\n| café | 24 |\n\n$x^2$\n\n![Remote picture](https://example.com/picture.png)\n';
 async function open(page, baseURL, src = source, format = 'gfm') {
   await page.route('https://example.com/picture.png', route => route.abort());
-  await page.goto(writeURL(new URL('./', baseURL).href, { src, format }));
+  await openSheet(page,writeURL(new URL('./', baseURL).href, { src, format }));
   await expect(page.locator('#render-status')).toHaveText(/^(Ready|\d+ diagnostic)/);
   await openMore(page);
   await page.locator('#download-menu summary').click();

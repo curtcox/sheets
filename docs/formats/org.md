@@ -649,7 +649,7 @@ share and save those bytes and never fetch a missing replacement.
   and sweep one input with SVG line charts, but per-cell notes and goal seek are
   not yet implemented (ORG-04). Put source notes in the document; Calca's scalar
   solver works in its own format.
-- Generated long source links use fragments to avoid the host’s request-line
+- Links keep source in the fragment, which avoids the host’s request-line
   limit on reload (SHARED-05). Other apps can still truncate complete links;
   download source or save to HashBin for a separate copy. Offline app files are
   not a document backup. The [file-to-link CLI](../url-format.md#links-from-source-files)

@@ -1,1 +1,1 @@
-export{readURL,writeURL,readOverrides,formats,views,SOURCE_FRAGMENT_THRESHOLD}from'./fragment-config.js';
+export{readURL,writeURL,readOverrides,formats,views,LONG_LINK_LENGTH}from'./fragment-config.js';

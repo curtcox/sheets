@@ -1,7 +1,7 @@
-import{openMore,closeMore}from"./ui.js";
+import{openMore,closeMore, openSheet}from"./ui.js";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { writeURL } from "../../src/url-state.js";
+import { readURL, writeURL } from "../../src/url-state.js";
 import { HashBinDocuments } from "../../src/hashbin.js";
 import { mockHashBin } from "./hashbin-mock.js";
 import {
@@ -52,7 +52,7 @@ test("scoped gallery definitions, shared links and migration retain their delibe
   );
   const conflict =
     "# Parent\n\n```calca\nvalue=2\nvalue=3\nvalue =>\n2+2 =>\n```\n\n# Sibling\n\nvalue =>";
-  await fresh.goto(
+  await openSheet(fresh,
     writeURL(base, { src: conflict, format: "calca", profile: CALCA_SCOPES }),
   );
   await ready(fresh);
@@ -71,7 +71,7 @@ test("scoped gallery definitions, shared links and migration retain their delibe
         .map((a) => a.row),
     ),
   ).toEqual([4, 5]);
-  await fresh.goto(
+  await openSheet(fresh,
     writeURL(base, {
       src: "```calca\nvalue=2\nf(x)=(value=x)\nvalue =>\n```",
       format: "calca",
@@ -88,7 +88,7 @@ test("indirect built-in calls are rejected across Calca profiles", async ({
   page,
 }) => {
   for (const profile of [undefined, CALCA_BLOCKS, CALCA_SCOPES]) {
-    await page.goto(
+    await openSheet(page,
       writeURL(base, {
         src: '```calca\ng(x)=x\nf(g)=g("2+2")\nf(evaluate) =>\n2+2 =>\n```',
         format: "calca",
@@ -107,7 +107,7 @@ test("Calca profile migration preserves source, sharing, exports, view and forma
   page,
   context,
 }) => {
-  await page.goto(writeURL(base, { src: source, format: "calca" }));
+  await openSheet(page,writeURL(base, { src: source, format: "calca" }));
   await ready(page);
   await expect(page.locator("#profile")).toHaveValue("");
   await expect(page.locator("#render-status")).toContainText("diagnostic");
@@ -131,7 +131,7 @@ test("Calca profile migration preserves source, sharing, exports, view and forma
   await closeMore(page);await page.getByRole("tab", { name: "Preview", exact: true }).click();
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const shared = await page.locator("#share-link").inputValue();
-  expect(new URL(shared).searchParams.get("profile")).toBe(profile);
+  expect(readURL(shared).profile).toBe(profile);
   const fresh = await context.newPage();
   await fresh.goto(shared);
   await ready(fresh);
@@ -150,7 +150,7 @@ test("Calca profile migration preserves source, sharing, exports, view and forma
   await fresh.locator("#format").selectOption("gfm");
   await ready(fresh);
   await expect(fresh.locator("#profile-controls")).toBeHidden();
-  expect(new URL(fresh.url()).searchParams.has("profile")).toBe(false);
+  expect("profile" in readURL(fresh.url())).toBe(false);
   await fresh.locator("#format").selectOption("calca");
   await ready(fresh);
   await expect(fresh.locator("#profile")).toHaveValue("");
@@ -171,7 +171,7 @@ for (const profile of [CALCA_BLOCKS, CALCA_SCOPES]) {
     await ready(page);
     await expect(page.locator("#preview")).toContainText("legacyValue => 9");
     await expect(page.locator("#profile")).toHaveValue("");
-    await page.goto(writeURL(base, { src: source, format: "calca", profile }));
+    await openSheet(page,writeURL(base, { src: source, format: "calca", profile }));
     await ready(page);
     await page.locator("#more-toggle").click();
     await page.locator("#hashbin-save").click();
@@ -197,7 +197,7 @@ for (const profile of [CALCA_BLOCKS, CALCA_SCOPES]) {
     await ready(page);
     await expect(page.locator("#format")).toHaveValue("gfm");
     await expect(page.locator("#preview-pane")).toBeHidden();
-    expect(new URL(page.url()).searchParams.has("profile")).toBe(false);
+    expect("profile" in readURL(page.url())).toBe(false);
     await page.goto(base);
     await ready(page);
     await page.locator("#more-toggle").click();
@@ -219,8 +219,8 @@ for (const profile of [CALCA_BLOCKS, CALCA_SCOPES]) {
     await expect(page.locator("#preview-pane")).toBeHidden();
     await page.locator("#profile").selectOption("");
     await ready(page);
-    expect(new URL(page.url()).hash).toBe("");
-    expect(new URL(page.url()).searchParams.has("profile")).toBe(false);
+    expect(new URL(page.url()).hash).toMatch(/^#v1\./);
+    expect("profile" in readURL(page.url())).toBe(false);
     expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(
       source,
     );
@@ -234,7 +234,7 @@ test("redirect saves keep the Calca profile and exact source after approval or c
   const profile = CALCA_SCOPES,
     hashbin = await mockHashBin(page);
   for (const outcome of ["redirect", "redirect-cancel"]) {
-    await page.goto(
+    await openSheet(page,
       writeURL(base, { src: source, format: "calca", view: "source", profile }),
     );
     await ready(page);
@@ -253,7 +253,7 @@ test("redirect saves keep the Calca profile and exact source after approval or c
     expect(await page.evaluate(() => ace.edit("editor").getValue())).toBe(
       source,
     );
-    expect(new URL(page.url()).searchParams.get("profile")).toBe(profile);
+    expect(readURL(page.url()).profile).toBe(profile);
     expect(page.url()).not.toContain("hashbin_publish");
   }
 });
@@ -271,10 +271,10 @@ test("unknown profiles and incompatible explicit format/profile pairs report err
     );
     expect(new URL(page.url()).searchParams.has("profile")).toBe(true);
   }
-  await page.goto(writeURL(base, { src: "~~~calca\n2+2 =>\n~~~", profile }));
+  await openSheet(page,writeURL(base, { src: "~~~calca\n2+2 =>\n~~~", profile }));
   await ready(page);
   await expect(page.locator("#preview")).toContainText("2+2 => 4");
-  await page.goto(writeURL(base, { src: "~~~calca\nprice=3\n~~~", profile }));
+  await openSheet(page,writeURL(base, { src: "~~~calca\nprice=3\n~~~", profile }));
   await ready(page);
   await expect(page.locator("#format")).toHaveValue("auto");
   await expect(page.locator("#detected")).toHaveText("→ Calca");
@@ -283,7 +283,7 @@ test("unknown profiles and incompatible explicit format/profile pairs report err
   await expect(page.locator("#render-status")).toHaveText(/^Ready/);
   await expect(page.locator("#format")).toHaveValue("gfm");
   await expect(page.locator("#profile-controls")).toBeHidden();
-  expect(new URL(page.url()).searchParams.has("profile")).toBe(false);
+  expect("profile" in readURL(page.url())).toBe(false);
   await page.goto(base + "?example=gfm-basic&profile=" + profile);
   await ready(page);
   await expect(page.locator("#detected")).toHaveText("→ Calca");
