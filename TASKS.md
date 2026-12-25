@@ -177,10 +177,10 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Done when: those modules have no per-format branch and inserted source is byte-identical on the existing tests.
   Claimed with --force before ^format-capabilities is ticked: both change the same insert modules, so they land together
   tableSource and pictureSource are plugin hooks in formats/{org,gfm}/insert.js; output byte-identical to the old functions, with exact-text unit tests and the Chromium insertion tests.
-- [ ] Add an architecture check to npm run check and CI ^arch-check #P1
+- [/] Add an architecture check to npm run check and CI ^arch-check #P1 who:claude
   Fail on: format-id string literals outside src/formats/; DOM globals (document, window, querySelector) in src/formats/ and src/workers/; HTML insertion (innerHTML, insertAdjacentHTML, outerHTML) outside an allow-list of modules. Use a ratchet baseline like scripts/check-file-sizes.mjs so it can land before the fixes.
   Done when: npm run check runs it, CI fails on a new violation, the baseline only shrinks, and AGENTS.md points to the check instead of restating the rules.
-- [ ] Pick tools that would have flagged repeated knowledge and boundary crossings ^tool-survey #P2
+- [/] Pick tools that would have flagged repeated knowledge and boundary crossings ^tool-survey #P2 who:claude
   Evaluate, against this repo as it is now: ESLint rules (no-restricted-syntax, no-restricted-globals, no-restricted-imports), dependency-cruiser or eslint-plugin-boundaries for module rules, jscpd for copied code, a repeated-literal check, and knip for unused exports. Each must run buildless as a pinned devDependency and stay out of scripts/public-assets.mjs.
   Done when: a short decision note in plan/ lists for each tool what it would have caught here (the format lists, the org/gfm checks, the workbook block-list), its noise, and adopt or reject; follow-up tasks exist for the adopted ones.
 - [ ] Enforce module boundaries with the tool chosen in the survey ^module-boundaries #P2 after:tool-survey
