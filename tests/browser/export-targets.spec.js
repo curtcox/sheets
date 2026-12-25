@@ -135,7 +135,7 @@ test('Pages handoff contains the sanitized document and disables scripts', async
   const href = await link.getAttribute('href');
   const { decompress } = await import('../../vendor/fragment-kit-v0.12.1/src/index.js');
   const url = new URL(href);
-  const envelope = JSON.parse(url.searchParams.has('doc') ? decompress(url.searchParams.get('doc')) : decodeURIComponent(url.hash.slice(1)));
+  const envelope = JSON.parse(decompress(url.hash.slice('#v1.'.length)));
   expect(envelope.pages.entry).toBe('index.html');
   expect(envelope.pages.files[0].text).toContain('日本語 😀');
   expect(envelope.pages.files[0].text).not.toContain('<script');

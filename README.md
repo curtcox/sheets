@@ -224,10 +224,9 @@ stale images. The application and Pages deployment still need no build.
 
 The production app is <https://sheets.hashbin.page/>, deployed by
 [HashBin's first-party deployment tool](https://github.com/curtcox/hashbin.org/blob/main/scripts/deploy-owned-apps.mjs).
-A GitHub Pages copy at <https://curtcox.github.io/sheets/> remains for moving old
-drafts through **Move saved work** or **Download backup**. Transfers copy only this
-app's documents and public settings, keep the old copy, and never copy HashBin
-credentials or Python filesystem permissions.
+A GitHub Pages copy at <https://curtcox.github.io/sheets/> remains for old
+links and for drafts saved there. A notice on it links to the same sheet at the new
+address and says that drafts and library documents do not move by themselves.
 
 Pushing to `main` runs the shared test workflow; the Pages deployment runs only
 after it succeeds. `scripts/stage.mjs` copies only the public allowlist in

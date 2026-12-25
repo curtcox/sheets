@@ -144,16 +144,19 @@ its deviation from AGENTS.md in the same commit.
   New links are #v1. with the whole document; format and profile are in the query only beside a CID. ?compressed=, #src= and #project= still open and are rewritten. Following a link in the same tab now closes open dialogs. 509 unit, 177 Chromium, 21 WebKit link tests and the kit contracts pass; Firefox does not launch on this machine, so CI covers it.
 - [ ] Take the 256t provider from config ^provider-config
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
-- [/] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin who:claude
+- [x] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin who:claude done:2026-12-24
   §3.2.1, §7.9.2. src/exports/pages.js hard-codes https://pages.hashbin.page/.
-- [/] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js who:claude
+  The Pages app comes from apps.registry in fragment-kit.config.json; without one the destination is not offered. The exported page now travels in a #v1. fragment instead of the query. Checked against live Pages.
+- [x] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js who:claude done:2026-12-24
   §3.2.1, §12.1.1. domain-migration.js hard-codes a fleet-wide origin map (curtcox.github.io/* to *.hashbin.page), and the same copy is kept in several apps. Retiring it waits for the end of the migration window.
   Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
+  Retired in Sheets: the module listed no saved data for Sheets, and its Move button opened a migration.html that Sheets never had. The old address now shows a notice, from canonicalOrigin and recoveryOrigin in config, that drafts and library documents stay behind, with a link to the same sheet. Copies in other apps are untouched.
 - [x] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs who:claude done:2026-12-24
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
   Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
   Recorded in AGENTS.md as an owner-approved deviation (optional Google integration, §3.1.3). No code change.
 - [ ] Delete the unused Fragment Kit 0.7.0 and 0.8.1 copies ^old-kits #P2
+  395 tracked files, 52 MB; nothing imports them, the offline manifest leaves them out, but stage.mjs still deploys them. Both match their own manifests byte for byte. Precedent: f0a94a3 dropped v0.5.0.
 
 ## Architecture
 

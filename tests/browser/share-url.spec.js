@@ -143,3 +143,26 @@ test("?url= respects ?run=0 and leaves existing single-document links unchanged"
   await expect(page.locator("#render-status")).toHaveText(/Ready · Org tables/);
   await expect(page.locator("#preview")).toContainText("14");
 });
+
+test("the old address says that saved work stays behind and links to the same sheet at the new one", async ({ page, baseURL }) => {
+  await page.route("https://curtcox.github.io/sheets/**", async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({ response: await page.request.get(new URL(url.pathname.replace("/sheets", "") + url.search, baseURL).href) });
+  });
+  try {
+    await openSheet(page, writeURL("https://curtcox.github.io/sheets/index.html", { src: "3+4 =>", format: "calca" }));
+    await expect(page.locator("#render-status")).toHaveText(/^Ready/);
+    const notice = page.locator(".moved-notice"), link = notice.getByRole("link");
+    await expect(notice).toContainText("do not move with you");
+    await page.evaluate(() => ace.edit("editor").setValue("5+6 =>", -1));
+    await expect.poll(() => readURL(page.url()).src).toBe("5+6 =>");
+    await link.focus();
+    const href = await link.getAttribute("href");
+    expect(new URL(href).origin).toBe("https://sheets.hashbin.page");
+    expect(readURL(href)).toMatchObject({ src: "5+6 =>", format: "calca" });
+    await page.goto(baseURL + "/index.html");
+    await expect(page.locator(".moved-notice")).toHaveCount(0);
+  } finally {
+    await page.unrouteAll({ behavior: "wait" });
+  }
+});

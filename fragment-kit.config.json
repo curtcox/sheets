@@ -84,5 +84,23 @@
         }
       }
     ]
+  },
+  "apps": {
+    "registry": {
+      "format": "256t-registry",
+      "version": 1,
+      "apps": [
+        {
+          "format": "256t-app",
+          "version": 1,
+          "name": "Pages Online",
+          "origin": "https://pages.hashbin.page",
+          "path": "/",
+          "opens": ["v1", "cid", "legacy"],
+          "operations": ["inspect", "run"],
+          "documents": [{ "type": "pages", "versions": [1], "maxBytes": 5242880 }]
+        }
+      ]
+    }
   }
 }

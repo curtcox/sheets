@@ -156,14 +156,16 @@ retry uploads automatically. Download-and-import works without this setup.
 ## Pages handoff
 
 **HTML → Pages Online** creates a bounded Pages document link and
-opens it at `https://pages.hashbin.page/` with `run=0`. If the browser blocks the
+opens it with `run=0` in the Pages app listed under `apps.registry` in
+`fragment-kit.config.json` (`https://pages.hashbin.page/` here). A deployment that
+lists no such app does not offer this destination. If the browser blocks the
 new tab, use the returned link. If the document is too large for a reliable link,
 download **Rendered HTML**, open Pages and import that HTML file. Current Pages
 supports text-file import, not ZIP import; this route does not upload or publish
 anything to HashBin automatically.
 
-The HTML and serialized Pages envelope are each limited to 5 MiB. Links longer
-than 7,000 characters move the envelope into the fragment; links longer than
+The HTML and serialized Pages envelope are each limited to 5 MiB. The page
+travels in the link's fragment, which is not sent to a server; links longer than
 100,000 characters are rejected with the HTML download/import instructions.
 
 ## Automated verification
@@ -182,7 +184,7 @@ node --test tests/unit/export-*.test.js
 | Excel and ODS | `export-targets.spec.js` reads both packages and checks typed cells, formulas, editable Inputs and provenance. `export-workbook.test.js` checks translation and rejection rules; `multi-export.spec.js` checks explicit values-only fallback. |
 | Plain text, Markdown and RTF | `export-targets.spec.js` checks actual evaluated content and Unicode (including RTF surrogate escapes), Markdown links/emphasis and picture references. |
 | HTML and print/PDF | `exports.spec.js` checks sanitization, math, completed diagrams, selected ledger reports and full-length print content; `export-options.spec.js` checks source/both contents, QR decoding and appearance. The system print dialog and saved PDF pagination are manual checks. |
-| Pages Online | `export-targets.spec.js` decodes the actual handoff and checks its HTML; `export-pages.test.js` covers both URL encodings and size failures. Set `SHEETS_VERIFY_LIVE_PAGES=1` to additionally open the deployed Pages receiver and verify its imported source and disabled auto-run setting. |
+| Pages Online | `export-targets.spec.js` decodes the actual handoff and checks its HTML; `export-pages.test.js` covers the link encoding, a different Pages app and size failures. Set `SHEETS_VERIFY_LIVE_PAGES=1` to additionally open the deployed Pages receiver and verify its imported source and disabled auto-run setting. |
 | Direct Google Docs creation | `multi-export.spec.js` mocks Google Identity and Drive, checks OAuth scope and multipart upload, and verifies the returned link. `export-google.test.js` checks binary preservation and failure without retries. These do not exercise real consent or Google's conversion fidelity. |
 | Source, portable projects and HashBin | `export-targets.spec.js` checks exact source and parsed project state. `projects.spec.js` checks bundled dependency round-trips; `export-options.spec.js` checks reviewed HashBin saves and reload QRs using a mock service. Real pricing, authorization and retention require a live account check. |
 

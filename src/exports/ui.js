@@ -6,7 +6,7 @@ import { formatInfo, formatName } from "../formats/catalog.js";
 import { sourceDownload, projectDownload } from "../downloads.js";
 import { SheetShareClient, knownShortLink } from "../share-links.js";
 import { fileName } from "../downloads.js";
-import { pagesLink } from "./pages.js";
+import { pagesApp, pagesLink } from "./pages.js";
 import { showFailure, recordStep } from "../../vendor/fragment-kit-v0.12.1/src/index.js";
 import { prepareWordMedia } from "./media.js";
 import {
@@ -119,6 +119,7 @@ export function setupExports({
     target.append(option);
   }
   const contents = $("export-contents"), destination = $("export-destination");
+  if (!pagesApp()) destination.querySelector("[value=pages]").remove();
   const shortener = new SheetShareClient();
   let returningFromSave = false, restoreWhenReady = false;
   const restoreKey = "sheets:export-after-publish";
