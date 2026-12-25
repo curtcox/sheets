@@ -144,9 +144,9 @@ its deviation from AGENTS.md in the same commit.
   New links are #v1. with the whole document; format and profile are in the query only beside a CID. ?compressed=, #src= and #project= still open and are rewritten. Following a link in the same tab now closes open dialogs. 509 unit, 177 Chromium, 21 WebKit link tests and the kit contracts pass; Firefox does not launch on this machine, so CI covers it.
 - [ ] Take the 256t provider from config ^provider-config
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
-- [ ] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin
+- [/] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin who:claude
   §3.2.1, §7.9.2. src/exports/pages.js hard-codes https://pages.hashbin.page/.
-- [ ] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js
+- [/] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js who:claude
   §3.2.1, §12.1.1. domain-migration.js hard-codes a fleet-wide origin map (curtcox.github.io/* to *.hashbin.page), and the same copy is kept in several apps. Retiring it waits for the end of the migration window.
   Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
 - [x] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs who:claude done:2026-12-24
