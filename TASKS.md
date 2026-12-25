@@ -101,7 +101,7 @@ Take tasks in order. A delivered slice does not close its whole format.
 - [x] Upgrade DOMPurify past 3.4.18, which npm audit reports as high severity ^dompurify #P0 who:claude done:2026-12-16
   Found 2026-12-12 while adopting Tasklines; already on main before that change. Vendored copy is under vendor/; rebuild with the vendor scripts.
   Upgraded DOMPurify 3.4.17 -> 3.5.1 (npm audit: 0 vulnerabilities), rebuilt vendor bundles including Mermaid, updated offline manifest; check, 464 unit tests, CSP and 672 GFM browser DOM tests pass.
-- [ ] List the desktop-only tools from NATIVE-1 as unsupported in the docs ^native-unsupported needs:docs
+- [/] List the desktop-only tools from NATIVE-1 as unsupported in the docs ^native-unsupported needs:docs who:claude
 - [x] Upgrade es-toolkit past 1.53.0, which npm audit reports as high severity ^es-toolkit #P0 who:claude done:2026-12-24
   GHSA-mc5p-3gj7-h877 (compat template injection), through Mermaid 12.2.0. Found 2026-12-24. Rebuild the vendored Mermaid if its bundle contains the affected code.
   es-toolkit 1.52.0 -> 1.54.0 (npm audit: 0 vulnerabilities); Mermaid bundle rebuilt, and the vendor script now clears old hashed chunks and licences. The bundle never contained the affected template code. 13 Chromium diagram, example and export tests pass.
@@ -135,7 +135,7 @@ From [plan/exports.md](plan/exports.md), whose rules apply to every export chang
 One task per declared deviation's plan (AGENTS.md, "Deviations"). When a task is done, remove
 its deviation from AGENTS.md in the same commit.
 
-- [ ] Import the kit's vendored HashBin SDK in the sandbox ^vendored-sdk
+- [/] Import the kit's vendored HashBin SDK in the sandbox ^vendored-sdk who:claude
   §8.3.2, §12.1.1. src/sandbox.js imports https://hashbin.org/sdk/v0.4.0/hashbin.js at runtime, without SRI, although kit 0.8.1 vendors that SDK and tracks its integrity.
 - [ ] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer
   §5.1, §5.2. legacyWriter puts the document in the query (?compressed= or ?doc=), with format and profile, and moves source to #src= only above 7,000 characters. The fleet's 0.8.1 readers accept #v1. (kit docs/contracts.md "legacyWriter").
@@ -146,7 +146,7 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Build the domain migration map from config, move it into the kit, or retire it ^domain-migration needs:js
   §3.2.1, §12.1.1. domain-migration.js hard-codes a fleet-wide origin map (curtcox.github.io/* to *.hashbin.page), and the same copy is kept in several apps. Retiring it waits for the end of the migration window.
   Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
-- [ ] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs
+- [/] Declare the Google Drive token as optional integration, or move token handling to its own origin ^google-token needs:docs who:claude
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
   Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
 
