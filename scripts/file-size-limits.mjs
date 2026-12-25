@@ -2,6 +2,7 @@
 // npm run check and CI). The first matching rule wins, so specific paths come
 // before general extensions. Files already over their limit are listed in the
 // ratchet baseline and may shrink but never grow.
+import { catalog } from "../src/formats/registry.js";
 const KiB = 1024;
 const MiB = 1024 * KiB;
 const ext = (...names) => new RegExp(`\\.(?:${names.join("|")})$`, "i");
@@ -32,7 +33,8 @@ export const rules = [
   { label: "data", test: ext("json", "csv", "tsv", "xml", "ya?ml", "patch"), limit: 64 * KiB },
   {
     label: "sheet document",
-    test: ext("org", "bean", "qmd", "calca", "calc", "hurmet", "nbt", "am"),
+    // Every source extension in the format catalog; Markdown and text are prose above.
+    test: ext(...catalog.flatMap((format) => format.extensions.map((name) => name.slice(1)))),
     limit: 16 * KiB,
   },
   { label: "vector image", test: ext("svg"), limit: 64 * KiB },

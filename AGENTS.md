@@ -5,8 +5,10 @@ TASKS.md for open work, and README.md for commands. Keep served code browser-nat
 DOM APIs.
 
 - `src/app.js` wires ACE, URL state, scheduler, view modes, sharing and HashBin.
-- `src/formats/registry.js` owns metadata and dependency-free detection. Register
-  a format there, in URL/HashBin validation, docs, examples and tests together.
+- `src/formats/registry.js` owns metadata and dependency-free detection. Its `catalog`
+  is the only list of formats: import `formatIds` or `isFormat` rather than repeating ids.
+  A new format is a catalog entry, `src/formats/<id>/`, a guide in `docs/formats/`, and
+  examples; `tests/unit/format-catalog.test.js` fails on whichever is missing.
 - Every plugin (built with the registry's `plugin()`) exports
   `{id,label,extensions,aceMode,detect,load,render,docs}`. `render` returns `{html,diagnostics}`; diagnostic lines are one-based.
 - All output must pass through `src/sanitize.js`, including generated SVG and

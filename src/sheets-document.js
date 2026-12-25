@@ -1,24 +1,11 @@
 // Consumer-owned Sheets v1/v2/v3 schemas; the shared kit owns transport.
 import {bytes} from '../vendor/fragment-kit-v0.12.1/src/core/bytes.js';
+import {isFormat} from './formats/registry.js';
 import {validateProfile} from './compatibility-profiles.js';
 import {validateProjectDocument} from './project-state.js';
 export const sheetsDocument={MAX_BYTES:5*1024*1024,bytes,
   serialize({ src, type, view = "split", profile, inputSnapshot, attachments }) {
-    if (
-      typeof src !== "string" ||
-      ![
-        "gfm",
-        "asciimath",
-        "numbat",
-        "calcfile",
-        "org",
-        "calca",
-        "hurmet",
-        "beancount",
-        "quarto",
-        "text",
-      ].includes(type)
-    )
+    if (typeof src !== "string" || !isFormat(type))
       throw new Error("Choose a format before saving.");
     validateProfile(profile, type);
     const project = inputSnapshot === undefined && attachments === undefined ? undefined : validateProjectDocument({ src, type, view, profile, inputSnapshot, attachments });
@@ -54,20 +41,7 @@ export const sheetsDocument={MAX_BYTES:5*1024*1024,bytes,
     if (doc.version === 3 && doc.attachments !== undefined) throw Error("Version 3 cannot contain pictures.");
     if (doc.version === 4 && !Array.isArray(doc.attachments)) throw Error("Saved document version 4 requires an attachment collection.");
     if ([3, 4].includes(doc.version)) return validateProjectDocument(doc);
-    const type = [
-      "gfm",
-      "asciimath",
-      "numbat",
-      "calcfile",
-      "org",
-      "calca",
-      "hurmet",
-      "beancount",
-      "quarto",
-      "text",
-    ].includes(doc.type)
-      ? doc.type
-      : null;
+    const type = isFormat(doc.type) ? doc.type : null;
     if (doc.version === 2 && (!type || typeof doc.profile !== "string"))
       throw new Error(
         "Saved document version 2 needs a format and compatibility profile.",

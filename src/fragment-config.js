@@ -3,9 +3,9 @@ import settings from '../fragment-kit.config.json' with {type:'json'};
 import {profiles,validateProfile} from './compatibility-profiles.js';
 import {parseProjectFile,serializeProjectFile,validateProjectDocument} from './project-state.js';
 import {sheetsDocument} from './sheets-document.js';
-import{detect}from'./formats/registry.js';
+import{detect,formatIds}from'./formats/registry.js';
 export const config=kit.createConfig(settings);
-export const formats=['gfm','asciimath','numbat','calcfile','org','calca','hurmet','beancount','quarto','text'];
+export const formats=formatIds;
 export const views=['split','source','preview'];
 export const SOURCE_FRAGMENT_THRESHOLD=7000;
 // JSON escaping can expand a legacy 5 MiB source up to sixfold in memory.

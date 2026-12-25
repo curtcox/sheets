@@ -30,6 +30,9 @@ export const catalog = [
   { id: "quarto", label: "Quarto", extensions: [".qmd"], aceMode: "markdown" },
   { id: "text", label: "Plain text", extensions: [".txt"], aceMode: "text" },
 ];
+/** Every format id, in catalog order. Import this instead of listing formats again. */
+export const formatIds = Object.freeze(catalog.map(({ id }) => id));
+export const isFormat = (id) => formatIds.includes(id);
 // Detection is dependency-free. Heavy engines load only after selection.
 export function confidence(id, src) {
   const fence = /^\s*```/m.test(src);
@@ -87,7 +90,7 @@ export const fromExtension = (filename) =>
   )?.id || "auto";
 const loads = new Map();
 export async function loadFormat(id) {
-  if (!catalog.some((f) => f.id === id)) id = "gfm";
+  if (!isFormat(id)) id = "gfm";
   if (!loads.has(id))
     loads.set(
       id,
