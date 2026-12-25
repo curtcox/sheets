@@ -1,0 +1,8 @@
+{
+  "path": ["src", "scripts"],
+  "ignore": ["**/gallery-catalog.js"],
+  "minTokens": 40,
+  "minLines": 4,
+  "threshold": 0.7,
+  "reporters": ["console"]
+}

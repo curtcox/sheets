@@ -7,7 +7,7 @@ import { formatIds } from "./src/formats/catalog.js";
 // Core modules an engine may use. They work without the page; `hashbin` is here for
 // its CID and document helpers.
 const engineLibrary = [
-  "charts", "cid", "compatibility-profiles", "controls", "exchange-rates", "hashbin",
+  "bounded-fetch", "charts", "cid", "compatibility-profiles", "controls", "exchange-rates", "hashbin",
   "import-table", "input-snapshot", "math", "python-client", "table-align", "util",
   "webr-client", "what-if", "worker-client",
 ].join("|");

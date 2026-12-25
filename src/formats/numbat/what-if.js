@@ -2,10 +2,10 @@ import { CONTROL_LIMITS, controlText } from "../../controls.js";
 import { sweepPoints, WHATIF_LIMITS } from "../../what-if.js";
 import {
   decimalText,
+  directiveLines,
   firstDiagnosticLine,
   parsePlainNumber,
   probe,
-  scanLineComment,
 } from "./controls.js";
 
 // Numbat what-if declarations:
@@ -99,25 +99,15 @@ function coerceNumbatScenarioValue(control, rawValue, context) {
 
 /** Parse and validate `#: watch`, `#: scenario` and `#: sweep` lines against the evaluated context. */
 export function numbatWhatIfDeclarations(src, controls, context, diagnostics) {
-  const rawLines = src.split("\n"),
-    watches = [],
+  const watches = [],
     scenarios = [],
     sweeps = [],
     seenWatches = new Set(),
     seenScenarios = new Set(),
     byName = new Map(controls.map((c) => [c.id.replace(/^numbat:/, ""), c]));
-  let inString = false,
-    totalSweepPoints = 0;
+  let totalSweepPoints = 0;
 
-  for (let i = 0; i < rawLines.length; i++) {
-    const lineNum = i + 1,
-      rawLine = rawLines[i].endsWith("\r") ? rawLines[i].slice(0, -1) : rawLines[i],
-      bom = i === 0 && rawLine.startsWith("\uFEFF") ? 1 : 0,
-      line = bom ? rawLine.slice(1) : rawLine,
-      scan = scanLineComment(line, inString),
-      hash = scan.comment;
-    inString = scan.inString;
-    if (hash < 0 || line[hash + 1] !== ":") continue;
+  for (const { lineNum, line, hash } of directiveLines(src)) {
     const directive = line.slice(hash + 2).trim(),
       head = /^(\S+)([\s\S]*)$/.exec(directive);
     if (!head) continue;

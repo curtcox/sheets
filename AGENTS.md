@@ -17,6 +17,8 @@ TASKS.md for open work, and README.md for commands. Keep served code browser-nat
   `registry.js`; engines are DOM-free and import no app or UI module; generated HTML and
   SVG, including any async diagram post-pass, reaches the page only through
   `src/sanitize.js`. Fix a violation rather than disabling the rule.
+- `npm run check:copies` (also in the check) fails on new copied code. After removing
+  old copies, shrink its baseline with `npm run check:copies -- --update-baseline`.
 - Worker jobs have an AbortSignal and deadline. Terminate cancelled jobs; never
   apply a stale result. Keep shared interpreter state within one render only.
 - URL precedence: CID, project fragment, source fragment, query source, example,

@@ -1,6 +1,7 @@
 import { CONTROL_LIMITS, controlText } from "../../controls.js";
 import { sweepPoints, WHATIF_LIMITS } from "../../what-if.js";
 import { parseOrgTimestamp } from "./calc-date.js";
+import { inSourceOrder, tableOwners } from "./directives.js";
 import { formatCellDisplay } from "./display-format.js";
 import { address, checkAddress } from "./references.js";
 
@@ -48,13 +49,10 @@ function resolveCell(raw, info) {
 export function orgWatches(nodes, document, tableInfos, lines, diagnostics) {
   const watches = [],
     seen = new Set(),
-    tableAfterOwner = new Map(),
+    tableAfterOwner = tableOwners(tableInfos, lines),
     tableByStart = new Map(tableInfos.map((info) => [info.start, info]));
-  for (const info of tableInfos)
-    for (let i = info.afterLine; i < lines.length && /^[ \t]*#\+SHEETS_/i.test(lines[i]); i++)
-      tableAfterOwner.set(i + 1, info);
 
-  for (const node of nodes.sort((a, b) => a.position.start.line - b.position.start.line)) {
+  for (const node of inSourceOrder(nodes)) {
     const line = node.position.start.line,
       tokens = (node.value || "").trim().split(/\s+/).filter(Boolean);
     if (!tokens.length) {
@@ -179,12 +177,9 @@ export function orgScenarios(nodes, controls, tableInfos, lines, diagnostics) {
   const scenarios = [],
     seen = new Set(),
     byId = new Map(controls.map((c) => [c.id, c])),
-    tableAfterOwner = new Map();
-  for (const info of tableInfos)
-    for (let i = info.afterLine; i < lines.length && /^[ \t]*#\+SHEETS_/i.test(lines[i]); i++)
-      tableAfterOwner.set(i + 1, info);
+    tableAfterOwner = tableOwners(tableInfos, lines);
 
-  for (const node of nodes.sort((a, b) => a.position.start.line - b.position.start.line)) {
+  for (const node of inSourceOrder(nodes)) {
     const line = node.position.start.line;
     try {
       if (scenarios.length >= WHATIF_LIMITS.scenarios)
@@ -260,13 +255,10 @@ export function orgSweeps(nodes, controls, watches, tableInfos, lines, diagnosti
   const sweeps = [],
     byId = new Map(controls.map((c) => [c.id, c])),
     watchNames = new Set(watches.map((w) => w.name)),
-    tableAfterOwner = new Map();
-  for (const info of tableInfos)
-    for (let i = info.afterLine; i < lines.length && /^[ \t]*#\+SHEETS_/i.test(lines[i]); i++)
-      tableAfterOwner.set(i + 1, info);
+    tableAfterOwner = tableOwners(tableInfos, lines);
 
   let totalPoints = 0;
-  for (const node of nodes.sort((a, b) => a.position.start.line - b.position.start.line)) {
+  for (const node of inSourceOrder(nodes)) {
     const line = node.position.start.line;
     try {
       if (sweeps.length >= WHATIF_LIMITS.sweeps)

@@ -140,24 +140,28 @@ export function firstDiagnosticLine(text) {
   return lines.find((l) => /^error:/i.test(l)) || lines[0] || "Interpreter validation failed.";
 }
 
+/** Source lines with a `#:` directive outside strings; `hash` is where it starts. */
+export function* directiveLines(src) {
+  let inString = false;
+  for (const [i, text] of src.split("\n").entries()) {
+    const rawLine = text.endsWith("\r") ? text.slice(0, -1) : text,
+      bom = i === 0 && rawLine.startsWith("\uFEFF") ? 1 : 0,
+      line = bom ? rawLine.slice(1) : rawLine,
+      scan = scanLineComment(line, inString);
+    inString = scan.inString;
+    if (scan.comment >= 0 && line[scan.comment + 1] === ":")
+      yield { lineNum: i + 1, bom, line, hash: scan.comment };
+  }
+}
+
 /**
  * Scan Numbat source lines for trailing `#:` control comments on `let`
  * declarations and validate types, literals and unit bounds against `context`.
  */
 export function numbatControls(src, context, diagnostics) {
-  const rawLines = src.split("\n"),
-    controls = [],
+  const controls = [],
     seen = new Set();
-  let inString = false;
-  for (let i = 0; i < rawLines.length; i++) {
-    const lineNum = i + 1,
-      rawLine = rawLines[i].endsWith("\r") ? rawLines[i].slice(0, -1) : rawLines[i],
-      bom = i === 0 && rawLine.startsWith("\uFEFF") ? 1 : 0,
-      line = bom ? rawLine.slice(1) : rawLine,
-      scan = scanLineComment(line, inString),
-      hash = scan.comment;
-    inString = scan.inString;
-    if (hash < 0 || line[hash + 1] !== ":") continue;
+  for (const { lineNum, bom, line, hash } of directiveLines(src)) {
     const codePart = line.slice(0, hash),
       directiveText = line.slice(hash + 2);
     if (/^\s*(?:watch|scenario|sweep)(?:\s|$)/i.test(directiveText)) continue;

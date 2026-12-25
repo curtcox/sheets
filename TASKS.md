@@ -189,10 +189,12 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Rules to encode: engines in src/formats/ and src/workers/ import no app or UI module; core modules reach a format only through the registry; generated HTML reaches the page only through src/sanitize.js.
   Done when: the rules run in npm run check and CI with a baseline that only shrinks.
   Landed with ^arch-check in eslint.config.mjs: engines import only a named list of DOM-free core modules, core enters src/formats/ only through catalog.js and registry.js, and HTML goes through sanitize(). Org's Excel formula translation moved to formats/org/workbook.js, diagrams to src/diagrams.js. No baseline.
-- [/] Add copied-code and repeated-literal detection with a baseline ^duplication-check #P3 after:tool-survey who:claude
+- [x] Add copied-code and repeated-literal detection with a baseline ^duplication-check #P3 after:tool-survey who:claude done:2026-12-24
   Done when: the chosen tool runs in npm run check and CI, with thresholds and a shrinking baseline, and it reports the format lists if they are put back.
-- [/] Make the architecture checks part of the release checklist ^release-arch-gate #P2 after:arch-check who:claude
+  jscpd 5.4.4 in npm run check (0.04 s), at 40 tokens with a fingerprint baseline and a 0.7% cap so the baseline cannot grow. Copied blocks 31 -> 22: bounded downloads, Numbat directive scan and Org table owners now have one copy. Format lists put back are caught by the ESLint rule instead; jscpd cannot see them (plan/architecture-tools.md).
+- [x] Make the architecture checks part of the release checklist ^release-arch-gate #P2 after:arch-check who:claude done:2026-12-24
   Add to the release checklist in plan/compatibility-roadmap.md: the architecture check, and the boundary and duplication checks once they land, pass with no baseline growth, and a new format touches only its folder and its catalog entry. Owner reviews the checklist change.
+  Added to the release checklist in plan/compatibility-roadmap.md. The task asks the owner to review that wording.
 
 ## Diagnostics
 

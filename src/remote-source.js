@@ -1,4 +1,5 @@
 import { fromExtension } from "./formats/registry.js";
+import { interrupted, readBoundedStream } from "./bounded-fetch.js";
 
 export const REMOTE_SOURCE_LIMITS = Object.freeze({
   maxBytes: 5 * 1024 * 1024,
@@ -61,66 +62,19 @@ export function inferRemoteFormat(finalUrl, requestedUrl) {
   return "auto";
 }
 
-function interrupted(work, signal) {
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    Promise.resolve()
-      .then(() => {
-        signal.throwIfAborted();
-        return work();
-      })
-      .then((result) => {
-        if (signal.aborted) {
-          void result?.body?.cancel?.().catch(() => {});
-          reject(signal.reason);
-        } else resolve(result);
-      }, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
-  });
-}
-
 async function readBoundedBytes(response, maxBytes, signal) {
-  const lengthHeader = response.headers?.get?.("content-length");
-  if (lengthHeader !== null && lengthHeader !== undefined && lengthHeader !== "") {
-    const declared = Number(lengthHeader);
-    if (Number.isFinite(declared) && declared > maxBytes) {
-      void response.body?.cancel?.().catch(() => {});
-      throw new Error("Remote source exceeds the 5 MiB size limit.");
-    }
+  const accept = (size) => {
+    if (size > maxBytes) throw new Error("Remote source exceeds the 5 MiB size limit.");
+  };
+  const declared = Number(response.headers?.get?.("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    void response.body?.cancel?.().catch(() => {});
+    accept(declared);
   }
-  if (response.body && typeof response.body.getReader === "function") {
-    const reader = response.body.getReader();
-    const chunks = [];
-    let size = 0,
-      complete = false;
-    try {
-      for (;;) {
-        const { done, value } = await interrupted(() => reader.read(), signal);
-        if (done) break;
-        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
-        size += chunk.byteLength;
-        if (size > maxBytes)
-          throw new Error("Remote source exceeds the 5 MiB size limit.");
-        chunks.push(chunk);
-      }
-      complete = true;
-      const bytes = new Uint8Array(size);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      return bytes;
-    } finally {
-      if (!complete) void reader.cancel().catch(() => {});
-    }
-  }
-  const buffer = await interrupted(() => response.arrayBuffer(), signal);
-  const bytes = new Uint8Array(buffer);
-  if (bytes.byteLength > maxBytes)
-    throw new Error("Remote source exceeds the 5 MiB size limit.");
+  if (typeof response.body?.getReader === "function")
+    return readBoundedStream(response.body, { signal, accept });
+  const bytes = new Uint8Array(await interrupted(() => response.arrayBuffer(), signal));
+  accept(bytes.byteLength);
   return bytes;
 }
 

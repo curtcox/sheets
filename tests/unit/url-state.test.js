@@ -10,6 +10,7 @@ import {
 import { HashBinDocuments as doc } from "../../src/hashbin.js";
 import LZString from "../../vendor/lz-string.js";
 import { longSource } from "../fixtures/long-source.js";
+import { compressibleText } from "./compressible-text.js";
 const base = "https://curtcox.github.io/sheets/index.html";
 for (const src of [
   "",
@@ -109,10 +110,10 @@ test("fragment source keeps query decoding validation and bounds", () => {
     /too large/,
   );
   const oversized = LZString.compressToEncodedURIComponent(
-    "x".repeat(5 * 1024 * 1024 + 1),
+    compressibleText(5 * 1024 * 1024 + 1),
   );
   assert.throws(() => readURL(base + "#src=" + oversized), /exceeds 5 MiB/);
-  const unicode = LZString.compressToEncodedURIComponent("語".repeat(1_800_000));
+  const unicode = LZString.compressToEncodedURIComponent(compressibleText(1_800_000, "語文"));
   assert.throws(() => readURL(base + "#src=" + unicode), /exceeds 5 MiB/);
 });
 test("legacy long query source still decodes and rewrites as a reloadable fragment", () => {

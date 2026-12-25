@@ -9,6 +9,7 @@ import { catalog } from "../../src/formats/registry.js";
 import { readURL, SOURCE_FRAGMENT_THRESHOLD } from "../../src/url-state.js";
 import { linkFromFile } from "../../scripts/link.mjs";
 import { longSource } from "../fixtures/long-source.js";
+import { compressibleText } from "./compressible-text.js";
 
 const script = fileURLToPath(new URL("../../scripts/link.mjs", import.meta.url));
 let directory;
@@ -129,10 +130,10 @@ test("CLI rejects unreadable paths, non-files and invalid UTF-8 without replacin
 
 test("file and generated-link bounds match the reader's decoded and encoded limits", async () => {
   const limit = 5 * 1024 * 1024,
-    exact = await file("exact.txt", Buffer.alloc(limit, 120)),
+    exact = await file("exact.txt", compressibleText(limit)),
     link = await linkFromFile(exact);
   assert.equal(readURL(link.url).src.length, limit);
-  const tooBig = await file("too-big.txt", Buffer.alloc(limit + 1, 120)),
+  const tooBig = await file("too-big.txt", compressibleText(limit + 1)),
     rejected = run([tooBig]);
   assert.equal(rejected.status, 1);
   assert.equal(rejected.stdout, "");

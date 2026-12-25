@@ -1,3 +1,4 @@
+import { inSourceOrder, tableOwners } from "./directives.js";
 import { CONTROL_KINDS, CONTROL_LIMITS, sliderBounds } from "../../controls.js";
 import { isOrgTimestamp, parseOrgTimestamp } from "./calc-date.js";
 import { address, checkAddress } from "./references.js";
@@ -248,15 +249,11 @@ function buildFieldDescriptor(control, info, cell, lines, line, seen, warnings) 
 
 export function orgControls(nodes, { constantEntries }, lines, diagnostics, tableInfos = []) {
   const constants = new Map(constantEntries.map((entry) => [entry.name, entry])),
-    tableAfterOwner = new Map(),
+    tableAfterOwner = tableOwners(tableInfos, lines),
     controls = [],
     seen = new Set();
-  for (const info of tableInfos) {
-    info.table.fieldControls = new Map();
-    for (let i = info.afterLine; i < lines.length && /^[ \t]*#\+SHEETS_/i.test(lines[i]); i++)
-      tableAfterOwner.set(i + 1, info);
-  }
-  for (const node of nodes.sort((a, b) => a.position.start.line - b.position.start.line)) {
+  for (const info of tableInfos) info.table.fieldControls = new Map();
+  for (const node of inSourceOrder(nodes)) {
     const line = node.position.start.line;
     try {
       if (controls.length >= CONTROL_LIMITS.controls)

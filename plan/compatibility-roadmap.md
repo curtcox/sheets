@@ -102,6 +102,11 @@ include editor-loaded examples, run the applicable independent reference and all
 required checks and browser projects, push on main, and verify the public commit.
 Split any compound disclosure a release touches.
 
+`npm run check` includes the architecture, module-boundary and copied-code checks
+([decision note](architecture-tools.md)). They pass with no rule newly disabled and no
+growth in `scripts/jscpd-baseline.json`. A new format touches only its catalog entry,
+its folder, its guide and its examples.
+
 A work item closes only after an independent reference or clearly specified
 behavioral test passes, old links and exports still work, and docs and runnable
 examples agree with the shipped feature. Cancellation, stale-render protection,

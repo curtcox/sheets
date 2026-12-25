@@ -1,22 +1,9 @@
 import { HashBinDocuments } from "../../hashbin.js";
 import { orgDocument, orgParserSource, numericBinding } from "./bindings.js";
 import { INPUT_LIMITS } from "./input-declarations.js";
+import { interrupted, readBoundedStream } from "../../bounded-fetch.js";
 import { verifyCIDBytes } from "../../cid.js";
 import { verifyInputSnapshot } from "../../input-snapshot.js";
-
-function interrupted(work, signal) {
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    Promise.resolve().then(() => { signal.throwIfAborted(); return work(); }).then((result) => {
-      if (signal.aborted) {
-        void result?.body?.cancel().catch(() => {});
-        reject(signal.reason);
-      } else resolve(result);
-    }, reject).finally(() => signal.removeEventListener("abort", abort));
-  });
-}
 
 async function payload(cid, fetchSource, signal, budget, bundled) {
   const expected = HashBinDocuments.cidLength(cid);
@@ -32,24 +19,13 @@ async function payload(cid, fetchSource, signal, budget, bundled) {
     if (Number(response.headers.get("content-length")) > INPUT_LIMITS.bytes)
       throw new Error("Shared input exceeds the 64 KiB payload limit.");
     if (!response.body) throw new Error("Shared input response has no readable body.");
-    const reader = response.body.getReader(), chunks = [];
-    let size = 0, complete = false;
-    try {
-      for (;;) {
-        const { done, value } = await interrupted(() => reader.read(), signal);
-        if (done) break;
-        size += value.byteLength;
+    bytes = await readBoundedStream(response.body, {
+      signal,
+      accept(size) {
         if (size > INPUT_LIMITS.bytes || size + budget.used > INPUT_LIMITS.aggregate)
           throw new Error("Shared inputs exceed the 64 KiB per-payload or 256 KiB aggregate limit.");
-        chunks.push(value);
-      }
-      complete = true;
-      bytes = new Uint8Array(size);
-      let offset = 0;
-      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-    } finally {
-      if (!complete) void reader.cancel().catch(() => {});
-    }
+      },
+    });
   }
   await interrupted(() => verifyCIDBytes(cid, bytes, signal), signal);
   budget.used += bytes.byteLength;
