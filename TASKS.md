@@ -156,8 +156,9 @@ its deviation from AGENTS.md in the same commit.
   §10.5, §8.3.3. The Google Docs export holds a Google Drive OAuth access token on the app origin. Declaring it would rest on §3.1.3 (allowed optional Google integration).
   Owner 2026-12-16 (asked in session): declare it in AGENTS.md as an allowed optional Google integration (§3.1.3); no code change
   Recorded in AGENTS.md as an owner-approved deviation (optional Google integration, §3.1.3). No code change.
-- [/] Delete the unused Fragment Kit 0.7.0 and 0.8.1 copies ^old-kits #P2 who:claude
+- [x] Delete the unused Fragment Kit 0.7.0 and 0.8.1 copies ^old-kits #P2 who:claude done:2026-12-24
   395 tracked files, 52 MB; nothing imports them, the offline manifest leaves them out, but stage.mjs still deploys them. Both match their own manifests byte for byte. Precedent: f0a94a3 dropped v0.5.0.
+  Owner approved 2026-12-24. Removed 395 files; the staged site is now 50 MB with only v0.12.1, and the offline manifest is unchanged. 513 unit tests and 78 Chromium/WebKit app, offline, saving and older-link tests pass.
 
 ## Architecture
 
