@@ -142,8 +142,9 @@ its deviation from AGENTS.md in the same commit.
 - [x] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer who:claude done:2026-12-24
   §5.1, §5.2. legacyWriter puts the document in the query (?compressed= or ?doc=), with format and profile, and moves source to #src= only above 7,000 characters. The fleet's 0.8.1 readers accept #v1. (kit docs/contracts.md "legacyWriter").
   New links are #v1. with the whole document; format and profile are in the query only beside a CID. ?compressed=, #src= and #project= still open and are rewritten. Following a link in the same tab now closes open dialogs. 509 unit, 177 Chromium, 21 WebKit link tests and the kit contracts pass; Firefox does not launch on this machine, so CI covers it.
-- [/] Take the 256t provider from config ^provider-config who:claude
+- [x] Take the 256t provider from config ^provider-config who:claude done:2026-12-24
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
+  Fragment Kit 0.12.1 provides config.hashbin.contentBase, so nothing was left to wait for. src/config.js is the one place that reads it; a test fails if a module names the host again or a page policy omits it. Deviation removed.
 - [x] Take the Pages origin for "Open in Pages" from config or the app registry ^pages-origin who:claude done:2026-12-24
   §3.2.1, §7.9.2. src/exports/pages.js hard-codes https://pages.hashbin.page/.
   The Pages app comes from apps.registry in fragment-kit.config.json; without one the destination is not offered. The exported page now travels in a #v1. fragment instead of the query. Checked against live Pages.

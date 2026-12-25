@@ -1,5 +1,5 @@
 import { compress, createAppRegistry } from "../../vendor/fragment-kit-v0.12.1/src/index.js";
-import { config } from "../fragment-config.js";
+import { config } from "../config.js";
 const MAX_BYTES = 5 * 1024 * 1024;
 const size = (text) => new TextEncoder().encode(text).length;
 

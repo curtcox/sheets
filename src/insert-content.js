@@ -1,5 +1,6 @@
 import { parseDelimited } from './import-table.js';
 import { canInsert, insertNames, loadFormat } from './formats/registry.js';
+import { contentCID } from './config.js';
 import { fetchPicture, makeAttachment, pictureURL, imageDataURL } from './attachments.js';
 import { htmlTableRows, tablePicture, preparePicture } from './picture-import.js';
 
@@ -108,7 +109,7 @@ export function setupInsertion({ container, sourcePane, getFormat, fingerprint, 
         if (!isTable() && !file && $('insert-storage').value === 'linked') {
           src = pictureURL($('insert-url').value);
           // Verify HashBin payloads before insertion, including inline CIDs. Ordinary HTTPS links need no CORS fetch.
-          if (/^https:\/\/256t.us\//.test(src)) await fetchPicture(src, { signal });
+          if (contentCID(src)) await fetchPicture(src, { signal });
         } else {
           const bytes = isTable() ? clipboardPicture ? await preparePicture(clipboardPicture,$('insert-resize').checked) : await tablePicture(rows,$('insert-header').checked)
             : file ? await preparePicture(file,$('insert-resize').checked) : await fetchPicture($('insert-url').value,{ signal });

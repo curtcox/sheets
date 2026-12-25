@@ -1,3 +1,4 @@
+import { contentURL } from "../../config.js";
 import { escapeHTML } from "../../util.js";
 
 export function renderSharedInputs(inputs, bundled = false) {
@@ -8,6 +9,6 @@ export function renderSharedInputs(inputs, bundled = false) {
       const label = escapeHTML(alias || "Invalid declaration");
       if (error) return `<p class="error">${label} (line ${line}): ${escapeHTML(error)}</p>`;
       const rows = entries.map(({ name, value, line }) => `<tr><th scope="row" class="org-left"><code>$${label}.${escapeHTML(name)}</code></th><td class="org-right">${escapeHTML(value)}</td><td class="org-left">Line ${line}</td></tr>`).join("");
-      return `<p>${label}: <a href="https://256t.us/${cid}">${cid}</a></p><div class="org-table-scroll" role="region" aria-label="Shared input ${label}" tabindex="0"><table class="org-inputs"><caption>${label}</caption><thead><tr><th scope="col" class="org-left">Name</th><th scope="col" class="org-right">Value</th><th scope="col" class="org-left">Defined on</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<p>${label}: <a href="${escapeHTML(contentURL(cid))}">${cid}</a></p><div class="org-table-scroll" role="region" aria-label="Shared input ${label}" tabindex="0"><table class="org-inputs"><caption>${label}</caption><thead><tr><th scope="col" class="org-left">Name</th><th scope="col" class="org-right">Value</th><th scope="col" class="org-left">Defined on</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }).join("") + "</section>";
 }

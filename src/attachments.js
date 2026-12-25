@@ -1,5 +1,6 @@
 import { encode64, decode64, isCID, cidLength, verifyCIDBytes } from './cid.js';
-import { computeCID, cid } from '../vendor/fragment-kit-v0.12.1/src/core/cid.js';
+import { computeCID } from '../vendor/fragment-kit-v0.12.1/src/core/cid.js';
+import { contentCID, contentURL } from './config.js';
 import { readResponse } from '../vendor/fragment-kit-v0.12.1/src/core/bytes.js';
 export const ATTACHMENT_LIMITS = Object.freeze({ count: 8, bytes: 256 * 1024, total: 512 * 1024, pixels: 16_000_000 });
 export function imageMime(bytes) {
@@ -62,14 +63,14 @@ export async function makeAttachment(bytes, signal) {
   return validateAttachments([entry])[0];
 }
 export function pictureURL(input) {
-  const value = input.trim(), id = cid(value);
-  if (id) return `https://256t.us/${id}`;
+  const value = input.trim(), id = contentCID(value);
+  if (id) return contentURL(id);
   let url; try { url = new URL(value); } catch { throw Error('Enter an HTTPS picture URL, HashBin/256t link or CID.'); }
   if (url.protocol !== 'https:' || url.username || url.password) throw Error('Pictures require HTTPS links without credentials.');
   return url.href;
 }
 export async function fetchPicture(input, { signal, fetchSource = fetch } = {}) {
-  const url = pictureURL(input), id = cid(url);
+  const url = pictureURL(input), id = contentCID(url);
   if (id && cidLength(id) > ATTACHMENT_LIMITS.bytes) throw Error('Picture exceeds 256 KiB. Resize it before including it.');
   const combined = AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(15000)]);
   const bytes = id && cidLength(id) <= 64 ? decode64(id.slice(8)) : await (async () => {

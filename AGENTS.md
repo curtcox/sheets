@@ -89,8 +89,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§6.4** The 256t provider is hard-coded in `src/formats/org/inputs.js`, `src/attachments.js` and
-  `src/pictures.js` (reads are verified). Plan: take it from config, which needs kit support. Task: `^provider-config`.
 - **§10.5, §8.3.3** The Google Docs export holds a Google Drive OAuth access token on the app origin.
   Approved by the owner on 2026-12-16 as an optional Google integration (§3.1.3): a token is
   requested only when the reader starts that export, and nothing else in the app needs it.

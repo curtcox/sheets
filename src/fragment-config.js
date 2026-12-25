@@ -1,10 +1,10 @@
 import * as kit from '../vendor/fragment-kit-v0.12.1/src/index.js';
-import settings from '../fragment-kit.config.json' with {type:'json'};
+import {config} from './config.js';
 import {profiles,validateProfile} from './compatibility-profiles.js';
 import {parseProjectFile,validateProjectDocument} from './project-state.js';
 import {sheetsDocument} from './sheets-document.js';
 import{detect,formatIds,inputNames}from'./formats/registry.js';
-export const config=kit.createConfig(settings);
+export {config};
 export const formats=formatIds;
 export const views=['split','source','preview'];
 /** Some apps and servers truncate addresses longer than this. */

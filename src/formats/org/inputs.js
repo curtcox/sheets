@@ -2,6 +2,7 @@ import { HashBinDocuments } from "../../hashbin.js";
 import { orgDocument, orgParserSource, numericBinding } from "./bindings.js";
 import { INPUT_LIMITS } from "./input-declarations.js";
 import { interrupted, readBoundedStream } from "../../bounded-fetch.js";
+import { contentURL } from "../../config.js";
 import { verifyCIDBytes } from "../../cid.js";
 import { verifyInputSnapshot } from "../../input-snapshot.js";
 
@@ -12,7 +13,7 @@ async function payload(cid, fetchSource, signal, budget, bundled) {
   else if (expected <= 64) bytes = HashBinDocuments.decode64(cid.slice(8));
   else if (bundled) throw new Error("Portable snapshot is missing a declared input payload; network fallback is disabled.");
   else {
-    const response = await interrupted(() => fetchSource(`https://256t.us/${cid}`, {
+    const response = await interrupted(() => fetchSource(contentURL(cid), {
       signal, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store",
     }), signal);
     if (!response.ok) throw new Error(`Shared input load failed (HTTP ${response.status}).`);
