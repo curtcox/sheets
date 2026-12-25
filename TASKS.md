@@ -139,7 +139,7 @@ its deviation from AGENTS.md in the same commit.
 - [x] Import the kit's vendored HashBin SDK in the sandbox ^vendored-sdk who:claude done:2026-12-24
   §8.3.2, §12.1.1. src/sandbox.js imports https://hashbin.org/sdk/v0.4.0/hashbin.js at runtime, without SRI, although kit 0.8.1 vendors that SDK and tracks its integrity.
   src/sandbox.js imports the kit copy of SDK v0.4.0 (byte-identical to the old URL), and no page policy allows hashbin.org scripts any more. Deviation removed. Python, R, CSP and HashBin tests pass in Chromium.
-- [ ] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer
+- [/] Remove legacyWriter and write links with the #v1. fragment ^drop-legacy-writer who:claude
   §5.1, §5.2. legacyWriter puts the document in the query (?compressed= or ?doc=), with format and profile, and moves source to #src= only above 7,000 characters. The fleet's 0.8.1 readers accept #v1. (kit docs/contracts.md "legacyWriter").
 - [ ] Take the 256t provider from config ^provider-config
   §6.4. The provider is hard-coded in src/formats/org/inputs.js, src/attachments.js and src/pictures.js (reads are verified). Waits for Fragment Kit to support configuring it.
