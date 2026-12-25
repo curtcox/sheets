@@ -1,6 +1,5 @@
 import { ATTACHMENT_LIMITS, checkImageDimensions } from './attachments.js';
 import { validateRows } from './import-table.js';
-import { escapeHTML } from './util.js';
 
 export function htmlTableRows(html) {
   if (new TextEncoder().encode(html).length > 512 * 1024) throw Error('Clipboard table exceeds 512 KiB.');
@@ -53,13 +52,4 @@ export async function tablePicture(rows, header) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
   if (!blob) throw Error('Could not create table picture.');
   return preparePicture(blob);
-}
-export function pictureSource({ src, format, alt = '', caption = '', width = 640 }) {
-  width = Math.max(80, Math.min(1600, Number(width) || 640));
-  if (format === 'org') {
-    const label = alt.replace(/[\[\]\r\n]/g,' '), text = caption.replace(/[\r\n]/g,' ');
-    return `${text ? '#+CAPTION: ' + text + '\n' : ''}#+ATTR_HTML: :width ${width}\n[[${src.startsWith('sheets-asset:') ? src : 'sheets-image:' + src}][${label}]]`;
-  }
-  if (format !== 'gfm') throw Error('Choose Org or Markdown to insert a picture.');
-  return `<figure><img src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" width="${width}" referrerpolicy="no-referrer">${caption ? '<figcaption>' + escapeHTML(caption) + '</figcaption>' : ''}</figure>`;
 }

@@ -5,6 +5,7 @@ import {
   ASCIIMATH_FORMULAS,
   ASCIIMATH_PROSE,
   ORG_EMACS,
+  profiles,
 } from "./compatibility-profiles.js";
 
 const block = (language, source) => `\`\`\`${language}\n${source}\n\`\`\`\n`;
@@ -335,39 +336,33 @@ option "infer_tolerance_from_cost" "TRUE"
   ],
 };
 
+// The mode a guide's examples open in, when the engine's default is a legacy one.
+const guideProfiles = { calca: CALCA_BLOCKS };
+// A fence such as `org-emacs` names a compatibility profile without its version.
+const fenceProfile = (language) =>
+  profiles.find(({ id }) => id.replace(/-v\d+$/, "") === language);
+// The example each profile name links to on the URL guide.
+const profileExamples = {
+  [ORG_EMACS]: syntaxExamples.org.find((example) => example.aliases.includes(ORG_EMACS)).source,
+  [ASCIIMATH_FORMULAS]: syntaxExamples.asciimath[0].source,
+  [ASCIIMATH_PROSE]: syntaxExamples.asciimath[1].source,
+  [CALCA_SCOPES]:
+    "# Parent\n\n    value=2\n\n## Child\n\n    value =>\n\n# Sibling\n\n    value =>\n",
+  [CALCA_BLOCKS]: syntaxExamples.calca[0].source,
+};
+
 export function blockExample(page, source, language = "") {
-  const format = page.startsWith("formats/")
-    ? page.slice(8)
-    : page === "function-comparison"
-      ? language === "org-emacs"
-        ? "org"
-        : language === "asciimath-formulas"
-          ? "asciimath"
-          : Object.hasOwn(syntaxExamples, language)
-            ? language
-            : "text"
-      : "text";
+  const named = fenceProfile(language);
+  let format = "text";
+  if (page.startsWith("formats/")) format = page.slice(8);
+  else if (page === "function-comparison")
+    format = named?.format ?? (Object.hasOwn(syntaxExamples, language) ? language : format);
+  const profile = named?.format === format ? named.id : guideProfiles[format];
+  const bare = profile && profile === guideProfiles[format] && !/^ {0,3}(?:`{3,}|~{3,})/m.test(source);
   return {
     format,
-    src:
-      format === "calca" &&
-      language !== "calca-scopes" &&
-      !/^ {0,3}(?:`{3,}|~{3,})/m.test(source)
-        ? block("calca", source.trimEnd())
-        : source,
-    ...(format === "org" && language === "org-emacs"
-      ? { profile: ORG_EMACS }
-      : format === "calca"
-        ? { profile: language === "calca-scopes" ? CALCA_SCOPES : CALCA_BLOCKS }
-        : format === "asciimath" &&
-            ["asciimath-formulas", "asciimath-prose"].includes(language)
-          ? {
-              profile:
-                language === "asciimath-formulas"
-                  ? ASCIIMATH_FORMULAS
-                  : ASCIIMATH_PROSE,
-            }
-          : {}),
+    src: bare ? block(format, source.trimEnd()) : source,
+    ...(profile ? { profile } : {}),
   };
 }
 
@@ -376,38 +371,8 @@ export function inlineExample(page, code) {
   // examples on this comparison page choose their own explicit engine.
   if (page === "function-comparison") return null;
   if (page === "url-format") {
-    if (["?profile=org-emacs-v1", "org-emacs-v1"].includes(code))
-      return {
-        format: "org",
-        src: syntaxExamples.org.find((example) => example.aliases.includes(ORG_EMACS)).source,
-        profile: ORG_EMACS,
-      };
-    if (
-      ["?profile=asciimath-formulas-v1", "asciimath-formulas-v1"].includes(code)
-    )
-      return {
-        format: "asciimath",
-        src: syntaxExamples.asciimath[0].source,
-        profile: ASCIIMATH_FORMULAS,
-      };
-    if (["?profile=asciimath-prose-v1", "asciimath-prose-v1"].includes(code))
-      return {
-        format: "asciimath",
-        src: syntaxExamples.asciimath[1].source,
-        profile: ASCIIMATH_PROSE,
-      };
-    if (["?profile=calca-scopes-v1", "calca-scopes-v1"].includes(code))
-      return {
-        format: "calca",
-        src: "# Parent\n\n    value=2\n\n## Child\n\n    value =>\n\n# Sibling\n\n    value =>\n",
-        profile: CALCA_SCOPES,
-      };
-    if (["?profile=calca-blocks-v1", "calca-blocks-v1"].includes(code))
-      return {
-        format: "calca",
-        src: syntaxExamples.calca[0].source,
-        profile: CALCA_BLOCKS,
-      };
+    const named = profiles.find(({ id }) => [id, `?profile=${id}`].includes(code));
+    if (named) return { format: named.format, src: profileExamples[named.id], profile: named.id };
     if (syntaxExamples[code])
       return { format: code, src: syntaxExamples[code][0].source };
     if (code === "?example=<id>")
@@ -429,11 +394,9 @@ export function inlineExample(page, code) {
       return {
         format: id,
         src: example.source,
-        ...(id === "calca"
-          ? { profile: CALCA_BLOCKS }
-          : example.profile
-            ? { profile: example.profile }
-            : {}),
+        ...(guideProfiles[id] || example.profile
+          ? { profile: guideProfiles[id] || example.profile }
+          : {}),
       };
   }
   return null;

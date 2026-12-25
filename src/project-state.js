@@ -1,12 +1,13 @@
 import { validateProfile } from './compatibility-profiles.js';
 import { validateInputSnapshot, SNAPSHOT_LIMITS } from './input-snapshot.js';
 import { validateAttachments } from './attachments.js';
+import { canInsert, formatInfo, inputNames, insertNames } from './formats/catalog.js';
 
 export function validateProjectDocument({ src, type, view = 'split', profile, inputSnapshot, attachments }) {
-  const modern = attachments !== undefined;
-  if ((!modern && type !== 'org') || (modern && !['org','gfm'].includes(type)) || typeof src !== 'string' || !['split','source','preview'].includes(view))
-    throw Error('Portable projects require Org source (or Markdown with pictures) and a valid view.');
-  if (inputSnapshot !== undefined && type !== 'org') throw Error('Bundled numeric inputs require Org source.');
+  const modern = attachments !== undefined, { needsVerifiedInputs } = formatInfo(type);
+  if (!(modern ? canInsert(type, 'picture') : needsVerifiedInputs) || typeof src !== 'string' || !['split','source','preview'].includes(view))
+    throw Error(`Portable projects require ${inputNames()} source (or ${insertNames('picture')} with pictures) and a valid view.`);
+  if (inputSnapshot !== undefined && !needsVerifiedInputs) throw Error(`Bundled numeric inputs require ${inputNames()} source.`);
   validateProfile(profile, type);
   const result = { src, type, view, ...(profile ? { profile } : {}) };
   if (inputSnapshot !== undefined || !modern) result.inputSnapshot = validateInputSnapshot(inputSnapshot, src);

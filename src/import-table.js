@@ -1,4 +1,4 @@
-// Bounded, DOM-free parsing and source generation for external tables.
+// Bounded, DOM-free parsing of external tables. Each format writes its own source.
 export const TABLE_LIMITS = Object.freeze({ bytes: 512 * 1024, rows: 1000, columns: 100, cells: 20000 });
 export function parseDelimited(text, delimiter = ',') {
   if (new TextEncoder().encode(text).length > TABLE_LIMITS.bytes) throw Error('Table exceeds 512 KiB.');
@@ -27,15 +27,4 @@ export function validateRows(rows) {
   const width = Math.max(...rows.map(row => row.length));
   if (rows.length > TABLE_LIMITS.rows || width > TABLE_LIMITS.columns || rows.length * width > TABLE_LIMITS.cells) throw Error('Table exceeds 1,000 rows, 100 columns or 20,000 cells.');
   return rows.map(row => Array.from({ length: width }, (_, i) => String(row[i] ?? '')));
-}
-export function tableSource(rows, format, header = true) {
-  rows = validateRows(rows);
-  if (!['org', 'gfm'].includes(format)) throw Error('Choose Org or Markdown before inserting a table.');
-  const escape = value => format === 'org'
-    ? value.replace(/\\/g, '\\backslash{}').replace(/\|/g, '\\vert{}').replace(/\n/g, ' ')
-    : value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\/g, '\\\\').replace(/([|`*_[\]~$])/g, '\\$1').replace(/\n/g, '<br>');
-  const lines = rows.map(row => `| ${row.map(escape).join(' | ')} |`);
-  if (format === 'org') { if (header) lines.splice(1, 0, '|' + rows[0].map(() => '---').join('+') + '|'); }
-  else { if (!header) lines.unshift(`| ${rows[0].map(() => '').join(' | ')} |`); lines.splice(1, 0, `| ${rows[0].map(() => '---').join(' | ')} |`); }
-  return lines.join('\n');
 }

@@ -1,4 +1,4 @@
-import { catalog } from "./formats/registry.js";
+import { formatInfo } from "./formats/registry.js";
 import { serializeProjectFile } from "./project-state.js";
 import { snapshotFromPayloads } from "./input-snapshot.js";
 
@@ -23,14 +23,14 @@ export function fileName(title, extension) {
 }
 export function sourceDownload(source, format) {
   const extension =
-    catalog.find((item) => item.id === format)?.extensions[0] || ".txt";
+    formatInfo(format).extensions?.[0] || ".txt";
   return {
     name: fileName(sourceTitle(source), extension),
     blob: new Blob([source], { type: "text/plain;charset=utf-8" }),
   };
 }
 export function projectDownload(document, payloads) {
-  const inputSnapshot = document.type === "org" && payloads ? snapshotFromPayloads(payloads, document.src) : document.inputSnapshot,
+  const inputSnapshot = formatInfo(document.type).needsVerifiedInputs && payloads ? snapshotFromPayloads(payloads, document.src) : document.inputSnapshot,
     text = serializeProjectFile({ ...document, inputSnapshot });
   return { name: fileName(sourceTitle(document.src), ".sheets.json"), blob: new Blob([text], { type: "application/json;charset=utf-8" }) };
 }

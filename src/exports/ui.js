@@ -2,6 +2,7 @@ import { captureSnapshot } from "./snapshot.js";
 import { exportTargets, exportSnapshot } from "./registry.js";
 import { downloadFile } from "../export-document.js";
 import { exportContents } from "./contents.js";
+import { formatInfo, formatName } from "../formats/catalog.js";
 import { sourceDownload, projectDownload } from "../downloads.js";
 import { SheetShareClient, knownShortLink } from "../share-links.js";
 import { fileName } from "../downloads.js";
@@ -126,7 +127,7 @@ export function setupExports({
   const qrLink = () => $("export-qr-link").value === "saved" ? getSavedLink() : knownShortLink(getLink()) || getSavedLink() || getLink();
   const qrAllowed = () => !["native", "project", "xlsx", "ods", "txt", "rtf"].includes(target.value) && !["hashbin"].includes(destination.value);
   const combination = () => {
-    if ((target.value === "project" || destination.value === "hashbin") && getState().type === "org" && !getResult()?.inputsReady) return "Wait for verified Org inputs before saving a portable project.";
+    if ((target.value === "project" || destination.value === "hashbin") && formatInfo(getState().type).needsVerifiedInputs && !getResult()?.inputsReady) return `Wait for verified ${formatName(getState().type)} inputs before saving a portable project.`;
     if (destination.value === "hashbin") return target.value === "project" && contents.value === "project" ? "" : "HashBin saves an editable sheet. Choose Portable project format and Editable portable project contents, to save source, view, calculation mode and included inputs/pictures.";
     if (contents.value === "project" || target.value === "project") return contents.value === "project" && target.value === "project" && destination.value === "download" ? "" : "Portable projects need Portable project format, Editable portable project contents and Download file.";
     if (target.value === "native") return contents.value === "source" && destination.value === "download" ? "" : "Original source files need Source contents and Download file. Choose HTML or Word to include source in a formatted document.";

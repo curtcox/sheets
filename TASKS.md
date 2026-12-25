@@ -160,19 +160,23 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   The ids are repeated in src/fragment-config.js:8 and src/sheets-document.js:9-19, and the file extensions in scripts/file-size-limits.mjs:35; derive all of them from catalog in src/formats/registry.js.
   Done when: adding a format to the catalog is the only list edit; a unit test fails if any copy differs; the AGENTS.md line asking to register a format in several places is rewritten to match.
   URL state, saved documents and size limits read the ids and extensions from catalog; tests/unit/format-catalog.test.js compares folders, guides, guide examples, docs/url-format.md, links, saved documents and size rules with it; AGENTS.md rewritten.
-- [/] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source who:claude
+- [x] Move each format's detection rule into its catalog entry ^catalog-detection #P2 after:format-catalog-source who:claude done:2026-12-24
   confidence() in src/formats/registry.js is one switch kept apart from the catalog, and each plugin's detect calls back into it. Make detection declarative per entry (patterns and scores), still dependency-free.
   Done when: detection results are unchanged on every example and fixture, and confidence() has no per-format branch.
-- [/] Allow working Excel formulas only for formats that declare them ^workbook-allowlist #P1 who:claude
+  Declarative detect rules (score, match, unless) per entry; confidence() has no per-format branch. Same scores as before for every format on 5,460 sources from examples, fixtures and docs.
+- [x] Allow working Excel formulas only for formats that declare them ^workbook-allowlist #P1 who:claude done:2026-12-24
   src/exports/workbook.js:72 blocks a fixed list of formats, so a format missing from the list is not blocked. Check whether that is a wrong result today, then switch to an allow-list (or the workbookFormulas field from ^format-capabilities).
   Done when: a test shows a format outside the allow-list gets the values-only error.
-- [/] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source who:claude
+  No wrong result today: every blocked format is still blocked, and the four that were not (gfm, asciimath, beancount, text) are documented or evident static tables. Now an allow-list: catalog field workbook 'formulas' or 'static'; anything else gets the values-only error (tests/unit/export-workbook.test.js).
+- [x] Declare format abilities in the catalog, not in id lists across core modules ^format-capabilities #P1 after:format-catalog-source who:claude done:2026-12-24
   Fields such as inserts {table, picture}, workbookFormulas, customEditorMode, needsVerifiedInputs. Replace the lists and branches in app.js:132,167,358, insert-content.js:45,126, import-table.js:33, project-state.js:7, picture-import.js, editor-modes.js:129, exports/workbook.js:72, exports/ui.js:128, downloads.js:33, compatibility-profiles.js:50,57.
   Done when: no module outside src/formats/ compares a format id with a string literal, and messages such as 'Choose Org or Markdown' are built from the catalog.
-- [/] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities who:claude
+  src/formats/catalog.js declares inserts, workbook, needsVerifiedInputs, customEditorMode and profiles; no core module compares a format id with a literal, and messages name formats from the catalog. Editor highlighting rules moved to formats/<id>/editor-mode.js. 1,152 helper outputs identical to before; 36 Chromium tests pass.
+- [x] Have plugins write their own picture and table source ^format-source-hooks #P2 after:format-capabilities who:claude done:2026-12-24
   Org and Markdown markup is written in src/picture-import.js (pictureSource) and src/import-table.js. Add plugin hooks (e.g. pictureSource, tableSource) and call them from those modules.
   Done when: those modules have no per-format branch and inserted source is byte-identical on the existing tests.
   Claimed with --force before ^format-capabilities is ticked: both change the same insert modules, so they land together
+  tableSource and pictureSource are plugin hooks in formats/{org,gfm}/insert.js; output byte-identical to the old functions, with exact-text unit tests and the Chromium insertion tests.
 - [ ] Add an architecture check to npm run check and CI ^arch-check #P1
   Fail on: format-id string literals outside src/formats/; DOM globals (document, window, querySelector) in src/formats/ and src/workers/; HTML insertion (innerHTML, insertAdjacentHTML, outerHTML) outside an allow-list of modules. Use a ratchet baseline like scripts/check-file-sizes.mjs so it can land before the fixes.
   Done when: npm run check runs it, CI fails on a new violation, the baseline only shrinks, and AGENTS.md points to the check instead of restating the rules.

@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { catalog, formatIds, isFormat, fromExtension } from "../../src/formats/registry.js";
+import { canInsert, catalog, formatIds, fromExtension, insertNames, isFormat, loadFormat } from "../../src/formats/registry.js";
 import { formats, writeURL, readURL } from "../../src/fragment-config.js";
 import { sheetsDocument } from "../../src/sheets-document.js";
 import { syntaxExamples } from "../../src/docs-examples.js";
+import { profileCopy, profiles } from "../../src/compatibility-profiles.js";
 import { ruleFor } from "../../scripts/file-size-limits.mjs";
 
 const root = new URL("../../", import.meta.url);
@@ -48,4 +49,37 @@ test("each catalog extension opens as its format and has a document size limit",
       assert.equal(fromExtension(`sheet${extension}`), id);
       assert.match(ruleFor(`examples/x${extension}`).label, /^(?:sheet document|prose)$/, extension);
     }
+});
+
+test("a declared ability comes with the plugin code it promises", async () => {
+  const kinds = { table: "tableSource", picture: "pictureSource" };
+  for (const { id, inserts = [], customEditorMode, workbook } of catalog) {
+    assert.ok(inserts.every((kind) => Object.hasOwn(kinds, kind)), id);
+    assert.ok([undefined, "static", "formulas"].includes(workbook), id);
+    const files = await readdir(new URL(`src/formats/${id}/`, root));
+    assert.equal(files.includes("insert.js"), inserts.length > 0, `${id}: insert.js`);
+    assert.equal(files.includes("editor-mode.js"), !!customEditorMode, `${id}: editor-mode.js`);
+    if (inserts.length) {
+      const plugin = await loadFormat(id);
+      for (const kind of inserts) assert.equal(typeof plugin[kinds[kind]], "function", `${id}: ${kind}`);
+    }
+    if (customEditorMode) {
+      const mode = await import(`../../src/formats/${id}/editor-mode.js`);
+      const base = Object.fromEntries(["start", "header", "listblock", "blockquote"].map((state) => [state, []]));
+      assert.ok(mode.rules(base).start.length, id);
+    }
+  }
+  assert.equal(canInsert("auto", "table"), false);
+  assert.equal(insertNames("table"), "Markdown or Org");
+});
+
+test("profile text comes from the catalog, with the no-profile choice named", () => {
+  assert.equal(new Set(profiles.map(({ id }) => id)).size, profiles.length);
+  for (const { id, format, label } of profiles) {
+    const none = profileCopy(format), chosen = profileCopy(format, id);
+    assert.ok(label && none.none && none.help && chosen.help, id);
+    assert.equal(chosen.label, none.label);
+    assert.notEqual(chosen.help, none.help);
+  }
+  assert.deepEqual(profileCopy("text"), { label: "", none: "", help: "" });
 });

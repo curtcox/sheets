@@ -3,7 +3,7 @@ import settings from '../fragment-kit.config.json' with {type:'json'};
 import {profiles,validateProfile} from './compatibility-profiles.js';
 import {parseProjectFile,serializeProjectFile,validateProjectDocument} from './project-state.js';
 import {sheetsDocument} from './sheets-document.js';
-import{detect,formatIds}from'./formats/registry.js';
+import{detect,formatIds,inputNames}from'./formats/registry.js';
 export const config=kit.createConfig(settings);
 export const formats=formatIds;
 export const views=['split','source','preview'];
@@ -42,7 +42,7 @@ const core=kit.createUrlState({config:{...config,maxBytes:normalizationMaxBytes}
  if(!url.hash.startsWith('#project='))return;const raw=url.hash.slice(9);
  if(raw.length>1_000_000)throw Error('Shared project is too large.');const text=decompress(raw);
  if(kit.compress(text)!==raw)throw Error('The shared project could not be decompressed.');
- const project=parseProjectFile(text);if(url.searchParams.has('format')&&![project.type,'auto'].includes(url.searchParams.get('format')))throw Error('Portable snapshots require Org format.');
+ const project=parseProjectFile(text);if(url.searchParams.has('format')&&![project.type,'auto'].includes(url.searchParams.get('format')))throw Error(`Portable snapshots require ${inputNames()} format.`);
  return type.normalize(project);
 }]});
 function query(input){const url=new URL(input),format=formats.includes(url.searchParams.get('format'))?url.searchParams.get('format'):'auto',view=views.includes(url.searchParams.get('view'))?url.searchParams.get('view'):'split',profile=url.searchParams.has('profile')?validateProfile(url.searchParams.get('profile'),format):undefined;return{format,view,...profile?{profile}:{}};}

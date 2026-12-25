@@ -10,6 +10,7 @@ import { renderSharedInputs } from "./inputs-html.js";
 import { controlHTML } from "../../controls.js";
 import { applyAssignments, sweepHTML, sweepPoints, WHATIF_LIMITS, whatIfHTML } from "../../what-if.js";
 import { resolveOrgWatchValues } from "./what-if.js";
+import { tableSource, pictureSource } from "./insert.js";
 import { orgCharts } from "./plot.js";
 // `context.control(line)` renders a SHEETS_CONTROL keyword at its slice-relative line.
 function nodeHTML(node, context = {}) {
@@ -313,4 +314,4 @@ export async function renderOrgWithInputs(src, options = {}) {
     inputPayloads: new Map([...inputs.values()].filter((input) => !input.error).map((input) => [input.cid, input.bytes])),
   };
 }
-export default plugin("org", renderOrgWithInputs, async () => {}, { whatIf: orgWhatIf });
+export default plugin("org", renderOrgWithInputs, async () => {}, { whatIf: orgWhatIf, tableSource, pictureSource });

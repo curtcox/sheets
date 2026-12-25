@@ -1,6 +1,7 @@
 import { parseCalc } from "../formats/org/calc.js";
 import { address, checkAddress } from "../formats/org/references.js";
 import { modelText } from "./model.js";
+import { formatInfo, formatName, formatNames } from "../formats/catalog.js";
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 export function numericCell(text) {
   const s = String(text).trim();
@@ -66,15 +67,15 @@ function staticTables(model) {
   return tables;
 }
 export function buildWorkbook(snapshot, { valuesOnly = false } = {}) {
+  // Only a format that declares it can export without the values-only choice, so a
+  // new engine's results are never passed off as working formulas.
   if (
     !valuesOnly &&
     !snapshot.workbook &&
-    ["org", "hurmet", "calca", "numbat", "calcfile", "quarto"].includes(
-      snapshot.state.type,
-    )
+    formatInfo(snapshot.state.type).workbook !== "static"
   )
     throw Error(
-      `Working Excel formulas for ${snapshot.state.type} are not supported yet. Choose the explicitly labeled values-only snapshot, or use Org tables for working formulas.`,
+      `Working Excel formulas for ${formatName(snapshot.state.type)} are not supported yet. Choose the explicitly labeled values-only snapshot, or use ${formatNames((format) => format.workbook === "formulas")} tables for working formulas.`,
     );
   const errors = [],
     diagnostics = [];

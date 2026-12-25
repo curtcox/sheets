@@ -2,7 +2,7 @@ import {mountClientAi,aiCallback} from './ai-client.js';
 if(aiCallback()) await new Promise(()=>{});
 import { SheetShareClient } from "./share-links.js";
 import { setupExports } from './exports/ui.js';
-import { catalog, detect, loadFormat } from "./formats/registry.js";
+import { canInsert, catalog, defaultFormat, detect, formatInfo, insertNames, loadFormat } from "./formats/registry.js";
 import {
   readURL,
   writeURL,
@@ -77,7 +77,7 @@ let editor,
   sourceRevision = 0,
   currentResult = null,
   currentCID = null,
-  currentType = "gfm",
+  currentType = defaultFormat,
   currentProfile,
   currentInputSnapshot,
   currentAttachments,
@@ -132,7 +132,7 @@ function updateProfileControls() {
   $("profile-controls").hidden = !profiles.some((item) => item.format === type);
   $("profile-label").textContent = copy.label;
   const choices = [
-    { id: "", label: type === "asciimath" ? "Auto" : "Legacy" },
+    { id: "", label: copy.none },
     ...profiles.filter((item) => item.format === type),
   ];
   $("profile").replaceChildren(
@@ -161,13 +161,14 @@ let exportUI;
 function updateDownloadOptions(ready = false) {
   exportUI?.update(ready);
   const extension =
-    catalog.find((item) => item.id === selectedType())?.extensions[0] || ".txt";
+    formatInfo(selectedType()).extensions?.[0] || ".txt";
   $("download-source").textContent = `Source (${extension})`;
   $("download-html").disabled = !ready;
   $("print-preview").disabled = !ready;
-  $("download-project").hidden = selectedType() !== "org" && !currentAttachments;
-  $("project-download-help").hidden = selectedType() !== "org" && !currentAttachments;
-  $("download-project").disabled = !ready || (selectedType() === "org" && (!currentResult?.inputsReady || !currentResult?.inputPayloads));
+  const { needsVerifiedInputs } = formatInfo(selectedType());
+  $("download-project").hidden = !needsVerifiedInputs && !currentAttachments;
+  $("project-download-help").hidden = !needsVerifiedInputs && !currentAttachments;
+  $("download-project").disabled = !ready || (needsVerifiedInputs && (!currentResult?.inputsReady || !currentResult?.inputPayloads));
   preview.querySelectorAll("[data-action=copy-org]").forEach((button) => {
     button.disabled = !ready;
   });
@@ -362,8 +363,8 @@ function changed() {
 if (editor) editor.session.on("change", changed);
 else $("source-fallback").addEventListener("input", changed);
 format.onchange = () => {
-  if (currentAttachments && !["org", "gfm"].includes(selectedType())) {
-    if (snapshot().attachments.length) { format.value = currentType; $("render-status").textContent = "Pictures require Org or Markdown. Remove included pictures before switching formats."; return; }
+  if (currentAttachments && !canInsert(selectedType(), "picture")) {
+    if (snapshot().attachments.length) { format.value = currentType; $("render-status").textContent = `Pictures require ${insertNames("picture")}. Remove included pictures before switching formats.`; return; }
     currentAttachments = undefined;
   }
   currentProfile = undefined;

@@ -1,6 +1,7 @@
-import { parseDelimited, tableSource } from './import-table.js';
+import { parseDelimited } from './import-table.js';
+import { canInsert, insertNames, loadFormat } from './formats/registry.js';
 import { fetchPicture, makeAttachment, pictureURL, imageDataURL } from './attachments.js';
-import { htmlTableRows, tablePicture, preparePicture, pictureSource } from './picture-import.js';
+import { htmlTableRows, tablePicture, preparePicture } from './picture-import.js';
 
 export function setupInsertion({ container, sourcePane, getFormat, fingerprint, capture, insert }) {
   const button = document.createElement('button'); button.id = 'insert-content'; button.textContent = 'Insert'; container.append(button);
@@ -42,7 +43,8 @@ export function setupInsertion({ container, sourcePane, getFormat, fingerprint, 
     $('insert-table-options').hidden = !isTable(); $('insert-picture-options').hidden = isTable(); $('insert-image-details').hidden = !isPicture();
     $('insert-confirm').textContent = isPicture() ? 'Insert picture' : 'Insert editable table';
     try {
-      if (!['org','gfm'].includes(getFormat())) throw Error('Choose Org or Markdown before inserting content.');
+      const kind = isPicture() ? 'picture' : 'table';
+      if (!canInsert(getFormat(), kind)) throw Error(`Choose ${insertNames(kind)} before inserting content.`);
       if (isTable()) {
         rows = clipboardRows || parseDelimited($('insert-text').value, delimiter());
         const table = document.createElement('table');
@@ -97,9 +99,10 @@ export function setupInsertion({ container, sourcePane, getFormat, fingerprint, 
     try {
       if (before !== fingerprint()) throw Error('Document changed. Close Insert and try again.');
       let text, additions = [];
-      if (!isPicture()) text = tableSource(rows, getFormat(), $('insert-header').checked);
+      const { tableSource, pictureSource } = await loadFormat(getFormat());
+      if (!isPicture()) text = tableSource(rows, $('insert-header').checked);
       else {
-        const format = getFormat(), alt = $('insert-alt').value, caption = $('insert-caption').value, width = $('insert-width').value;
+        const alt = $('insert-alt').value, caption = $('insert-caption').value, width = Math.max(80, Math.min(1600, Number($('insert-width').value) || 640));
         const file = $('insert-picture-file').files[0] || clipboardPicture;
         let src;
         if (!isTable() && !file && $('insert-storage').value === 'linked') {
@@ -115,7 +118,7 @@ export function setupInsertion({ container, sourcePane, getFormat, fingerprint, 
           const img = document.createElement('img'); img.src = imageDataURL(entry); img.alt = alt;
           await img.decode(); signal.throwIfAborted(); $('insert-preview').replaceChildren(img);
         }
-        text = pictureSource({ src, format, alt, caption, width });
+        text = pictureSource({ src, alt, caption, width });
       }
       signal.throwIfAborted();
       if (job !== generation || before !== fingerprint()) throw Error('Document changed. Close Insert and try again.');
@@ -123,7 +126,7 @@ export function setupInsertion({ container, sourcePane, getFormat, fingerprint, 
     } catch (error) { if (job === generation && dialog.open) { $('insert-status').textContent = error.message; $('insert-confirm').disabled = false; } }
   };
   const accept = (event, data) => {
-    if (!['org','gfm'].includes(getFormat())) return;
+    if (!canInsert(getFormat(), 'table') && !canInsert(getFormat(), 'picture')) return;
     const text = data?.getData('text/plain') || '', html = data?.getData('text/html') || '';
     const picture = [...(data?.files || [])].find(file => /^image\/(png|jpeg|webp)$/.test(file.type));
     const tableFile = [...(data?.files || [])].find(file => /\.(csv|tsv)$/i.test(file.name));

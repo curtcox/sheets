@@ -5,8 +5,10 @@ TASKS.md for open work, and README.md for commands. Keep served code browser-nat
 DOM APIs.
 
 - `src/app.js` wires ACE, URL state, scheduler, view modes, sharing and HashBin.
-- `src/formats/registry.js` owns metadata and dependency-free detection. Its `catalog`
-  is the only list of formats: import `formatIds` or `isFormat` rather than repeating ids.
+- `src/formats/catalog.js` is the only list of formats and what each can do: detection
+  rules, profiles, what the Insert dialog can write, workbook support, verified inputs.
+  Core modules ask for an ability (`canInsert(id, "table")`,
+  `formatInfo(id).needsVerifiedInputs`), never for an id. `registry.js` detects and loads.
   A new format is a catalog entry, `src/formats/<id>/`, a guide in `docs/formats/`, and
   examples; `tests/unit/format-catalog.test.js` fails on whichever is missing.
 - Every plugin (built with the registry's `plugin()`) exports

@@ -321,7 +321,7 @@ retain included pictures; plain source files contain references only. See
 screen shading for HTML/print and Word. It adds evaluated Word, Markdown,
 plain text, RTF, Excel/ODS workbooks and a Pages Online handoff. Excel's first
 release includes a bounded Org formula translator with editable inputs; other
-calculation engines require an explicit values-only choice. Google Docs supports
+calculation engines require an explicit values-only choice; Markdown and Beancount tables export as values. Google Docs supports
 Word download/import and OAuth Drive conversion. The deployed public client is
 configured; live creation was verified with the owner’s approved Google test
 account. The Google project remains in testing mode. See

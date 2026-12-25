@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { recalculateOrg } from "../../src/formats/org/engine.js";
 import { buildWorkbook, workbookBytes } from "../../src/exports/workbook.js";
+import { catalog } from "../../src/formats/registry.js";
 const snapshot = (src) => ({
   title: "Model",
   state: { type: "org", src },
@@ -75,4 +76,17 @@ test("nonzero values below Excel range remain exact text instead of silently bec
   const row = buildWorkbook(snapshot("| 1e-400 | 0 |")).sheets[0].rows[0];
   assert.equal(row[0].numeric, false);
   assert.equal(row[0].value, "1e-400");
+});
+
+test("only formats that declare it export a workbook without the values-only choice", () => {
+  const cell = (text) => ({ type: "cell", children: [{ type: "text", text }] });
+  const model = [{ type: "table", children: [{ type: "row", children: [cell("Balance"), cell("12")] }] }];
+  const build = (type, options) => buildWorkbook({ title: "Model", state: { type, src: "" }, model }, options);
+  for (const { id, workbook } of [...catalog, { id: "not-in-the-catalog" }]) {
+    if (workbook === "static") assert.equal(build(id).sheets[0].rows[0][1].value, "12", id);
+    else assert.throws(() => build(id), /Choose the explicitly labeled values-only snapshot, or use Org tables/, id);
+    assert.equal(build(id, { valuesOnly: true }).sheets[0].rows[0][1].value, "12", id);
+  }
+  assert.deepEqual(catalog.filter(({ workbook }) => workbook === "static").map(({ id }) => id), ["gfm", "asciimath", "beancount", "text"]);
+  assert.throws(() => build("calca"), /Working Excel formulas for Calca/);
 });
