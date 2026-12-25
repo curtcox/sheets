@@ -16,7 +16,8 @@ import {
   profileCopy,
 } from "./compatibility-profiles.js";
 import { RenderScheduler } from "./render-scheduler.js";
-import { setPreview, updatePreview, sanitize } from "./sanitize.js";
+import { setPreview, updatePreview } from "./sanitize.js";
+import { renderDiagrams } from "./diagrams.js";
 import { setupControls } from "./control-ui.js";
 import { setupViews } from "./view-modes.js";
 import { HashBinDocuments, HashBinStore, publishRedirectUri } from "./hashbin.js";
@@ -247,11 +248,7 @@ const scheduler = new RenderScheduler({
       })),
     );
     if (result.mermaid?.length) {
-      const { renderDiagrams } = await import("./formats/gfm/markdown.js");
-      await renderDiagrams(preview, result.mermaid, {
-        signal: result.signal,
-        sanitize,
-      });
+      await renderDiagrams(preview, result.mermaid, { signal: result.signal });
     }
   },
   onStatus(status, detail) {

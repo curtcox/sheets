@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { recalculateOrg } from "../../src/formats/org/engine.js";
-import { buildWorkbook, workbookBytes } from "../../src/exports/workbook.js";
+import { buildWorkbook as build, workbookBytes } from "../../src/exports/workbook.js";
+import { formulaTree } from "../../src/formats/org/workbook.js";
 import { catalog } from "../../src/formats/registry.js";
+const buildWorkbook = (doc, options) => build(doc, { formulaTree, ...options });
 const snapshot = (src) => ({
   title: "Model",
   state: { type: "org", src },
@@ -81,12 +83,12 @@ test("nonzero values below Excel range remain exact text instead of silently bec
 test("only formats that declare it export a workbook without the values-only choice", () => {
   const cell = (text) => ({ type: "cell", children: [{ type: "text", text }] });
   const model = [{ type: "table", children: [{ type: "row", children: [cell("Balance"), cell("12")] }] }];
-  const build = (type, options) => buildWorkbook({ title: "Model", state: { type, src: "" }, model }, options);
+  const exportAs = (type, options) => buildWorkbook({ title: "Model", state: { type, src: "" }, model }, options);
   for (const { id, workbook } of [...catalog, { id: "not-in-the-catalog" }]) {
-    if (workbook === "static") assert.equal(build(id).sheets[0].rows[0][1].value, "12", id);
-    else assert.throws(() => build(id), /Choose the explicitly labeled values-only snapshot, or use Org tables/, id);
-    assert.equal(build(id, { valuesOnly: true }).sheets[0].rows[0][1].value, "12", id);
+    if (workbook === "static") assert.equal(exportAs(id).sheets[0].rows[0][1].value, "12", id);
+    else assert.throws(() => exportAs(id), /Choose the explicitly labeled values-only snapshot, or use Org tables/, id);
+    assert.equal(exportAs(id, { valuesOnly: true }).sheets[0].rows[0][1].value, "12", id);
   }
   assert.deepEqual(catalog.filter(({ workbook }) => workbook === "static").map(({ id }) => id), ["gfm", "asciimath", "beancount", "text"]);
-  assert.throws(() => build("calca"), /Working Excel formulas for Calca/);
+  assert.throws(() => exportAs("calca"), /Working Excel formulas for Calca/);
 });

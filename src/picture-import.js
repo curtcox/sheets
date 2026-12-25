@@ -4,7 +4,9 @@ import { validateRows } from './import-table.js';
 export function htmlTableRows(html) {
   if (new TextEncoder().encode(html).length > 512 * 1024) throw Error('Clipboard table exceeds 512 KiB.');
   // A template is inert: scripts never execute and remote image resources are not installed.
-  const template = document.createElement('template'); template.innerHTML = html;
+  const template = document.createElement('template');
+  // eslint-disable-next-line no-restricted-syntax -- read as text only, never attached to the page
+  template.innerHTML = html;
   const table = template.content.querySelector('table');
   if (!table) throw Error('Clipboard does not contain a table.');
   if (template.content.querySelectorAll('table').length !== 1 || table.querySelector('[rowspan]:not([rowspan="1"]),[colspan]:not([colspan="1"])')) throw Error('Merged cells or multiple tables need a picture, or copy a rectangular cell range.');

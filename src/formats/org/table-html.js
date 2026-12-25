@@ -1,7 +1,7 @@
 import { escapeHTML } from "../../util.js";
 import { cellControlHTML } from "../../controls.js";
 import { formatCellDisplay } from "./display-format.js";
-import { numberLike } from "./table-align.js";
+import { numberLike } from "../../table-align.js";
 
 const cookie = /^<[lrc]?\d*>$/;
 export { numberLike };

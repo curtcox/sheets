@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { canInsert, catalog, formatIds, fromExtension, insertNames, isFormat, loadFormat } from "../../src/formats/registry.js";
 import { formats, writeURL, readURL } from "../../src/fragment-config.js";
 import { sheetsDocument } from "../../src/sheets-document.js";
-import { syntaxExamples } from "../../src/docs-examples.js";
+import { syntaxExamples } from "../../src/formats/guide-examples.js";
 import { profileCopy, profiles } from "../../src/compatibility-profiles.js";
 import { ruleFor } from "../../scripts/file-size-limits.mjs";
 
@@ -59,6 +59,7 @@ test("a declared ability comes with the plugin code it promises", async () => {
     const files = await readdir(new URL(`src/formats/${id}/`, root));
     assert.equal(files.includes("insert.js"), inserts.length > 0, `${id}: insert.js`);
     assert.equal(files.includes("editor-mode.js"), !!customEditorMode, `${id}: editor-mode.js`);
+    assert.equal(files.includes("workbook.js"), workbook === "formulas", `${id}: workbook.js`);
     if (inserts.length) {
       const plugin = await loadFormat(id);
       for (const kind of inserts) assert.equal(typeof plugin[kinds[kind]], "function", `${id}: ${kind}`);

@@ -13,7 +13,7 @@ import { validateInputEntries } from "./inputs.js";
 import { orgControls } from "./controls.js";
 import { orgWatches, orgScenarios, orgSweeps } from "./what-if.js";
 import { resolveDisplayFormats } from "./display-format.js";
-import { alignOrgTable } from "./table-align.js";
+import { alignOrgTable } from "../../table-align.js";
 import { evaluateDraw, isLispFormula, lispModes, parseDraw, LispError } from "./draw.js";
 const isHline = (line) => /^\s*\|[-+:]+\|?\s*$/.test(line);
 export function parseTable(lines) {

@@ -1,8 +1,7 @@
 # Project map
 
 Sheets is a buildless static ES-module app. Read PLAN.md and plan/ for scope,
-TASKS.md for open work, and README.md for commands. Keep served code browser-native and engines free of
-DOM APIs.
+TASKS.md for open work, and README.md for commands. Keep served code browser-native.
 
 - `src/app.js` wires ACE, URL state, scheduler, view modes, sharing and HashBin.
 - `src/formats/catalog.js` is the only list of formats and what each can do: detection
@@ -13,8 +12,11 @@ DOM APIs.
   examples; `tests/unit/format-catalog.test.js` fails on whichever is missing.
 - Every plugin (built with the registry's `plugin()`) exports
   `{id,label,extensions,aceMode,detect,load,render,docs}`. `render` returns `{html,diagnostics}`; diagnostic lines are one-based.
-- All output must pass through `src/sanitize.js`, including generated SVG and
-  any async diagram post-pass. Do not insert raw engine HTML directly.
+- `eslint.config.mjs` enforces the module boundaries and is part of `npm run check`:
+  core modules name no format and enter `src/formats/` only through `catalog.js` and
+  `registry.js`; engines are DOM-free and import no app or UI module; generated HTML and
+  SVG, including any async diagram post-pass, reaches the page only through
+  `src/sanitize.js`. Fix a violation rather than disabling the rule.
 - Worker jobs have an AbortSignal and deadline. Terminate cancelled jobs; never
   apply a stale result. Keep shared interpreter state within one render only.
 - URL precedence: CID, project fragment, source fragment, query source, example,

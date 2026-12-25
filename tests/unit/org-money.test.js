@@ -5,6 +5,7 @@ import { renderOrg } from "../../src/formats/org/index.js";
 import { recalculateOrg } from "../../src/formats/org/engine.js";
 import { ORG_EMACS } from "../../src/compatibility-profiles.js";
 import { buildWorkbook } from "../../src/exports/workbook.js";
+import { formulaTree } from "../../src/formats/org/workbook.js";
 import { formatCellDisplay } from "../../src/formats/org/display-format.js";
 
 test("formatCellDisplay groups plain and currency-prefixed numbers without touching non-decimal formats", () => {
@@ -62,7 +63,7 @@ test("display-format.org groups preview HTML while keeping recalculatedSource, f
       state: { type: "org", src },
       workbook: rendered.workbook,
       model: [],
-    });
+    }, { formulaTree });
     assert.equal(wb.formulaCount, 3);
     assert.equal(wb.sheets[0].rows[1][1].value, "2877.12");
     assert.equal(wb.sheets[0].rows[1][1].numeric, true);

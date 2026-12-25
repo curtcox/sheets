@@ -13,7 +13,7 @@ import {
   sliderText,
   CONTROL_LIMITS,
 } from "../../src/controls.js";
-import { alignOrgTable } from "../../src/formats/org/table-align.js";
+import { alignOrgTable } from "../../src/table-align.js";
 import { readURL, writeURL } from "../../src/url-state.js";
 import { HashBinDocuments } from "../../src/hashbin.js";
 
@@ -433,4 +433,11 @@ test("gallery what-if models answer the questions their prose poses", async () =
     year = await scenario(hire, { hourly: String(even) });
   // The rate is rounded to cents: within half a cent over 30 hours for 46 weeks.
   assert.ok(Math.abs(year("Contractor at this rate and these hours") - year("Employee pay, benefits and tax")) <= 30 * 46 * 0.005);
+});
+
+test("results with controls stay plain data, so exports and workers can copy them", async () => {
+  const src = "| A | B |\n|---+---|\n| 1 | 2 |\n#+TBLFM: $2=$1*2\n#+SHEETS_CONTROL: @2$1 text\n",
+    { signal, ...result } = await (await import("../../src/formats/registry.js")).loadFormat("org").then((org) => org.render(src));
+  assert.equal(result.controls.length, 1);
+  assert.deepEqual(structuredClone(result).controls, result.controls);
 });

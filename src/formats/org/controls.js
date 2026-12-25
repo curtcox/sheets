@@ -1,7 +1,7 @@
 import { CONTROL_KINDS, CONTROL_LIMITS, sliderBounds } from "../../controls.js";
 import { isOrgTimestamp, parseOrgTimestamp } from "./calc-date.js";
 import { address, checkAddress } from "./references.js";
-import { alignmentCookie } from "./table-align.js";
+import { alignmentCookie } from "../../table-align.js";
 
 // #+SHEETS_CONTROL: <target> <kind> [<min>..<max>] [step <n>] [label "<text>"]
 // Constant targets edit #+CONSTANTS:; field targets (@r$c, @r$name, $field,

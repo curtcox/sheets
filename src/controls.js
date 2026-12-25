@@ -1,5 +1,5 @@
 import { escapeHTML } from "./util.js";
-import { alignOrgTable } from "./formats/org/table-align.js";
+import { alignOrgTable } from "./table-align.js";
 
 // Preview controls. Engines describe controls as plain data; the DOM only
 // carries each control's id. Every write is validated against the descriptor.

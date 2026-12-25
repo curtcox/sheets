@@ -289,6 +289,8 @@ export function setupExports({
         frame.className = "export-print-frame";
         document.body.append(frame);
         const loaded = new Promise(resolve => frame.onload = resolve);
+        // captureSnapshot() has already sanitized this complete document.
+        // eslint-disable-next-line no-restricted-syntax
         frame.srcdoc = snapshot.html;
         await loaded;
         await Promise.all([...frame.contentDocument.images].map(img => img.decode().catch(() => {})));

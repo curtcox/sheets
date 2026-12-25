@@ -177,15 +177,18 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Done when: those modules have no per-format branch and inserted source is byte-identical on the existing tests.
   Claimed with --force before ^format-capabilities is ticked: both change the same insert modules, so they land together
   tableSource and pictureSource are plugin hooks in formats/{org,gfm}/insert.js; output byte-identical to the old functions, with exact-text unit tests and the Chromium insertion tests.
-- [/] Add an architecture check to npm run check and CI ^arch-check #P1 who:claude
+- [x] Add an architecture check to npm run check and CI ^arch-check #P1 who:claude done:2026-12-24
   Fail on: format-id string literals outside src/formats/; DOM globals (document, window, querySelector) in src/formats/ and src/workers/; HTML insertion (innerHTML, insertAdjacentHTML, outerHTML) outside an allow-list of modules. Use a ratchet baseline like scripts/check-file-sizes.mjs so it can land before the fixes.
   Done when: npm run check runs it, CI fails on a new violation, the baseline only shrinks, and AGENTS.md points to the check instead of restating the rules.
-- [/] Pick tools that would have flagged repeated knowledge and boundary crossings ^tool-survey #P2 who:claude
+  eslint.config.mjs runs in npm run check, and so in CI; it also replaces the per-file syntax check. No baseline was needed: every violation is fixed. tests/unit/architecture.test.js shows each rule failing on a violation. AGENTS.md points to it.
+- [x] Pick tools that would have flagged repeated knowledge and boundary crossings ^tool-survey #P2 who:claude done:2026-12-24
   Evaluate, against this repo as it is now: ESLint rules (no-restricted-syntax, no-restricted-globals, no-restricted-imports), dependency-cruiser or eslint-plugin-boundaries for module rules, jscpd for copied code, a repeated-literal check, and knip for unused exports. Each must run buildless as a pinned devDependency and stay out of scripts/public-assets.mjs.
   Done when: a short decision note in plan/ lists for each tool what it would have caught here (the format lists, the org/gfm checks, the workbook block-list), its noise, and adopt or reject; follow-up tasks exist for the adopted ones.
-- [ ] Enforce module boundaries with the tool chosen in the survey ^module-boundaries #P2 after:tool-survey
+  plan/architecture-tools.md: ESLint would have caught all 97 format-id literals at 73ab28f; jscpd none of them. Adopted ESLint (rules and boundaries) and jscpd (copied code, ^duplication-check); rejected dependency-cruiser, knip and a general repeated-literal check.
+- [x] Enforce module boundaries with the tool chosen in the survey ^module-boundaries #P2 after:tool-survey done:2026-12-24
   Rules to encode: engines in src/formats/ and src/workers/ import no app or UI module; core modules reach a format only through the registry; generated HTML reaches the page only through src/sanitize.js.
   Done when: the rules run in npm run check and CI with a baseline that only shrinks.
+  Landed with ^arch-check in eslint.config.mjs: engines import only a named list of DOM-free core modules, core enters src/formats/ only through catalog.js and registry.js, and HTML goes through sanitize(). Org's Excel formula translation moved to formats/org/workbook.js, diagrams to src/diagrams.js. No baseline.
 - [ ] Add copied-code and repeated-literal detection with a baseline ^duplication-check #P3 after:tool-survey
   Done when: the chosen tool runs in npm run check and CI, with thresholds and a shrinking baseline, and it reports the format lists if they are put back.
 - [ ] Make the architecture checks part of the release checklist ^release-arch-gate #P2 after:arch-check

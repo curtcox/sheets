@@ -1,9 +1,9 @@
 import { watchOfflineUpdates } from "./offline.js";
 watchOfflineUpdates();
-import { catalog } from "./formats/registry.js";
+import { catalog, defaultFormat, loadFormat } from "./formats/registry.js";
 import { linkExamples } from "./docs-examples.js";
-import { renderMarkdown, renderDiagrams } from "./formats/gfm/markdown.js";
-import { setPreview, sanitize } from "./sanitize.js";
+import { renderDiagrams } from "./diagrams.js";
+import { setPreview } from "./sanitize.js";
 const pages = [
   ["index", "Getting started"],
   ["url-format", "Sharing links"],
@@ -35,7 +35,8 @@ try {
   const response = await fetch(`docs/${page}.md`);
   if (!response.ok)
     throw new Error("This documentation page could not be loaded.");
-  const result = renderMarkdown(await response.text());
+  const guide = await response.text();
+  const result = await (await loadFormat(defaultFormat)).render(guide);
   setPreview(content, result.html);
   for (const link of content.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href");
@@ -61,7 +62,7 @@ try {
     scroll.append(table);
   }
   linkExamples(content, page, location.href);
-  await renderDiagrams(content, result.mermaid, { sanitize });
+  await renderDiagrams(content, result.mermaid);
 } catch (error) {
   content.textContent = error.message;
 }

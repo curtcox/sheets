@@ -6,7 +6,8 @@
 //                     `unless` does not, gives the score (no `match`: always)
 //   inserts           what the Insert dialog can write; the plugin supplies
 //                     tableSource and pictureSource (see <id>/insert.js)
-//   workbook          "formulas": render results carry a workbook with formulas;
+//   workbook          "formulas": render results carry a workbook, and
+//                     <id>/workbook.js translates its formulas;
 //                     "static": tables are finished reports that export as values
 //                     (docs/exports.md);
 //                     absent: a workbook needs the explicit values-only choice
