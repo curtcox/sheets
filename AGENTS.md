@@ -50,7 +50,7 @@ Application calculation engines, sanitization, project schema and execution isol
 ## Work tracking
 
 Work is tracked in [TASKS.md](TASKS.md), a
-[Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md) list:
+[Tasklines](https://github.com/curtcox/todo/blob/v0.2.0/docs/formats/tasklines.md) list:
 the only record of what is being done and what is left. Take the compatibility queue in
 order. The limitation ledger (`docs/compatibility.json`) stays the record of what Sheets
 supports; a task closes only as the roadmap's release checklist says. Run the command line
@@ -70,7 +70,7 @@ make the change: its edits are read back and refused if anything else would chan
    waits on something, and a tier tag (`#P0`–`#P3`). Don't start it unless asked.
 
 - When the owner answers a decision task in a session, tick it and quote the answer. "Not now"
-  is an answer too: give the task a `start:` date, or `after:` what it waits for.
+  is an answer too: `tl defer REF --until DATE`, or `--after NAME` for what it waits for.
 - `[/]` means someone is working on it now. When work stops, release it and say what is left.
 - Put notes in single quotes, or the shell replaces `$` and backquotes.
 - Never tick a task assigned to someone else, or tagged `#external`; add a note instead.

@@ -1,6 +1,6 @@
 # Sheets: work
 
-The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md):
+The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.2.0/docs/formats/tasklines.md):
 the only record of what is being done and what is left. Agents: see "Work tracking" in
 [AGENTS.md](AGENTS.md).
 
