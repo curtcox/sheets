@@ -16,6 +16,7 @@ Tags give each task's tier (`#P0` highest to `#P3`) and kind (`#field-report`).
 
 - @curt Owner can:decide,review,release,secrets,ops
 - @claude Coding agent can:js,tests,docs
+- @fragmentkit Fragment Kit, in ../Tools-for-pages-with-state-in-URL-fragments
 
 ## Compatibility queue
 
@@ -58,7 +59,8 @@ Take tasks in order. A delivered slice does not close its whole format.
     Implemented shared src/what-if.js, whatIf.evaluate on Org and Numbat plugins, #+SHEETS_WATCH:/#+SHEETS_SCENARIO: and #: watch/#: scenario with side-by-side comparison tables, one-undo-step scenario apply, static HTML export, limits and AbortSignal cancellation; 36 Emacs fixtures, check, all unit tests, conformance and 4/4 Chromium/WebKit browser tests pass.
   - [x] WHATIF-2 ^WHATIF-2 after:WHATIF-1 who:claude done:2026-12-16
     Implemented declarative one-input sweeps (#+SHEETS_SWEEP: for Org, #: sweep for Numbat with unit conversion) using shared CHART-1 SVG line charts and tables, enforcing 200-point limit, deadline and AbortSignal; check, all unit tests, conformance, 36 Emacs fixtures and 6/6 Chromium/WebKit browser tests pass.
-  - [/] WHATIF-3 ^WHATIF-3 after:WHATIF-2 who:claude
+  - [ ] WHATIF-3 ^WHATIF-3 after:WHATIF-2
+    Released 2026-12-27: claimed for 11 days with no work recorded. Look for unfinished work before starting
 - [ ] CALCA-3A: multiline definitions, named arguments and local bindings ^CALCA-3A #P1
   Ledger: CALCA-07, CALCA-01. Size M. Indented multiline definitions, named arguments, multiple statements per line, calls to later functions, local bindings, safe indexing and ranges.
   Done when: public reference cases (plus CALCA-V results) pass in a new profile; existing profiles unchanged.
@@ -208,8 +210,9 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
 
 ## Diagnostics
 
-- [ ] Fragment Kit releases "Report a problem" (its ^diag-kit) ^diag-ready who:fragmentkit #external
+- [x] Fragment Kit releases "Report a problem" (its ^diag-kit) ^diag-ready who:fragmentkit #external done:2026-12-27
   Fragment Kit v0.12.0 is released (2026-12-23) with it
+  Finished in Tools-for-pages-with-state-in-URL-fragments as ^diag-kit on 2026-12-23 (tasklines audit --fix)
 - [x] "Report a problem": send a diagnostic log through SubEtha ^diagnostics needs:tests who:claude after:diag-ready done:2026-12-23
   Owner decisions 2026-12-22. An app sends a log only when the person agrees: they press "Report a problem", or accept the offer made after an error. They see exactly what will be sent first. Tokens, keys and message contents are always removed. Reports are encrypted on the sender's device; only the topic's owner, and agents the owner gives a read-only key, can read them. Everyone can report, signed in or not. An unpaid user can send 5 reports an hour and 20 a day from one device; a report sent in parts counts once.
   Take it from the pinned Fragment Kit release, set this app's topic in its configuration (none in a fork until its owner sets one), and record this app's own steps and errors. Leave out cell contents and formulas unless the person adds them. Test that reporting works signed out, that planted secrets are removed, and that nothing is sent without agreement. Disclose it where the app says what it sends.
