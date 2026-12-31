@@ -224,5 +224,6 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Claimed with --force: ^diag-ready is external and stays open here, but Fragment Kit v0.12.0 is released
   Fragment Kit v0.12.0: button, offer after errors, steps (opened a sheet, chose a format, could not render, exported), docs/problem-reports.md. The kit's contract tests run here signed out against a fake relay: planted text, key and address are absent, nothing is sent before Send, no button without a topic. Errors about the reader's own formulas get no button. Chromium and phone size here; CI runs the rest. Off until the owner makes a topic (subetha reports init @you/sheets-reports) and sets feedback.problemReports in fragment-kit.config.json.
   Now on Fragment Kit v0.12.1: an error is reported without its message when the document can't be read, and the report panel loads its QR code only when used
-- [ ] Say in the docs what has not been tried on real hardware: export time and memory on phones; export layout in Word and Google Docs ^untested-hardware who:claude needs:docs
+- [x] Say in the docs what has not been tried on real hardware: export time and memory on phones; export layout in Word and Google Docs ^untested-hardware who:claude needs:docs done:2026-12-31
   Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
+  Done: Done 2026-12-31; see commit b6b06cc.
