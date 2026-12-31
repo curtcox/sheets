@@ -333,6 +333,11 @@ Rebuild export libraries with `node scripts/vendor/exports.mjs`, then
 SHEETS_EXPORT_ARTIFACTS=/tmp/sheets-export-examples npx playwright test tests/browser/multi-export.spec.js --project=chromium
 ```
 
+## Not tried on real hardware
+
+How long exports take and how much memory they use on a real phone, and how exported documents look in Word and
+Google Docs, were not checked. If you see a problem there, please open an issue.
+
 ## Optional AI
 
 Ask/review/undo, gallery suggestions and model comparison use Fragment Kit's AI entry point and the fleet AI host. See [AI guidance](docs/ai.md). Budgets start at zero; accepted source waits for explicit Run, Render or Check. The bundled synthetic [suite](ai-suite.json) and [75-result report](ai-comparison.json) measure source assertions and document invariants, not runtime quality or a model winner.
