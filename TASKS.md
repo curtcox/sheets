@@ -33,8 +33,10 @@ Take tasks in order. A delivered slice does not close its whole format.
   Done when: matches become fixtures; mismatches become a new profile. Does not block later tasks.
   - [x] Write design/calca-verification.md with minimal documents and Sheets' output ^CALCA-V-prep who:claude done:2026-12-16
     Wrote design/calca-verification.md with 23 minimal Calca documents (V01-V23) covering CALCA-03/04/05 and machine-verified Sheets outputs.
-  - [ ] Get a Calca licence ^calca-licence who:curt #external
-  - [ ] Record the licensed app's results in design/calca-verification.md ^CALCA-V-run after:calca-licence,CALCA-V-prep who:curt
+  - [ ] Get a Calca licence ^calca-licence who:curt #external start:2027-07-01
+    Owner 2026-12-31 (asked in session): not now; look again 2027-07-01.
+  - [ ] Record the licensed app's results in design/calca-verification.md ^CALCA-V-run after:calca-licence,CALCA-V-prep who:curt start:2027-07-01
+    Owner 2026-12-31 (asked in session): not now; look again 2027-07-01.
   Also covers CALCA-05 (floating-point precision, 12-digit display and 64-epsilon relation tolerance).
 - [x] SHARE-URL: load raw source from a ?url= link ^SHARE-URL #P2 #field-report who:claude done:2026-12-16
   Ledger: SHARED-07. Size M. Bounded fetching, CORS/fetch failures, redirects and conversion into an embedded source snapshot.
@@ -122,13 +124,16 @@ From [plan/exports.md](plan/exports.md), whose rules apply to every export chang
 - [ ] Workbook formulas for Hurmet spreadsheet tables ^export-hurmet
   Other engines stay values-only unless an inventory shows a safe translatable subset.
   Done when: independent change-input/recalculate checks pass in LibreOffice; unsupported formulas still block working-formula export or require the explicit values-only choice.
-- [ ] Measure Word and workbook export memory and time on physical phones ^export-mobile who:curt
+- [-] Measure Word and workbook export memory and time on physical phones ^export-mobile who:curt
   Done when: results are recorded in design/exports.md, and limits are adjusted only on measured evidence. Viewport or mocked tests do not count.
-- [ ] Inspect Word and Google Docs output for math, media and complex tables in the real applications ^export-layout who:curt
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
+- [-] Inspect Word and Google Docs output for math, media and complex tables in the real applications ^export-layout who:curt
   Done when: findings and any losses are documented in the export guide.
-- [ ] Publish the Google Cloud project for Drive conversion ^export-google needs:ops who:curt #external
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
+- [ ] Publish the Google Cloud project for Drive conversion ^export-google needs:ops who:curt #external start:2027-07-01
   It is in Testing with the owner as the only test user. Complete branding and publication review before advertising Drive conversion to everyone.
   Done when: any Google account can complete consent and conversion from the canonical origin.
+  Owner 2026-12-31 (asked in session): not now; look again 2027-07-01.
 - [ ] ODT or CSV/TSV writers ^export-writers
   Reusing the document tree or workbook model. CSV/TSV need formula-injection protection.
   Done when: a new writer needs only an adapter entry, options and fixtures.
@@ -219,3 +224,5 @@ nothing checks for it. Fix the leaks, then add checks so they cannot return.
   Claimed with --force: ^diag-ready is external and stays open here, but Fragment Kit v0.12.0 is released
   Fragment Kit v0.12.0: button, offer after errors, steps (opened a sheet, chose a format, could not render, exported), docs/problem-reports.md. The kit's contract tests run here signed out against a fake relay: planted text, key and address are absent, nothing is sent before Send, no button without a topic. Errors about the reader's own formulas get no button. Chromium and phone size here; CI runs the rest. Off until the owner makes a topic (subetha reports init @you/sheets-reports) and sets feedback.problemReports in fragment-kit.config.json.
   Now on Fragment Kit v0.12.1: an error is reported without its message when the document can't be read, and the report panel loads its QR code only when used
+- [ ] Say in the docs what has not been tried on real hardware: export time and memory on phones; export layout in Word and Google Docs ^untested-hardware who:claude needs:docs
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
